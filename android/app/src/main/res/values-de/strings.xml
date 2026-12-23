@@ -2982,6 +2982,10 @@
     <string name="trouble_bluetooth_off_detail">Tippe, um es einzuschalten. Dein Strap speichert deine Nächte so lange.</string>
     <string name="trouble_pairing">Dein Strap muss neu gekoppelt werden</string>
     <string name="trouble_pairing_detail">Tippe, um zu sehen, wie es geht.</string>
+    <string name="trouble_shared">Eine andere App nutzt deinen Strap</string>
+    <string name="trouble_shared_detail">Jede Nacht landet nur in einer von beiden. Schließe die andere App und tippe dann hier.</string>
+    <string name="trouble_connect">Verbinde deinen Strap</string>
+    <string name="trouble_connect_detail">Halte ihn in der Nähe und tippe hier.</string>
     <string name="trouble_no_data_away">Lass deinen Strap in der Nähe und tippe, um ihn zu suchen.</string>
     <string name="trouble_no_data_connected">Dein Strap ist verbunden, sendet aber nichts. Tippe, um es zu beheben.</string>
     <string name="trouble_no_data_still">Immer noch nichts. Lade deinen Strap, lass ihn in der Nähe und tippe noch einmal.</string>

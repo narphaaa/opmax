@@ -1,6 +1,7 @@
 package com.noop.ble
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -12,9 +13,11 @@ class StrapTroubleTest {
         allowed: Boolean = true,
         bluetoothOn: Boolean = true,
         needsPairing: Boolean = false,
+        shared: Boolean = false,
+        neverConnected: Boolean = false,
         savedHoursAgo: Long? = 1,
         closedHours: Int? = null,
-    ) = strapTrouble(allowed, bluetoothOn, needsPairing, savedHoursAgo?.let { now - it * hour }, closedHours, now)
+    ) = strapTrouble(allowed, bluetoothOn, needsPairing, shared, neverConnected, savedHoursAgo?.let { now - it * hour }, closedHours, now)
 
     @Test fun says_nothing_while_nights_come_in() = assertNull(trouble())
 
@@ -38,6 +41,22 @@ class StrapTroubleTest {
         assertEquals(StrapTrouble.AppWasClosed(7), trouble(closedHours = 7))
         assertEquals(StrapTrouble.NoNewData(2), trouble(savedHoursAgo = 48, closedHours = 40))
     }
+
+    @Test fun another_app_on_the_strap_explains_the_missing_nights() {
+        assertEquals(StrapTrouble.SharedStrap, trouble(shared = true))
+        assertEquals(StrapTrouble.SharedStrap, trouble(shared = true, savedHoursAgo = 72))
+        assertEquals(StrapTrouble.NeedsPairing, trouble(shared = true, needsPairing = true))
+    }
+
+    @Test fun a_restored_backup_asks_for_its_strap() {
+        assertEquals(StrapTrouble.NotConnectedYet, trouble(neverConnected = true, savedHoursAgo = 72))
+        assertEquals(StrapTrouble.BluetoothOff, trouble(neverConnected = true, bluetoothOn = false))
+        // Skipped it during setup: nothing to nag about.
+        assertNull(trouble(neverConnected = true, bluetoothOn = false, allowed = false, savedHoursAgo = null))
+    }
+
+    @Test fun forgets_the_other_app_when_the_link_ends() =
+        assertFalse(WhoopBleClient.disconnectedLiveState(LiveState(connected = true, strapShared = true)).strapShared)
 
     private fun closed(fromHour: Long, toHour: Long, bootHour: Long = 0, outside: Boolean = true) =
         AppClosed.closedHours(fromHour * hour * 1000, toHour * hour * 1000, bootHour * hour * 1000, outside)

@@ -2997,6 +2997,10 @@
     <string name="trouble_bluetooth_off_detail">Tap to turn it on. Your strap keeps your nights until then.</string>
     <string name="trouble_pairing">Your strap needs pairing again</string>
     <string name="trouble_pairing_detail">Tap to see how.</string>
+    <string name="trouble_shared">Another app is using your strap</string>
+    <string name="trouble_shared_detail">Each night only goes to one of them. Close the other app, then tap here.</string>
+    <string name="trouble_connect">Connect your strap</string>
+    <string name="trouble_connect_detail">Keep it close by and tap here.</string>
     <string name="trouble_no_data_away">Keep your strap close by and tap to look for it.</string>
     <string name="trouble_no_data_connected">Your strap is connected but isn\'t sending anything. Tap to fix.</string>
     <string name="trouble_no_data_still">Still nothing. Charge your strap, keep it close by, then tap again.</string>

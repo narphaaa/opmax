@@ -14,6 +14,8 @@ sealed interface StrapTrouble {
     data object NotAllowed : StrapTrouble
     data object BluetoothOff : StrapTrouble
     data object NeedsPairing : StrapTrouble
+    data object SharedStrap : StrapTrouble
+    data object NotConnectedYet : StrapTrouble
     data class NoNewData(val days: Int) : StrapTrouble
     data class AppWasClosed(val hours: Int) : StrapTrouble
 }
@@ -21,25 +23,35 @@ sealed interface StrapTrouble {
 /**
  * @param lastSavedAt when the newest saved reading was taken. Not when the last sync finished: a sync can
  *   finish with nothing in it, and a WHOOP 4.0 often copies a whole night without ever saying it's done.
+ * @param neverConnected this install has had no strap yet. Without readings from one, that's someone still in
+ *   setup or only looking at imported history. With them, a backup was put back and the strap comes next.
  */
 fun strapTrouble(
     allowed: Boolean,
     bluetoothOn: Boolean,
     needsPairing: Boolean,
+    shared: Boolean,
+    neverConnected: Boolean,
     lastSavedAt: Long?,
     closedHours: Int?,
     nowSec: Long,
 ): StrapTrouble? {
     val days = lastSavedAt?.let { (nowSec - it) / 86_400 } ?: 0
     return when {
+        neverConnected && lastSavedAt == null -> null
         !allowed -> StrapTrouble.NotAllowed
         !bluetoothOn -> StrapTrouble.BluetoothOff
         needsPairing -> StrapTrouble.NeedsPairing
+        shared -> StrapTrouble.SharedStrap
+        neverConnected -> StrapTrouble.NotConnectedYet
         days >= 1 -> StrapTrouble.NoNewData(days.toInt())
         closedHours != null -> StrapTrouble.AppWasClosed(closedHours)
         else -> null
     }
 }
+
+/** This many records we didn't ask for (#494) are another app's sync: two chunks. Ours can leave a few behind. */
+internal const val SOMEONE_ELSES_SYNC = 100
 
 /** How long the app was closed before it was last started, when it should have been looking after the strap. */
 object AppClosed {

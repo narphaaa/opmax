@@ -132,6 +132,9 @@ data class LiveState(
     val connected: Boolean = false,
     /** Whether the phone's Bluetooth is on. */
     val bluetoothOn: Boolean = true,
+    /** Another app on this phone has the strap too. Android lets apps share one connection, and the strap
+     *  deletes each stretch of history once any of them has it, so every night ends up in just one app. */
+    val strapShared: Boolean = false,
     val bonded: Boolean = false,
     /** True ONLY when the link reached a GENUINE encrypted bond — the 5/MG CLIENT_HELLO ack, the WHOOP4
      *  confirmed-write bond, or a strap-reported BLE_BONDED event. NOT set by the live-HR shortcut that
@@ -1466,7 +1469,7 @@ class WhoopBleClient(
          */
         fun disconnectedLiveState(previous: LiveState): LiveState =
             previous.clearedBiometrics().copy(
-                connected = false, bonded = false, encryptedBond = false,
+                connected = false, bonded = false, encryptedBond = false, strapShared = false,
                 backfilling = false, syncChunksThisSession = 0, charging = null,
                 // Stale firmware/layout readouts must not outlive the dropped link.
                 strapFirmware = null, historyLayoutVersion = null,
@@ -1625,6 +1628,9 @@ class WhoopBleClient(
 
         /** #592: persisted previous extended-battery payload hex, so a new capture can diff against it. */
         private const val KEY_592_PREV_PAYLOAD = "noop.592.prevPayload"
+        /** Set once someone was told another app has the strap and went on without closing it. */
+        private const val KEY_SHARE_ANYWAY = "noop.shareStrapAnyway"
+        private const val OWN_LINK_LINGERS_MS = 2_500L
 
         /**
          * #592: format a GET_EXTENDED_BATTERY_INFO COMMAND_RESPONSE into a clean, readable, copyable report
@@ -6859,6 +6865,19 @@ class WhoopBleClient(
      *  switched on only after something looks wrong) and never cleared on the way down, so read it only
      *  under a `wasConnected` guard. @Volatile for the same reason as [lastLocalTeardown]. */
     @Volatile private var connectedAtMs = 0L
+    /** Set while waiting to see whether the strap is really held by another app. */
+    private var lookAgain: Runnable? = null
+    private fun cancelLookAgain() {
+        lookAgain?.let(handler::removeCallbacks)
+        lookAgain = null
+    }
+    /** Another app has the strap and nobody has been told yet, so leave the history on it for now: what we
+     *  copy is gone for the other app. Over once the card was tapped and the other app is still there, as
+     *  some people do use two. */
+    private var waitForOtherApp = false
+    private var checkingForOtherApp = false
+    /** History records we didn't ask for, on this link and since our own last sync. */
+    private var unaskedRecords = 0
 
     /** Record which local path is about to drop the link. Unconditional rather than gated on the test
      *  mode, because the clear in the connect path is ungated too - gating one and not the other is what
@@ -6964,6 +6983,7 @@ class WhoopBleClient(
     private fun cancelPendingReconnect() {
         pendingReconnectRunnable?.let { handler.removeCallbacks(it) }
         pendingReconnectRunnable = null
+        cancelLookAgain()
         // #2406: a passive wait that was called off is not one that was outstanding when a link came up.
         // The STATE_CONNECTED handler reports BEFORE it calls this, so the wait it describes is the one
         // that was still pending at that moment; every other caller (a user Connect, the launch
@@ -7472,8 +7492,27 @@ class WhoopBleClient(
          * through a single system entry point.
          */
         alreadyAuthorised: Boolean = false,
+        /** The second look at whether another app has the strap. */
+        lookedBefore: Boolean = false,
     ) {
         if (!alreadyAuthorised && !whoopConnectAllowed("connect-to-device")) return
+        cancelLookAgain()
+        // Only while we have no link of our own, not even one still opening, as ours is on the same list.
+        if (gatt == null) {
+            val held = isStrapAclHeld(device.address)
+            if (held && !lookedBefore) {
+                // It can be our own last link, from before a restart of the app: Android takes a second to let go.
+                _state.update { it.copy(connecting = true) }
+                lookAgain = Runnable { connectToDevice(device, autoConnect, alreadyAuthorised, lookedBefore = true) }
+                    .also { handler.postDelayed(it, OWN_LINK_LINGERS_MS) }
+                return
+            }
+            if (held) log("Connect: another app on this phone is already connected to the strap")
+            if (held && checkingForOtherApp) NoopPrefs.of(context).edit().putBoolean(KEY_SHARE_ANYWAY, true).apply()
+            checkingForOtherApp = false
+            waitForOtherApp = held && !NoopPrefs.of(context).getBoolean(KEY_SHARE_ANYWAY, false)
+            _state.update { it.copy(strapShared = held) }
+        }
         // Reset per-connection state (mirrors the Swift flags cleared on connect/disconnect).
         reset()
         // Remember the device so a later dropout can reconnect straight to it (#61).
@@ -8808,6 +8847,7 @@ class WhoopBleClient(
             if (duringOffload) {
                 // Trailing-history reference point: a 0x2F during the offload is banked history. Remember
                 // when it landed so the cooldown below can discount the few that dribble in after the end.
+                unaskedRecords = 0
                 lastOffloadFrameAtMs = System.currentTimeMillis()
                 return
             }
@@ -8821,6 +8861,10 @@ class WhoopBleClient(
             // A 0x2F outside our offload is historical-offload data, not a live R22 stream (#494) —
             // typically another BLE client pulling the strap's backlog over the shared notify channel.
             // Surface it as a diagnostic, but don't claim a live-stream "unlock".
+            if (++unaskedRecords == SOMEONE_ELSES_SYNC) {
+                log("Another app on this phone is copying the strap's history")
+                _state.update { it.copy(strapShared = true) }
+            }
             val n = _state.value.deepPacketsThisSession + 1
             _state.update { it.copy(deepPacketsThisSession = n) }
             if (n == 1) log("Deep-data: type-0x2F received outside our offload — this is historical-offload data (another BLE client pulling the strap's history, or a trailing flush), not a live R22 stream (#494).")
@@ -11344,6 +11388,10 @@ class WhoopBleClient(
     private fun requestSync(trigger: BackfillTrigger) {
         val s = _state.value
         if (!canRequestSync(s.connected, s.bonded, backfilling)) return
+        if (waitForOtherApp && trigger != BackfillTrigger.MANUAL) {
+            log("Backfill: leaving the history alone while another app has the strap")
+            return
+        }
         if (trigger == BackfillTrigger.CONNECT && syncCutShort) {
             log("Backfill: going on with the sync that was cut short")
             beginBackfill()
@@ -11413,10 +11461,13 @@ class WhoopBleClient(
     /**
      * Someone tapped "No new data" while the strap is connected. The automatic tries have had a day by then,
      * so asking the same connection again is pointless: start a new one, with all its retries back.
+     *
+     * Or "Another app is using your strap": a new connection is also how we find out whether it still is.
      */
     fun restartSync() {
         handler.post {
-            if (!_state.value.connected || backfilling) return@post
+            if (!_state.value.connected || backfilling && !_state.value.strapShared) return@post
+            checkingForOtherApp = _state.value.strapShared
             offloadRecovery.reset()
             handshakeRecoveryAttempts = 0
             linkWanted = true
@@ -12771,6 +12822,7 @@ class WhoopBleClient(
         strapClock = null
         offloadFramesThisSession = 0
         lastOffloadFrameAtMs = 0L   // #174: don't carry a stale cooldown reference into the next session
+        unaskedRecords = 0
         historicalKickSent = false
         // #580: a fresh connection earns a fresh empty-offload streak — a strap that was history-empty last
         // session might bank this time (or vice-versa). (The published flag is cleared in disconnectedLiveState.)

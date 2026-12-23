@@ -729,6 +729,8 @@ class WhoopConnectionService : Service() {
         allowed = true,
         bluetoothOn = state.bluetoothOn,
         needsPairing = state.reconnectGuide != null,
+        shared = state.strapShared,
+        neverConnected = false,
         lastSavedAt = lastSavedAt,
         closedHours = null,
         nowSec = System.currentTimeMillis() / 1000,
@@ -767,6 +769,7 @@ class WhoopConnectionService : Service() {
         val title = when {
             trouble == StrapTrouble.BluetoothOff -> getString(R.string.trouble_bluetooth_off)
             trouble == StrapTrouble.NeedsPairing -> getString(R.string.trouble_pairing)
+            trouble == StrapTrouble.SharedStrap -> getString(R.string.trouble_shared)
             state.backfilling  -> getString(R.string.fgs_title_syncing)
             trouble is StrapTrouble.NoNewData ->
                 resources.getQuantityString(R.plurals.trouble_no_data, trouble.days, trouble.days)

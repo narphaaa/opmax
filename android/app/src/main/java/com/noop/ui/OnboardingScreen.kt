@@ -239,6 +239,7 @@ private fun StrapStep(viewModel: AppViewModel, onNext: () -> Unit) {
         )
         val (title, detail) = when {
             demo -> R.string.setup_strap_demo to R.string.setup_strap_demo_detail
+            linked && live.strapShared -> R.string.trouble_shared to R.string.trouble_shared_detail
             state == StrapSetup.READY -> R.string.setup_strap_ready to R.string.setup_strap_ready_detail
             state == StrapSetup.LIVE_ONLY -> R.string.setup_strap_partial to R.string.setup_strap_partial_detail
             state == StrapSetup.PAIRING -> R.string.setup_strap_pairing to R.string.setup_strap_pairing_detail
@@ -251,7 +252,12 @@ private fun StrapStep(viewModel: AppViewModel, onNext: () -> Unit) {
                 HomeRow(
                     stringResource(title),
                     stringResource(detail),
-                    trailing = if (state == StrapSetup.READY) ({ TickBadge() }) else null,
+                    onClick = if (linked && live.strapShared) viewModel.ble::restartSync else null,
+                    trailing = when {
+                        linked && live.strapShared -> ({ OpenBadge() })
+                        state == StrapSetup.READY -> ({ TickBadge() })
+                        else -> null
+                    },
                 )
             }
         } else {

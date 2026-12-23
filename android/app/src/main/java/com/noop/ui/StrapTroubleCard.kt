@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -42,7 +43,9 @@ private fun canUseBluetooth(context: Context) = blePermissions().all {
     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
 }
 
-private data class Link(val bluetoothOn: Boolean, val needsPairing: Boolean, val connected: Boolean, val syncing: Boolean)
+private data class Link(
+    val bluetoothOn: Boolean, val needsPairing: Boolean, val shared: Boolean, val connected: Boolean, val syncing: Boolean,
+)
 
 /** What [StrapTroubleCard] should say, or null while there is nothing you need to do. */
 @Composable
@@ -52,7 +55,7 @@ internal fun rememberStrapTrouble(viewModel: AppViewModel, nowSec: Long): StrapT
     // Not the whole state: it changes with every heartbeat, and this would redraw all of Today with it.
     val liveState = viewModel.live.collectAsStateWithLifecycle()
     val strap by remember {
-        derivedStateOf { liveState.value.run { Link(bluetoothOn, reconnectGuide != null, connected, backfilling) } }
+        derivedStateOf { liveState.value.run { Link(bluetoothOn, reconnectGuide != null, strapShared, connected, backfilling) } }
     }
     // Counts up when you come back, as Bluetooth access or a battery setting may have changed in between.
     var returned by remember { mutableIntStateOf(0) }
@@ -66,9 +69,11 @@ internal fun rememberStrapTrouble(viewModel: AppViewModel, nowSec: Long): StrapT
     }
     val allowed = remember(returned) { canUseBluetooth(context) }
     val closedHours = remember(returned) { AppClosed.hours(context) }
-    // Someone who has never connected a strap is still in setup, or only looking at imported history.
-    if (NoopPrefs.lastDevice(context) == null || !viewModel.ble.activeDeviceIsWhoop) return null
-    return strapTrouble(allowed, strap.bluetoothOn, strap.needsPairing, lastSavedAt, closedHours, nowSec)
+    if (!viewModel.ble.activeDeviceIsWhoop) return null
+    val neverConnected = !strap.connected && NoopPrefs.lastDevice(context) == null
+    return strapTrouble(
+        allowed, strap.bluetoothOn, strap.needsPairing, strap.shared, neverConnected, lastSavedAt, closedHours, nowSec,
+    )
 }
 
 /** One plain sentence about why nights are missing. Tapping it does the fix. */
@@ -104,6 +109,16 @@ internal fun StrapTroubleCard(trouble: StrapTrouble, viewModel: AppViewModel, op
             stringResource(R.string.trouble_pairing_detail),
             Icons.Rounded.Link,
         )
+        StrapTrouble.SharedStrap -> Triple(
+            stringResource(R.string.trouble_shared),
+            stringResource(R.string.trouble_shared_detail),
+            Icons.Rounded.Smartphone,
+        )
+        StrapTrouble.NotConnectedYet -> Triple(
+            stringResource(R.string.trouble_connect),
+            stringResource(if (busy) R.string.home_status_scanning else R.string.trouble_connect_detail),
+            Icons.Rounded.Link,
+        )
         is StrapTrouble.NoNewData -> Triple(
             pluralStringResource(R.plurals.trouble_no_data, trouble.days, trouble.days),
             stringResource(
@@ -130,9 +145,11 @@ internal fun StrapTroubleCard(trouble: StrapTrouble, viewModel: AppViewModel, op
             onClick = {
                 when (trouble) {
                     StrapTrouble.NotAllowed -> allow()
+                    StrapTrouble.NotConnectedYet -> if (!busy) allow()
                     StrapTrouble.BluetoothOff ->
                         runCatching { turnOn.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
                     StrapTrouble.NeedsPairing -> openStrap()
+                    StrapTrouble.SharedStrap -> viewModel.ble.restartSync()
                     is StrapTrouble.NoNewData -> if (!busy) {
                         tried = true
                         if (connected) viewModel.ble.restartSync() else viewModel.connect()
@@ -149,7 +166,7 @@ internal fun StrapTroubleCard(trouble: StrapTrouble, viewModel: AppViewModel, op
                 }
             },
             leading = { RowIcon(icon) },
-            trailing = if (busy && trouble is StrapTrouble.NoNewData) null else ({ OpenBadge() }),
+            trailing = if (busy && (trouble is StrapTrouble.NoNewData || trouble == StrapTrouble.NotConnectedYet)) null else ({ OpenBadge() }),
         )
     }))
 }
