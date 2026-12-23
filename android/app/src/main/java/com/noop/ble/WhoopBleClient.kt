@@ -2887,6 +2887,11 @@ class WhoopBleClient(
      *  thread (handleDisconnect), so it must be @Volatile for cross-thread visibility. */
     @Volatile
     private var intentionalDisconnect = false
+
+    /** From a connect until the user disconnects. Bluetooth going off sets [intentionalDisconnect] but not
+     *  this, so [onBluetoothRadioOn] knows whether anyone wants the strap back. */
+    @Volatile
+    private var linkWanted = false
     /// The strap family the user chose to pair, remembered so an auto-reconnect after a
     /// dropout re-scans for the same model instead of falling back to WHOOP 4.0.
     private var selectedModel = WhoopModel.WHOOP4
@@ -3913,6 +3918,7 @@ class WhoopBleClient(
         // button silently dead while DevicesScreen showed a "Reconnecting…" toast.
         if (!userInitiated && !whoopConnectAllowed("connect-from-system")) return
         intentionalDisconnect = false
+        linkWanted = true
         // #1635: an explicit Connect is the user saying "try the handshake again" — the documented way out
         // of hello suppression, and the reason suppression is never a permanent verdict. Consumed by the
         // first connect that reaches the hello decision, so it is granted here and nowhere else.
@@ -4109,6 +4115,7 @@ class WhoopBleClient(
     fun disconnect() {
         noteLocalTeardown("userDisconnect")   // #1020
         intentionalDisconnect = true
+        linkWanted = false
         handler.removeCallbacks(scanTimeoutRunnable)
         // #1030 (ryanbr): a user teardown supersedes any pending involuntary reconnect timer.
         cancelPendingReconnect()
@@ -4139,7 +4146,7 @@ class WhoopBleClient(
      * deliver onConnectionStateChange(DISCONNECTED) for our GATT, so the orphaned link lingered —
      * gatt/cmdCharacteristic stayed non-null, state.connected stayed true, and the UI kept showing live
      * HR/buzz/sync that wasn't real (and the next write crashed on a dead binder). Called from
-     * [WhoopConnectionService]'s ACTION_STATE_CHANGED receiver. Runs the FULL teardown synchronously on
+     * [BluetoothRadioWatcher]. Runs the FULL teardown synchronously on
      * the main looper so the UI flips to disconnected immediately. Idempotent — a no-op if already down.
      *
      * NOTE: the auto-reconnect that [teardownAfterGattFailure] suppresses (it sets intentionalDisconnect)
@@ -4150,6 +4157,7 @@ class WhoopBleClient(
         handler.post {
             if (gatt == null && !_state.value.connected) {
                 log("Bluetooth radio off — already disconnected")
+                stopScan()   // or the reconnect once it is back on finds a scan "already in progress"
                 _state.update { it.copy(connecting = false) }
                 return@post
             }
@@ -4167,10 +4175,12 @@ class WhoopBleClient(
     /**
      * The OS Bluetooth radio came back ON. Resume the connection the user last had: reconnect directly
      * to the remembered strap if we have one, else re-scan for the selected family. The connect path's
-     * own adapter.isEnabled gate is now satisfied. Called from the ACTION_STATE_CHANGED receiver.
+     * own adapter.isEnabled gate is now satisfied. Called from [BluetoothRadioWatcher], which is always
+     * listening, so a strap the user disconnected has to be left alone here.
      */
     fun onBluetoothRadioOn() {
         handler.post {
+            if (!linkWanted) return@post
             if (gatt != null || _state.value.connected) return@post   // already (re)connected
             // #1030 (ryanbr): this radio-on reconnect supersedes any pending backoff timer (both branches below (re)connect).
             cancelPendingReconnect()
@@ -4298,6 +4308,7 @@ class WhoopBleClient(
             // Captured before the clearing below nulls `lastDevice`, which `lastDeviceAddress` reads through.
             val releasedAddress = lastDeviceAddress
             intentionalDisconnect = true     // defuse the disconnect→3s-reconnect loop's guard
+            linkWanted = false
             handler.removeCallbacks(scanTimeoutRunnable)
             handler.removeCallbacks(scanFallbackRunnable)
             stopScan()
@@ -4548,6 +4559,7 @@ class WhoopBleClient(
         val device = runCatching { adp.getRemoteDevice(address) }.getOrNull() ?: return
         selectedModel = model
         intentionalDisconnect = false
+        linkWanted = true
         log("Auto-reconnecting to your saved ${model.displayName}…")
         // #1030 (ryanbr): a targeted reconnect supersedes any pending involuntary backoff timer.
         cancelPendingReconnect()
@@ -11285,6 +11297,8 @@ class WhoopBleClient(
         } else {
             sendHistoricalKick()
         }
+        // Asking can find out that Bluetooth is off, and that ends the session.
+        if (!offloadSession.isCurrent(session)) return
         armBackfillTimeout()
         log("Backfill: session started — historical offload requested")
     }

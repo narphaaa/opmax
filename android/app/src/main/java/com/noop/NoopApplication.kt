@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import android.util.Log
+import com.noop.ble.BluetoothRadioWatcher
 import com.noop.ble.SourceCoordinator
 import com.noop.ble.SourceIdentity
 import com.noop.ble.WhoopBleClient
@@ -141,6 +142,7 @@ class NoopApplication : Application() {
             // Apply the persisted "Debug logging" preference at the composition root so the low-level
             // client never has to read the UI/prefs layer. Default OFF — see WhoopBleClient.debugLogcat.
             debugLogcat = NoopPrefs.debugLogging(applicationContext)
+            BluetoothRadioWatcher.start(applicationContext, ::onBluetoothRadioOff, ::onBluetoothRadioOn)
         }
     }
 

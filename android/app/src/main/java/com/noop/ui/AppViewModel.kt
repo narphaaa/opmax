@@ -2370,11 +2370,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Promote the background service now if a strap is live and the user hasn't opted out — used by
-     *  onboarding to defer the foreground notification until the flow completes. */
+    /** Promote the background service now if a strap is live or being connected to and the user hasn't opted
+     *  out — used by onboarding to defer the foreground notification until the flow completes. */
     fun promoteBackgroundConnectionIfActive() {
         if (!NoopPrefs.backgroundConnection(appContext)) return
-        if (ble.state.value.connected || ble.state.value.bonded) {
+        val live = ble.state.value
+        if (live.connected || live.bonded || live.connecting || live.scanning) {
             WhoopConnectionService.start(appContext)
         }
     }

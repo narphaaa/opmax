@@ -5,7 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -238,7 +237,7 @@ class WhoopConnectionService : Service() {
      * CLIENT_HELLO triggers pairing at all - and whether that pairing fails - has been invisible. A WHOOP
      * 5/MG shows every CLIENT_HELLO unacknowledged and the link torn down locally on a clockwork timer;
      * seeing BOND_NONE -> BOND_BONDING -> BOND_NONE across that window decides it, and seeing no transition
-     * at all decides it the other way. Registered and unregistered alongside [bluetoothStateReceiver].
+     * at all decides it the other way.
      */
     private val bondStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -260,31 +259,8 @@ class WhoopConnectionService : Service() {
         }
     }
 
-    /**
-     * Watches the OS Bluetooth radio so turning it off immediately tears down NOOP's orphaned GATT
-     * link (#314). Without this there is no ACTION_STATE_CHANGED listener at all, so the radio going off
-     * never reaches [WhoopBleClient] — the link stays "connected", the UI keeps showing live HR/buzz/sync
-     * that isn't real, and the next write crashes on a dead binder (iOS/macOS are immune because
-     * CoreBluetooth's send() is state-guarded). Registered while the FGS is alive (it is the long-lived
-     * owner of the connection) and unregistered in [onDestroy]. STATE_TURNING_OFF/OFF → teardown +
-     * connected=false; STATE_ON → resume the connection.
-     */
-    private val bluetoothStateReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != BluetoothAdapter.ACTION_STATE_CHANGED) return
-            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
-                // Catch TURNING_OFF (the earliest signal) AND OFF — by TURNING_OFF the binder is already
-                // on its way down, so tearing down here pre-empts the crash window.
-                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> ble.onBluetoothRadioOff()
-                BluetoothAdapter.STATE_ON -> ble.onBluetoothRadioOn()
-            }
-        }
-    }
-
-    /** True once [bluetoothStateReceiver] and [bondStateReceiver] are registered, so repeat
-     *  onStartCommands don't double-register (which would later throw on a single unregister). Both
-     *  register together and unregister together, so one flag covers the pair. */
-    private var bluetoothReceiverRegistered = false
+    /** So repeat onStartCommands don't register [bondStateReceiver] twice. */
+    private var bondReceiverRegistered = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -306,27 +282,17 @@ class WhoopConnectionService : Service() {
             return START_NOT_STICKY
         }
 
-        // Listen for the OS Bluetooth radio toggling so turning it off tears the link down at once (#314).
+        // #1635: the FGS owns the connection, so the pairing flow is only interesting while it is alive.
         // Guarded so repeat onStartCommands (every connect / OS restart) don't stack registrations.
-        if (!bluetoothReceiverRegistered) {
+        if (!bondReceiverRegistered) {
             runCatching {
-                ContextCompat.registerReceiver(
-                    this,
-                    bluetoothStateReceiver,
-                    IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
-                    ContextCompat.RECEIVER_NOT_EXPORTED,
-                )
-
-                // #1635: same lifecycle and the same registration form as the radio receiver above - the FGS
-                // owns the connection, so the pairing flow is only interesting while it is alive, and both are
-                // torn down together in onDestroy.
                 ContextCompat.registerReceiver(
                     this,
                     bondStateReceiver,
                     IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED),
                     ContextCompat.RECEIVER_NOT_EXPORTED,
                 )
-            }.onSuccess { bluetoothReceiverRegistered = true }
+            }.onSuccess { bondReceiverRegistered = true }
         }
 
         // Keep the ongoing notification in step with the live connection state AND today's recovery
@@ -846,12 +812,11 @@ class WhoopConnectionService : Service() {
     }
 
     override fun onDestroy() {
-        if (bluetoothReceiverRegistered) {
+        if (bondReceiverRegistered) {
             // unregisterReceiver throws if it was never registered; the flag guards that, and runCatching
             // covers the rare case the OS already reclaimed it.
-            runCatching { unregisterReceiver(bluetoothStateReceiver) }
             runCatching { unregisterReceiver(bondStateReceiver) }
-            bluetoothReceiverRegistered = false
+            bondReceiverRegistered = false
         }
         scope.cancel()
         super.onDestroy()
