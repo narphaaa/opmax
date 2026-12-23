@@ -1012,6 +1012,13 @@ class WhoopBleClient(
          * Generous (60s, not 20s) because the type-43 raw flood eats BLE airtime between chunks.
          */
         private const val BACKFILL_IDLE_TIMEOUT_MS = 60_000L
+
+        /** WHOOP 4.0: longest a session may keep receiving without storing a single new chunk. A chunk is
+         *  about 50 records and normally takes seconds, so this only catches one that repeats forever. */
+        private const val BACKFILL_STUCK_TIMEOUT_MS = 5 * 60_000L
+
+        /** Pause before asking a silent strap for its history a second time. */
+        private const val OFFLOAD_ASK_AGAIN_DELAY_MS = 2_000L
         /** Deferral before the first connect-time offload, so SET_CLOCK/GET_DATA_RANGE round-trip first. */
         private const val INITIAL_BACKFILL_DELAY_MS = 1_500L
         /** 5/MG fail-open gate: how long to wait for a GET_DATA_RANGE SUCCESS before requesting
@@ -3144,7 +3151,7 @@ class WhoopBleClient(
         }
     }
 
-    private val offloadSession = OffloadSession(BACKFILL_IDLE_TIMEOUT_MS)
+    private val offloadSession = OffloadSession(BACKFILL_IDLE_TIMEOUT_MS, BACKFILL_STUCK_TIMEOUT_MS)
 
     /** The offload state machine. Ack callback queues HISTORICAL_DATA_RESULT (with response). */
     private val backfiller = Backfiller(
@@ -3674,7 +3681,7 @@ class WhoopBleClient(
      *  kicks — the Android side of the Swift `BLEManager.lastBackfillAt`. */
     @Volatile private var lastBackfillAtMs: Long? = null
 
-    private val offloadRecoveryBudget = OffloadRecoveryBudget()
+    private val offloadRecovery = OffloadRecovery()
     private var backfillTimeoutRunnable: Runnable? = null
     private var offloadRecoveryNeeded = false
     private var deferredOffloadGeneration: Long? = null
@@ -3839,7 +3846,7 @@ class WhoopBleClient(
         // first connect that reaches the hello decision, so it is granted here and nowhere else.
         if (userInitiated) {
             helloRetryRequested = true
-            offloadRecoveryBudget.resetByUser()
+            offloadRecovery.reset()
             if (_state.value.connected && connectedFamily == DeviceFamily.WHOOP4 && didBond &&
                 model == selectedModel && (offloadRecoveryNeeded ||
                     System.currentTimeMillis() - lastDataAtMs < liveLinkStallFuseMs())
@@ -8633,7 +8640,7 @@ class WhoopBleClient(
                             // alone cannot extend its deadline. Keep 5/MG's frame-idle policy.
                             if (connectedFamily == DeviceFamily.WHOOP5) {
                                 offloadSession.current()?.let {
-                                    offloadSession.frameReceived(it, SystemClock.elapsedRealtime(), connectedFamily)
+                                    offloadSession.frameReceived(it, SystemClock.elapsedRealtime())
                                 }
                             }
                             routeBackfillFrame(frame)
@@ -11214,7 +11221,10 @@ class WhoopBleClient(
                     // If the Backfiller consumed all historical data, exit the session cleanly.
                     if (backfilling && !backfiller.isBackfilling) {
                         handler.post {
-                            if (offloadSession.isCurrent(session)) exitBackfilling("HISTORY_COMPLETE")
+                            if (offloadSession.isCurrent(session)) {
+                                offloadRecovery.reset()
+                                exitBackfilling("HISTORY_COMPLETE")
+                            }
                         }
                     }
                 }
@@ -11235,13 +11245,13 @@ class WhoopBleClient(
         requestSync(BackfillTrigger.AUTO_CONTINUE)
     }
 
-    /** Session-scoped timer; WHOOP4 advances only when a distinct trim is durably committed. */
+    /** Session-scoped timer, see [OffloadSession] for what moves the deadline. */
     private fun armBackfillTimeout() {
         cancelBackfillTimeout()
         val session = offloadSession.current() ?: return
-        val remaining = offloadSession.remainingMs(session, SystemClock.elapsedRealtime()) ?: return
+        val remaining = offloadSession.remainingMs(session, SystemClock.elapsedRealtime(), connectedFamily) ?: return
         val timeout = Runnable {
-            val left = offloadSession.remainingMs(session, SystemClock.elapsedRealtime()) ?: return@Runnable
+            val left = offloadSession.remainingMs(session, SystemClock.elapsedRealtime(), connectedFamily) ?: return@Runnable
             if (left > 0L) armBackfillTimeout() else if (backfilling) onBackfillTimeout()
         }
         backfillTimeoutRunnable = timeout
@@ -11256,7 +11266,7 @@ class WhoopBleClient(
     /** Restart only when retired drain/write work could obstruct the next request, at most twice. */
     private fun recoverStalledOffload() {
         if (!_state.value.connected) return
-        if (!offloadRecoveryBudget.take()) {
+        if (!offloadRecovery.takeReconnect()) {
             log("Backfill: automatic history recovery exhausted; tap Connect to retry")
             _state.update { it.copy(statusNote = "History sync stalled. Tap Connect to retry.") }
             return
@@ -11270,12 +11280,18 @@ class WhoopBleClient(
             resumeDeferredOffload()
             return
         }
+        reconnectStalledOffload()
+    }
+
+    /** Drop the link and let the usual reconnect bring up a fresh one. Nothing is lost: the strap keeps
+     *  every chunk that was not acknowledged. */
+    private fun reconnectStalledOffload() {
         log("Backfill: locally closing the stalled history link (cause unconfirmed); " +
             "teardown uses synthetic GATT_FAILURE, no failure callback observed")
         noteLocalTeardown("offloadProgressTimeout")
         // Full local teardown also clears a write whose completion callback never arrived. Do not
         // wait for disconnect(), which can itself lose its callback. Existing reconnect backoff owns
-        // the next connection; the recovery budget deliberately survives reset().
+        // the next connection; the reconnect limit deliberately survives reset().
         intentionalDisconnect = false
         handleDisconnect(BluetoothGatt.GATT_FAILURE)
     }
@@ -11285,7 +11301,7 @@ class WhoopBleClient(
         if (connectedFamily == DeviceFamily.WHOOP4) {
             val storageBusy = offloadSession.hasWorker()
             val outboundBusy = writeInFlight || writeQueue.isNotEmpty() || pendingRetry != null
-            log("Backfill: no durable cursor progress for ${BACKFILL_IDLE_TIMEOUT_MS / 1000}s " +
+            log("Backfill: history stalled after ${offloadSession.storedChunks()} stored chunks " +
                 "(frames=$offloadFramesThisSession queuedAcks=$ackedChunksThisSession " +
                 "storageBusy=$storageBusy writeInFlight=$writeInFlight queuedWrites=${writeQueue.size}); cause unconfirmed")
             offloadRecoveryNeeded = storageBusy || outboundBusy
@@ -11318,8 +11334,27 @@ class WhoopBleClient(
             }, WHOOP5_HISTORY_RETRY_DELAY_MS)
             return
         }
+        val storedChunks = offloadSession.storedChunks()
         backfiller.timeoutFired()
         exitBackfilling("timeout")
+        if (connectedFamily == DeviceFamily.WHOOP4) onSilentOffloadStall(storedChunks)
+    }
+
+    /** The strap took the history request, or part of the history was sent, and then nothing more came. */
+    private fun onSilentOffloadStall(storedChunks: Int) {
+        if (!_state.value.connected) return
+        val step = offloadRecovery.onSilentStall(storedChunks)
+        log("Backfill: strap went silent after $storedChunks stored chunks, next step: $step")
+        when (step) {
+            OffloadRecovery.Step.ASK_AGAIN -> {
+                val generation = offloadSession.generation()
+                handler.postDelayed({
+                    if (offloadSession.generation() == generation) requestSync(BackfillTrigger.AUTO_CONTINUE)
+                }, OFFLOAD_ASK_AGAIN_DELAY_MS)
+            }
+            OffloadRecovery.Step.RECONNECT -> reconnectStalledOffload()
+            OffloadRecovery.Step.WAIT -> Unit   // the periodic sync keeps trying
+        }
     }
 
     /**
@@ -11816,10 +11851,8 @@ class WhoopBleClient(
     private fun ackHistoricalChunk(trim: Long, endData: ByteArray) {
         val session = offloadSession.current() ?: return
         // Backfiller has finished data -> reject archive -> durable cursor. Queueing is not proof of
-        // delivery; only distinct durable trims extend the progress deadline.
-        if (connectedFamily == DeviceFamily.WHOOP4) {
-            offloadSession.cursorCommitted(session, trim, SystemClock.elapsedRealtime())
-        }
+        // delivery, so a chunk the strap sends again does not count as progress.
+        if (offloadSession.cursorCommitted(session, trim, SystemClock.elapsedRealtime())) offloadRecovery.reset()
         val payload = byteArrayOf(0x01) + endData
         handler.post {
             if (!offloadSession.isCurrent(session) || !backfilling) return@post

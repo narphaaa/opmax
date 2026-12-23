@@ -72,7 +72,7 @@ class BackfillerRetirementTest {
     }
 
     @Test(timeout = 10_000) fun retirementDuringDataPersistHoldsCursorAndAckUntilSafeResume() = runBlocking {
-        val gate = OffloadSession(60_000)
+        val gate = OffloadSession(60_000, 300_000)
         val old = gate.begin(0, null)!!
         val entered = CompletableDeferred<Unit>()
         val resume = CompletableDeferred<Unit>()
@@ -113,7 +113,7 @@ class BackfillerRetirementTest {
     }
 
     @Test(timeout = 10_000) fun retirementDuringCursorWriteCannotAckOrOverwriteReplacementCursor() = runBlocking {
-        val gate = OffloadSession(60_000)
+        val gate = OffloadSession(60_000, 300_000)
         val old = gate.begin(0, null)!!
         val entered = CompletableDeferred<Unit>()
         val resume = CompletableDeferred<Unit>()
