@@ -149,6 +149,9 @@ class MainActivity : ComponentActivity() {
         // Decode the optional custom background image (if set) + its toggles before first composition so
         // the backdrop is right from the first frame on every tab. No-op when no image is set.
         BackgroundImageStore.load(this)
+        HomeStyleStore.load(this)
+        LookStore.load(this)
+        HomeGoalStore.load(this)
         BottomBarStyleStore.load(this)   // #1836: bottom-bar layout choice, default the shipped slot
 
         setContent {
@@ -1015,7 +1018,8 @@ object NoopPrefs {
     const val KEY_SHOW_DAY_CYCLE_BACKGROUND = "noop.showDayCycleBackground"
 
     fun showDayCycleBackground(context: Context): Boolean =
-        of(context).getBoolean(KEY_SHOW_DAY_CYCLE_BACKGROUND, true)
+        // Off by default with our own screens: the sky ignores the chosen look and clashes with it.
+        of(context).getBoolean(KEY_SHOW_DAY_CYCLE_BACKGROUND, !HomeStyleStore.simple)
 
     fun setShowDayCycleBackground(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_SHOW_DAY_CYCLE_BACKGROUND, enabled).apply()

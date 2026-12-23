@@ -74,6 +74,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.noop.R
@@ -139,6 +140,14 @@ internal enum class Destination(
     // Optional, default-OFF (task #43): the Coupled view (WHOOP-style day read). Reached ONLY via the
     // Today dashboard "Coupled view" card tap-through, so it is deliberately NOT in any [DrawerGroup].
     CoupledView("coupled_view", R.string.nav_coupled_view, Icons.Filled.Hexagon),
+
+    // Our own pages, reached from the tab bar and from Settings.
+    Body("body", R.string.nav_body, Icons.Filled.MonitorHeart),
+    Stat("stat/{key}", R.string.nav_body, Icons.Filled.MonitorHeart),
+    Night("night", R.string.home_sleep, Icons.Filled.MonitorHeart),
+    Heart("heart", R.string.body_heart_now, Icons.Filled.MonitorHeart),
+    Look("look", R.string.look_title, Icons.Filled.Tune),
+    Goals("goals", R.string.goals_title, Icons.Filled.Tune),
 
     // Group: Live
     Live("live", R.string.nav_live, Icons.Filled.FavoriteBorder),
@@ -513,6 +522,11 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val current = Destination.forRoute(currentRoute)
+    // A page opened from a tab stays lit under that tab.
+    var homeTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
+    LaunchedEffect(currentRoute) {
+        homeTabs(HomeGoalStore.goals).firstOrNull { it.dest.route == currentRoute }?.let { homeTab = it }
+    }
     var showQuickActions by remember { mutableStateOf(false) }
     // The Updates inbox sheet (opened by the Today header bell). The store is a process singleton so
     // the Today cards and the import path post to the same inbox this sheet renders.
@@ -581,16 +595,68 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 // destination is lost without the drawer.
                 // DEFAULT path: the shipped reserved slot, unchanged. Empty only when the overlay is
                 // on, where the bar is drawn below as a sibling and the slot must reserve nothing.
-                if (!BottomBarStyleStore.overlay) {
+                if (!BottomBarStyleStore.overlay && HomeStyleStore.simple) {
+                    HomeTabBar(homeTab, onSelect = { nav.openHomeTab(it) })
+                } else if (!BottomBarStyleStore.overlay) {
                     GlassBottomBar(
                         current = current,
                         onTabSelected = { dest ->
-                            if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
+                            // Today's saved stack still has the dashboard on top, so a normal tab switch would reopen it.
+                            if (dest == Destination.Today && currentRoute == DETAILED_HOME_ROUTE) {
+                                nav.popBackStack(Destination.Today.route, inclusive = false)
+                            } else if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
                         },
                     )
                 }
             },
         ) { inner ->
+            // The full dashboard: the Today tab itself, or one tap in from the simple home screen.
+            val detailedHome: @Composable () -> Unit = {
+                TodayScreen(
+                    viewModel = viewModel,
+                    // The quick-action "+" lives in the Today header's top-right now (off the
+                    // bottom bar) — it opens the same quick-action sheet the bar used to.
+                    onQuickActions = { showQuickActions = true },
+                    // The Updates "ringer" — the bell sits before the +, and opens the inbox
+                    // sheet AppRoot presents (it owns the nav for deep-links).
+                    updateStore = updateStore,
+                    onOpenUpdates = { showUpdatesInbox = true },
+                    // The leading profile avatar opens Settings (where the photo is set/changed),
+                    // mirroring iOS's avatar-leading Today header. The drawer hamburger is unchanged.
+                    onOpenSettings = { nav.navigateTopLevel(Destination.Settings.route) },
+                    // The opt-in Hydration card (only shown when Hydration tracking is on) pushes its
+                    // detail. A normal push so the back-stack returns to Today.
+                    onOpenHydration = { nav.navigate(Destination.Hydration.route) },
+                    // #706/#684: the dashboard cards draw a tappable chevron; wire each to its detail,
+                    // matching iOS. Stress + the vitals are pushes; Sleep is a top-level tab switch.
+                    onOpenStress = { nav.navigate(Destination.Stress.route) },
+                    onOpenHealth = { nav.navigate(Destination.Health.route) },
+                    // Every metric/vital card opens its OWN focused detail trend (vital_detail/<key>),
+                    // not the shared Health hub (2026-07-03). Mirrors the iOS liquidCard metricDetail.
+                    onOpenMetric = { key -> nav.navigate("vital_detail/$key") },
+                    // A blank, uncalibrated WHOOP 4.0 Steps tile opens the same calibration screen as
+                    // Settings. A normal push returns Back to Today (#1515).
+                    onOpenStepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
+                    onOpenSleep = { nav.navigateTopLevel(Destination.Sleep.route) },
+                    // Optional Coupled view card (task #43): a normal push so back returns to Today.
+                    onOpenCoupled = { nav.navigate(Destination.CoupledView.route) },
+                    // #1862: the Coach launcher hands off here. Without this the sheet's buttons
+                    // would fall back to the parameter's no-op default and silently do nothing.
+                    onOpenCoach = { nav.navigateTopLevel(Destination.Coach.route) },
+                    // The "workout in progress" indicator: raise the one-shot the Live screen consumes to
+                    // re-open the in-exercise overlay, then route to Live. One tap from Today (iOS parity).
+                    onOpenActiveWorkout = {
+                        viewModel.openActiveWorkout()
+                        nav.navigate(Destination.Live.route)
+                    },
+                    // The liquid header's strap battery ring taps through to Devices (iOS parity: the
+                    // battery ring → router.openDevices()).
+                    onOpenDevices = { nav.navigateTopLevel(Destination.Devices.route) },
+                    // #627: the journal-reminder card opens the journal (hosted in Insights), same
+                    // destination the Sleep screen's morning sheet uses.
+                    onOpenJournal = { nav.navigateTopLevel(Destination.Insights.route) },
+                )
+            }
             NavHost(
                 navController = nav,
                 startDestination = Destination.Today.route,
@@ -627,51 +693,62 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             ) {
                 // --- Live, working screens (existing waves) ---
                 composable(Destination.Today.route) {
-                    TodayScreen(
-                        viewModel = viewModel,
-                        // The quick-action "+" lives in the Today header's top-right now (off the
-                        // bottom bar) — it opens the same quick-action sheet the bar used to.
-                        onQuickActions = { showQuickActions = true },
-                        // The Updates "ringer" — the bell sits before the +, and opens the inbox
-                        // sheet AppRoot presents (it owns the nav for deep-links).
-                        updateStore = updateStore,
-                        onOpenUpdates = { showUpdatesInbox = true },
-                        // The leading profile avatar opens Settings (where the photo is set/changed),
-                        // mirroring iOS's avatar-leading Today header. The drawer hamburger is unchanged.
-                        onOpenSettings = { nav.navigateTopLevel(Destination.Settings.route) },
-                        // The opt-in Hydration card (only shown when Hydration tracking is on) pushes its
-                        // detail. A normal push so the back-stack returns to Today.
-                        onOpenHydration = { nav.navigate(Destination.Hydration.route) },
-                        // #706/#684: the dashboard cards draw a tappable chevron; wire each to its detail,
-                        // matching iOS. Stress + the vitals are pushes; Sleep is a top-level tab switch.
-                        onOpenStress = { nav.navigate(Destination.Stress.route) },
-                        onOpenHealth = { nav.navigate(Destination.Health.route) },
-                        // Every metric/vital card opens its OWN focused detail trend (vital_detail/<key>),
-                        // not the shared Health hub (2026-07-03). Mirrors the iOS liquidCard metricDetail.
-                        onOpenMetric = { key -> nav.navigate("vital_detail/$key") },
-                        // A blank, uncalibrated WHOOP 4.0 Steps tile opens the same calibration screen as
-                        // Settings. A normal push returns Back to Today (#1515).
-                        onOpenStepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
-                        onOpenSleep = { nav.navigateTopLevel(Destination.Sleep.route) },
-                        // Optional Coupled view card (task #43): a normal push so back returns to Today.
-                        onOpenCoupled = { nav.navigate(Destination.CoupledView.route) },
-                        // #1862: the Coach launcher hands off here. Without this the sheet's buttons
-                        // would fall back to the parameter's no-op default and silently do nothing.
-                        onOpenCoach = { nav.navigateTopLevel(Destination.Coach.route) },
-                        // The "workout in progress" indicator: raise the one-shot the Live screen consumes to
-                        // re-open the in-exercise overlay, then route to Live. One tap from Today (iOS parity).
-                        onOpenActiveWorkout = {
-                            viewModel.openActiveWorkout()
-                            nav.navigate(Destination.Live.route)
-                        },
-                        // The liquid header's strap battery ring taps through to Devices (iOS parity: the
-                        // battery ring → router.openDevices()).
-                        onOpenDevices = { nav.navigateTopLevel(Destination.Devices.route) },
-                        // #627: the journal-reminder card opens the journal (hosted in Insights), same
-                        // destination the Sleep screen's morning sheet uses.
-                        onOpenJournal = { nav.navigateTopLevel(Destination.Insights.route) },
+                    if (HomeStyleStore.simple) {
+                        SimpleHomeScreen(
+                            viewModel,
+                            HomeLinks(
+                                sleep = { nav.navigate(Destination.Night.route) },
+                                metric = { key -> nav.navigate("stat/$key") },
+                                devices = { nav.navigate(Destination.Devices.route) },
+                                settings = { nav.navigate(Destination.Settings.route) },
+                                body = { nav.openHomeTab(HomeTab.BODY) },
+                                health = { nav.navigate(Destination.Health.route) },
+                                heart = { nav.navigate(Destination.Heart.route) },
+                                breathe = { nav.navigate(Destination.Breathe.route) },
+                                workouts = { nav.openHomeTab(HomeTab.WORKOUTS) },
+                                activeWorkout = {
+                                    viewModel.openActiveWorkout()
+                                    nav.navigate(Destination.Live.route)
+                                },
+                                importHistory = { nav.navigate(Destination.DataSources.route) },
+                                history = { nav.openHomeTab(HomeTab.HISTORY) },
+                            ),
+                        )
+                    } else {
+                        detailedHome()
+                    }
+                }
+                composable(DETAILED_HOME_ROUTE) { detailedHome() }
+                composable(Destination.Body.route) {
+                    BodyScreen(
+                        viewModel,
+                        BodyLinks(
+                            heart = { nav.navigate(Destination.Heart.route) },
+                            metric = { key -> nav.navigate("stat/$key") },
+                            stress = { nav.navigate(Destination.Stress.route) },
+                            breathe = { nav.navigate(Destination.Breathe.route) },
+                            journal = { nav.navigate(Destination.Insights.route) },
+                            dashboard = { nav.navigate(DETAILED_HOME_ROUTE) },
+                            everything = { nav.navigate(Destination.More.route) },
+                        ),
                     )
                 }
+                composable(Destination.Stat.route) { entry ->
+                    val key = entry.arguments?.getString("key").orEmpty()
+                    StatScreen(viewModel, key) { nav.navigate("vital_detail/$key") }
+                }
+                composable(Destination.Night.route) { NightScreen(viewModel) { nav.navigate(Destination.Sleep.route) } }
+                composable(Destination.Heart.route) {
+                    HeartScreen(
+                        viewModel,
+                        onStat = { key -> nav.navigate("stat/$key") },
+                        onBreathe = { nav.navigate(Destination.Breathe.route) },
+                        onConnect = { nav.navigate(Destination.Devices.route) },
+                        onMore = { nav.navigate(Destination.Live.route) },
+                    )
+                }
+                composable(Destination.Look.route) { LookScreen() }
+                composable(Destination.Goals.route) { GoalsScreen() }
                 composable(Destination.Live.route) {
                     LiveScreen(
                         viewModel = viewModel,
@@ -771,6 +848,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Settings.route) {
                     SettingsScreen(
                         viewModel,
+                        onOpenLook = { nav.navigate(Destination.Look.route) },
+                        onOpenGoals = { nav.navigate(Destination.Goals.route) },
                         onOpenTestCentre = { nav.navigate(Destination.TestCentre.route) },
                         onOpenBackupSync = { nav.navigate(Destination.BackupSync.route) },
                         onOpenSelfHostedPush = { nav.navigate(Destination.SelfHostedPush.route) },
@@ -938,10 +1017,24 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         // TalkBack could focus a bar nobody can see and a tap could land on a control that is not there.
         // Dropping it at the end of the animation removes both. Safe precisely because it is an overlay —
         // it reserves no space, so composing or not composing it never reflows content.
-        if (BottomBarStyleStore.overlay && barPresent) GlassBottomBar(
+        if (BottomBarStyleStore.overlay && HomeStyleStore.simple) {
+            HomeTabBar(
+                homeTab,
+                onSelect = { nav.openHomeTab(it) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged {
+                        barHeightPx = it.height
+                        BottomBarStyleStore.barHeight = with(density) { it.height.toDp() }
+                    },
+            )
+        } else if (BottomBarStyleStore.overlay && barPresent) GlassBottomBar(
             current = current,
             onTabSelected = { dest ->
-                if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
+                // Today's saved stack still has the dashboard on top, so a normal tab switch would reopen it.
+                if (dest == Destination.Today && currentRoute == DETAILED_HOME_ROUTE) {
+                    nav.popBackStack(Destination.Today.route, inclusive = false)
+                } else if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -1331,6 +1424,15 @@ internal fun BrandMark(size: Dp = 22.dp) {
     }
 }
 
+/** Our tabs always open at their own first page, so there is no hidden page to get stuck on. */
+private fun NavHostController.openHomeTab(tab: HomeTab) {
+    if (popBackStack(tab.dest.route, inclusive = false)) return
+    navigate(tab.dest.route) {
+        popUpTo(graph.findStartDestination().id)
+        launchSingleTop = true
+    }
+}
+
 /** Navigate to a top-level destination with single-top + state save/restore. */
 private fun NavHostController.navigateTopLevel(route: String) {
     navigate(route) {
@@ -1393,3 +1495,6 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The full dashboard, opened from the simple home screen. */
+private const val DETAILED_HOME_ROUTE = "today_detailed"

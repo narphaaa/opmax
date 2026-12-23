@@ -531,6 +531,8 @@ class ProfileStore(private val prefs: SharedPreferences) {
 @Composable
 fun SettingsScreen(
     vm: AppViewModel,
+    onOpenLook: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
     onOpenTestCentre: () -> Unit = {},
     onOpenBackupSync: () -> Unit = {},
     onOpenSelfHostedPush: () -> Unit = {},
@@ -931,6 +933,23 @@ fun SettingsScreen(
         // Read the revision counter so every profile write recomposes this subtree
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
+
+        HomeRows(
+            listOf(
+                {
+                    HomeRow(
+                        uiString(R.string.look_title), uiString(R.string.look_detail),
+                        onClick = onOpenLook, trailing = { RowArrow() },
+                    )
+                },
+                {
+                    HomeRow(
+                        uiString(R.string.goals_title), uiString(R.string.goals_detail),
+                        onClick = onOpenGoals, trailing = { RowArrow() },
+                    )
+                },
+            ),
+        )
 
         // --- Profile photo (optional, on-device) ---
         // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
@@ -1877,6 +1896,13 @@ fun SettingsScreen(
                 Switch(
                     checked = BottomBarStyleStore.coachEnabled,
                     onCheckedChange = { BottomBarStyleStore.setCoachEnabled(context, it) },
+                )
+            }
+            SettingsRowDivider()
+            SettingsFormRow(label = uiString(R.string.simple_home_setting)) {
+                Switch(
+                    checked = HomeStyleStore.simple,
+                    onCheckedChange = { HomeStyleStore.setSimple(context, it) },
                 )
             }
             SettingsRowDivider()

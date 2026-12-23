@@ -27,7 +27,13 @@ object VitalBands {
     /** How the band was judged — drives the tile's caption wording. */
     enum class Basis(val raw: String) { PERSONAL("personal"), POPULATION("population") }
 
-    data class Result(val band: Band, val basis: Basis, val nights: Int)
+    /** [range] is what [value] was judged against, so a picture of it can never disagree with the word. */
+    data class Result(
+        val band: Band,
+        val basis: Basis,
+        val nights: Int,
+        val range: ClosedFloatingPointRange<Double>? = null,
+    )
 
     /** |z| at or below this is in-range vs the personal baseline (~95% of the user's own
      *  normal nights; the |z| <= 1 of [Baselines.deviation] would flag ~32% — too noisy for
@@ -53,7 +59,7 @@ object VitalBands {
         if (cfg == null) {
             return Result(
                 if (populationRange.contains(value)) Band.IN_RANGE else Band.OUT_OF_RANGE,
-                Basis.POPULATION, 0,
+                Basis.POPULATION, 0, populationRange,
             )
         }
         val state = Baselines.foldHistory(history, cfg)
@@ -67,11 +73,12 @@ object VitalBands {
             return Result(
                 if (abs(z) <= sigmaK) Band.IN_RANGE else Band.OUT_OF_RANGE,
                 Basis.PERSONAL, state.nValid,
+                (state.baseline - sigmaK * Baselines.sigma(state))..(state.baseline + sigmaK * Baselines.sigma(state)),
             )
         }
         return Result(
             if (populationRange.contains(value)) Band.IN_RANGE else Band.OUT_OF_RANGE,
-            Basis.POPULATION, state.nValid,
+            Basis.POPULATION, state.nValid, populationRange,
         )
     }
 

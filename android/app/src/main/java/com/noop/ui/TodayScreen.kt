@@ -952,11 +952,7 @@ fun TodayScreen(
     // figure and a Bluetooth-only user sees the on-device composite. Null until loaded / no night yet.
     var restScoreForDay by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(days, selectedDayKey, selectedDayOffset) {
-        val byDay = runCatching {
-            viewModel.repo.resolvedSeries("sleep_performance", "my-whoop", "0000-00-00", "9999-99-99",
-                strapDeviceId = viewModel.activeStrapId)
-                .values.associate { it.first to it.second }
-        }.getOrDefault(emptyMap())
+        val byDay = loadRestScoresByDay(viewModel)
         // #977: the tail-fallback (latest scored night) is now freshness-gated. A live 5.0 whose sleep never
         // scores used to pin Rest to the weeks-old series tail forever while Charge advanced; if that tail is
         // stale, fall through to null so the Rest ring shows its needs-a-tracked-night state instead of a
@@ -975,11 +971,7 @@ fun TodayScreen(
     // feed it to the Rest tile instead. Now the sparkline tracks the Rest score. Empty until loaded.
     var restCompositeSpark by remember { mutableStateOf<List<Double>>(emptyList()) }
     LaunchedEffect(days, selectedDay, keyMetricsWindowDays) {
-        val byDay = runCatching {
-            viewModel.repo.resolvedSeries("sleep_performance", "my-whoop", "0000-00-00", "9999-99-99",
-                strapDeviceId = viewModel.activeStrapId)
-                .values.associate { it.first to it.second }
-        }.getOrDefault(emptyMap())
+        val byDay = loadRestScoresByDay(viewModel)
         val cutoff = selectedDay.minusDays((keyMetricsWindowDays - 1).toLong()).toString()
         val end = selectedDay.toString()
         restCompositeSpark = byDay.entries
@@ -1024,29 +1016,9 @@ fun TodayScreen(
     var liveTodayStrain by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(days, selectedDayKey, selectedDayOffset, activeDayCycle, dayCycleMode) {
         liveTodayStrain = if (selectedDayOffset == 0) {
-            val zone = ZoneId.systemDefault()
-            val now = System.currentTimeMillis() / 1000
-            val start = activeDayCycleStart(
-                mode = dayCycleMode,
-                confirmedOrSyntheticOnset = activeDayCycle?.onsetTs,
-                calendarStart = selectedDay.atStartOfDay(zone).toEpochSecond(),
-            )
-            // #908: read the active strap ∪ canonical "my-whoop" union, NOT a hardcoded "my-whoop". A strap
-            // re-added through the device manager banks its live HR under its own fresh id, so a pinned
-            // "my-whoop" read returned nothing and Effort integrated to 0 off an empty series. Single-WHOOP
-            // install resolves to "my-whoop" ⇒ one id ⇒ byte-identical read.
-            val todayHr = runCatching { viewModel.repo.hrSamplesUnion(viewModel.activeStrapId, start, now) }
-                .getOrDefault(emptyList())
-            // effMaxHR resolution matches AnalyticsEngine: manual HR-max override first, else Tanaka from age.
-            val effMaxHR = profileStore.hrMaxOverride.takeIf { it > 0 }?.toDouble()
-                ?: if (profileStore.age > 0) StrainScorer.tanakaHRmax(profileStore.age.toDouble()) else null
-            val restingHr = displayMetric?.restingHr?.toDouble() ?: StrainScorer.defaultRestingHR
-            StrainScorer.strain(
-                hr = todayHr,
-                maxHR = effMaxHR,
-                restingHR = restingHr,
-                method = NoopPrefs.effortMethod(context),
-                sex = profileStore.sex,
+            loadLiveTodayStrain(
+                viewModel, context, profileStore, selectedDay, dayCycleMode,
+                activeDayCycle?.onsetTs, displayMetric?.restingHr,
             )
         } else {
             null

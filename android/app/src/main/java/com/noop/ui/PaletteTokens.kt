@@ -96,6 +96,7 @@ data class PaletteTokens(
     // + heroLabel flip with it so the edge stays subtle and the source-badge text stays readable in both.
     val heroFill: Color,
     val heroBorder: Color,
+    val isLight: Boolean = false,
 )
 
 // WHOOP-reset dark palette (gold killed 2026-06-22). Values match StrandPalette.swift's DARK
@@ -158,6 +159,7 @@ val LightTokens = PaletteTokens(
     // Frosted WHITE hero in light mode (#1160), subtle dark edge. (Hero text uses the flip-able text*
     // tokens now, so no separate label token is needed.)
     heroFill = Color(0xD9FFFFFF), heroBorder = Color(0x1A000000),
+    isLight = true,
 )
 
 // MARK: - Chart style (data-viz colour mode) + the Classic throwback ramps
