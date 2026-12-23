@@ -612,7 +612,8 @@ interface WhoopDao : DeviceRegistryDao {
      *  selects are UNION ALL'd into one bpm stream, then bucket-averaged exactly as before. Matches
      *  the Swift hrBuckets COALESCE union.
      *
-     *  A stored 0 means "no reading", not a heart rate, so it is left out of the average and the lowest. */
+     *  A stored 0 means "no reading", not a heart rate, so it is left out of the average and the lowest,
+     *  and a PPG-derived second still fills in for it. */
     @Query(
         "SELECT (ts / :bucketSeconds) * :bucketSeconds AS bucket, AVG(bpm) AS avgBpm, " +
             "MIN(bpm) AS minBpm, MAX(bpm) AS maxBpm FROM (" +
@@ -621,7 +622,7 @@ interface WhoopDao : DeviceRegistryDao {
             "UNION ALL " +
             "SELECT p.ts AS ts, p.bpm AS bpm FROM ppgHrSample p " +
             "WHERE p.deviceId = :deviceId AND p.ts >= :from AND p.ts <= :to " +
-            "AND NOT EXISTS (SELECT 1 FROM hrSample h WHERE h.deviceId = p.deviceId AND h.ts = p.ts)" +
+            "AND NOT EXISTS (SELECT 1 FROM hrSample h WHERE h.deviceId = p.deviceId AND h.ts = p.ts AND h.bpm > 0)" +
             ") GROUP BY ts / :bucketSeconds ORDER BY bucket ASC"
     )
     suspend fun hrBuckets(deviceId: String, from: Long, to: Long, bucketSeconds: Long): List<HrBucket>
