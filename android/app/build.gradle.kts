@@ -117,6 +117,9 @@ android {
         }
     }
 
+    // A name of its own on the home screen, next to the original app.
+    if (isStagingRelease) sourceSets.getByName("release").res.srcDir("src/staging/res")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
