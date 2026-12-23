@@ -954,12 +954,13 @@ fun extractHistoricalStreams(
     // absolute floor (e.g. 2024-12-25 against a 2026 strap). A legitimately-OLD record WITHIN [oldest, newest]
     // (real banked history) is always kept. Malformed/half markers fall back to absolute-only — never reject
     // real data on a wrong-epoch marker. Mirrors Swift `isPlausibleHistoricalUnix(_:wallNow:sessionOldest:sessionNewest:)`.
-    fun plausible(ts: Long): Boolean {
+    // The strap's own window is in the strap's time, so it is compared with [raw], not the corrected [ts].
+    fun plausible(ts: Long, raw: Long = ts): Boolean {
         if (ts < MIN_PLAUSIBLE_UNIX || ts > wallNow + FUTURE_MARGIN) return false
         val oldest = sessionOldestUnix
         val newest = sessionNewestUnix
         if (oldest == null || newest == null || oldest < MIN_PLAUSIBLE_UNIX || newest < oldest) return true
-        return ts >= oldest - SESSION_RANGE_MARGIN && ts <= newest + SESSION_RANGE_MARGIN
+        return raw >= oldest - SESSION_RANGE_MARGIN && raw <= newest + SESSION_RANGE_MARGIN
     }
 
     fun wall(deviceTs: Int?): Int? = if (deviceTs == null) null else wallClockRef + (deviceTs - deviceClockRef)
@@ -985,6 +986,8 @@ fun extractHistoricalStreams(
     fun correctedWall(rawTs: Long): Long? {
         val candidate: Long = run {
             if (kotlin.math.abs(clockOffset) <= staleThreshold) return@run rawTs
+            // Written after the clock was put right, so it is already correct.
+            if (rawTs in wallClockRef.toLong()..wallNow) return@run rawTs
             val snapped = (if (clockOffset >= 0) clockOffset + snapGranularity / 2
                            else clockOffset - snapGranularity / 2) / snapGranularity * snapGranularity
             val corrected = rawTs + snapped.toLong()
@@ -997,7 +1000,7 @@ fun extractHistoricalStreams(
             // so this is a no-op there. (PR #471, @cataboysbusiness-debug)
             if (corrected > wallClockRef + snapGranularity) rawTs else corrected
         }
-        if (!plausible(candidate)) {
+        if (!plausible(candidate, rawTs)) {
             droppedImplausible++
             // #324: track the epoch SPAN of the dropped (bad-clock) records — the strap's OWN dated value,
             // so the Backfiller can log whether the whole poisoned range is future-dated or mixed.

@@ -1,12 +1,18 @@
 package com.noop.ble
 
-import com.noop.protocol.HIST_STALE_CLOCK_THRESHOLD_SEC
-import kotlin.math.abs
+import android.app.Application
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], manifest = Config.NONE, application = Application::class)
 class StrapClockTest {
     private val now = 1_798_055_103L
     private val day = 86_400L
@@ -35,26 +41,18 @@ class StrapClockTest {
         assertNull("cut short", StrapClock.read(reply(1, byteArrayOf(1)), now))
     }
 
-    @Test fun aStrapLeftOffForAWeekendKeepsItsDates() {
-        val clock = ClockRef(device = now.toInt(), wall = now.toInt() + 1)
-        val ref = StrapClock.reference(clock, 0, newestRecord = now - 2 * day, newestRecordWall = now)!!
-        assertTrue(abs(ref.wall - ref.device) < HIST_STALE_CLOCK_THRESHOLD_SEC)
+    @Test fun onlyMoreThanADayOffIsWrong() {
+        assertFalse(StrapClock.isWrong(ClockRef(now.toInt(), now.toInt() + 3_600)))
+        assertTrue(StrapClock.isWrong(ClockRef((now - 2 * day).toInt(), now.toInt())))
+        assertTrue(StrapClock.isWrong(ClockRef((now + 2 * day).toInt(), now.toInt())))
     }
 
-    @Test fun aStrapThatIsReallyBehindIsCorrectedByItsClock() {
-        val clock = ClockRef(device = (now - 90 * day).toInt(), wall = now.toInt())
-        val ref = StrapClock.reference(clock, 0, newestRecord = now - 95 * day, newestRecordWall = now)!!
-        assertEquals((90 * day).toInt(), ref.wall - ref.device)
-    }
-
-    @Test fun theNewestRecordIsOnlyUsedWhenTheStrapNeverAnswers() {
-        for (tries in 0 until StrapClock.RETRIES) {
-            assertNull(StrapClock.reference(null, tries, now - 2 * day, now))
-        }
-        assertEquals(
-            ClockRef((now - 2 * day).toInt(), now.toInt()),
-            StrapClock.reference(null, StrapClock.RETRIES, now - 2 * day, now),
-        )
-        assertNull(StrapClock.reference(null, StrapClock.RETRIES, null, now))
+    @Test fun aWrongClockIsRememberedForThatStrapOnly() {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("t", 0)
+        val clock = ClockRef((now - 3 * day).toInt(), now.toInt())
+        StrapClock.save(prefs, "AA:BB", clock)
+        assertEquals(clock, StrapClock.saved(prefs, "aa:bb"))
+        assertNull(StrapClock.saved(prefs, "CC:DD"))
+        assertNull(StrapClock.saved(prefs, null))
     }
 }

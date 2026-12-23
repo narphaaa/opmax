@@ -221,4 +221,27 @@ class HistoricalStreamsClockCorrectionTest {
         assertTrue(!DroppedRtcEvent.isRtcStateKind("WRIST_ON(9)"))
         assertTrue(!DroppedRtcEvent.isRtcStateKind("BATTERY_LEVEL(3)"))
     }
+
+    // ── The strap's clock was wrong and has been put right, with records from both sides still to come ──
+
+    private val fixedAt = 1_798_000_000L
+
+    /** Where a record lands when the clock read [was] at [fixedAt] and it is downloaded ten hours later. */
+    private fun dated(unix: Long, was: Long, oldest: Long? = null, newest: Long? = null) = extractHistoricalStreams(
+        listOf(wornV18WithUnix(unix)), was.toInt(), fixedAt.toInt(), DeviceFamily.WHOOP5,
+        wallNow = fixedAt + 36_000, sessionOldestUnix = oldest, sessionNewestUnix = newest,
+    ).hr.singleOrNull()?.ts
+
+    @Test fun onlyRecordsFromBeforeTheClockWasPutRightAreMoved() {
+        for (off in listOf(-3L, 2L)) {
+            val was = fixedAt + off * 86_400
+            assertEquals("$off days off, before", fixedAt - 3_600, dated(was - 3_600, was))
+            assertEquals("$off days off, last night", fixedAt + 30_000, dated(fixedAt + 30_000, was))
+        }
+    }
+
+    @Test fun theStrapsOwnRangeIsInTheStrapsTime() {
+        val was = fixedAt - 90 * 86_400L
+        assertEquals(fixedAt - 3_600, dated(was - 3_600, was, oldest = was - 86_400, newest = was))
+    }
 }

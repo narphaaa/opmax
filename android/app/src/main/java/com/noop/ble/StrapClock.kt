@@ -1,5 +1,7 @@
 package com.noop.ble
 
+import android.content.SharedPreferences
+import com.noop.protocol.HIST_STALE_CLOCK_THRESHOLD_SEC
 import kotlin.math.abs
 
 /**
@@ -8,9 +10,6 @@ import kotlin.math.abs
  * newest record is also old when it simply wasn't worn, and using that moved good nights to the wrong day.
  */
 internal object StrapClock {
-    /** Links on which the strap didn't answer fall back to the newest record after this many more tries. */
-    const val RETRIES = 3
-
     private const val RESULT = 8
     private const val BODY = 9
     private const val SUCCESS = 1
@@ -28,13 +27,23 @@ internal object StrapClock {
         return listOf(plain, afterRevision).filter { it > 1L }.minByOrNull { abs(it - wall) }
     }
 
-    /** How to date this sync's records, or null while it's still worth asking the strap again. */
-    fun reference(clock: ClockRef?, retries: Int, newestRecord: Long?, newestRecordWall: Long): ClockRef? = when {
-        clock != null -> clock
-        retries < RETRIES -> null
-        newestRecord != null -> ClockRef(device = newestRecord.toInt(), wall = newestRecordWall.toInt())
-        else -> null
+    /** Only a clock that is off by more than a day moves records. */
+    fun isWrong(clock: ClockRef): Boolean = abs(clock.wall - clock.device) > HIST_STALE_CLOCK_THRESHOLD_SEC
+
+    /**
+     * Remember a wrong clock as it was just before it was put right. Records from before that keep the wrong
+     * time until they are downloaded, and by the next link the clock itself no longer shows it.
+     */
+    fun save(prefs: SharedPreferences, address: String?, clock: ClockRef) {
+        prefs.edit().putString(key(address ?: return), "${clock.device},${clock.wall}").apply()
     }
+
+    fun saved(prefs: SharedPreferences, address: String?): ClockRef? {
+        val parts = prefs.getString(key(address ?: return null), null)?.split(",")?.mapNotNull(String::toIntOrNull)
+        return if (parts?.size == 2) ClockRef(device = parts[0], wall = parts[1]) else null
+    }
+
+    private fun key(address: String) = "strap.wrongClock.${address.lowercase()}"
 
     private fun u32(frame: ByteArray, at: Int): Long =
         (0..3).fold(0L) { sum, i -> sum or ((frame[at + i].toLong() and 0xFF) shl (8 * i)) }
