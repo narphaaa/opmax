@@ -128,3 +128,16 @@ class OffloadRecoveryTest {
         assertEquals(listOf(ask, reconnect), List(2) { recovery.onSilentStall(0) })
     }
 }
+
+class ConnectSyncTest {
+    @Test fun aSkippedConnectSyncRunsAsSoonAsItIsAllowed() {
+        val lastAsked = 1_000_000L
+        for (after in listOf(0L, 12_000L, 89_999L, 90_000L, 500_000L)) {
+            val now = lastAsked + after
+            val allowedAt = now + msUntilConnectSync(now, lastAsked)
+            assertTrue(BackfillPolicy.shouldRun(BackfillTrigger.CONNECT, allowedAt / 1000.0, lastAsked / 1000.0))
+        }
+        assertEquals(78_000L, msUntilConnectSync(lastAsked + 12_000, lastAsked))
+        assertEquals(0L, msUntilConnectSync(lastAsked + 500_000, lastAsked))
+    }
+}

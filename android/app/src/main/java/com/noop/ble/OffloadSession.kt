@@ -98,3 +98,7 @@ internal class OffloadRecovery(private val limit: Int = 2) {
         return if (takeReconnect()) Step.RECONNECT else Step.WAIT
     }
 }
+
+/** How long until a reconnect may ask for history again, given when it was last asked for. */
+internal fun msUntilConnectSync(nowMs: Long, lastAskedMs: Long): Long =
+    ((BackfillPolicy.EVENT_FLOOR_SECONDS * 1000).toLong() - (nowMs - lastAskedMs)).coerceAtLeast(0L)

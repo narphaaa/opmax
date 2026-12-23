@@ -3704,6 +3704,10 @@ class WhoopBleClient(
     @Volatile private var lastBackfillAtMs: Long? = null
 
     private val offloadRecovery = OffloadRecovery()
+    /** The link dropped while history was coming in, or was dropped to get a stuck sync going. The strap still
+     *  has the rest, so the next connection asks for it at once instead of waiting out the pause. */
+    private var syncCutShort = false
+    private val connectSyncRunnable = Runnable { requestSync(BackfillTrigger.CONNECT) }
     private var backfillTimeoutRunnable: Runnable? = null
     private var offloadRecoveryNeeded = false
     private var deferredOffloadGeneration: Long? = null
@@ -3834,9 +3838,6 @@ class WhoopBleClient(
     /** The characteristic whose descriptor write holds the GATT slot right now, so the timeout below can
      *  re-queue exactly that one. Written and read on the main looper. */
     private var cccdInFlightChar: BluetoothGattCharacteristic? = null
-    /** #2026-11-22: takes the GATT slot back from a descriptor write that was ACCEPTED and never
-     *  completed. Without it `cccdInFlight` latched for the whole link (the 21:24 link: no failure line,
-     *  no further subscribe, no offload for 36 146 s). Cancelled in onDescriptorWrite and in [reset]. */
     /** Which descriptor write the armed timeout belongs to. onDescriptorWrite fires on the GATT binder
      *  thread while the timeout runs on the main looper, so the two can cross: without this the runnable
      *  could log "accepted but never completed" about a subscribe that had just succeeded, and re-queue
@@ -3845,6 +3846,9 @@ class WhoopBleClient(
     private val cccdInFlightSeq = AtomicInteger(0)
     /** The sequence the currently armed timeout was armed for. */
     @Volatile private var cccdTimeoutSeq = -1
+    /** #2026-11-22: takes the GATT slot back from a descriptor write that was ACCEPTED and never
+     *  completed. Without it `cccdInFlight` latched for the whole link (the 21:24 link: no failure line,
+     *  no further subscribe, no offload for 36 146 s). Cancelled in onDescriptorWrite and in [reset]. */
     private val cccdTimeoutRunnable = Runnable {
         val ch = cccdInFlightChar
         val armedFor = cccdTimeoutSeq
@@ -11209,6 +11213,8 @@ class WhoopBleClient(
             return
         }
         deferredOffloadGeneration = null
+        syncCutShort = false
+        handler.removeCallbacks(connectSyncRunnable)
         backfillDrain.reset()
         // A WHOOP 4.0 only (#1598): a 5/MG's records always carry real time.
         if (derivesClockCorrelation(connectedFamily)) {
@@ -11304,6 +11310,11 @@ class WhoopBleClient(
     private fun requestSync(trigger: BackfillTrigger) {
         val s = _state.value
         if (!canRequestSync(s.connected, s.bonded, backfilling)) return
+        if (trigger == BackfillTrigger.CONNECT && syncCutShort) {
+            log("Backfill: going on with the sync that was cut short")
+            beginBackfill()
+            return
+        }
         val clockUntrusted = isFutureDatedNewest(strapNewestTs, System.currentTimeMillis() / 1000L)
         // A slower timer alone still lets pushed events offload every 90 s. Apply the timer's cadence
         // to the shared automatic gate only while a user-elected Power saving lever is active.
@@ -11340,6 +11351,12 @@ class WhoopBleClient(
                             "${if (clockUntrusted) ", clock future-dated" else ""})"
                     else ""),
             )
+            if (trigger == BackfillTrigger.CONNECT) {
+                // Nothing else asks until the 15 minute timer, so do it as soon as it's allowed.
+                val wait = msUntilConnectSync(System.currentTimeMillis(), lastBackfillAtMs ?: 0L)
+                handler.removeCallbacks(connectSyncRunnable)
+                handler.postDelayed(connectSyncRunnable, wait + 100)
+            }
             return
         }
         beginBackfill()
@@ -11490,6 +11507,7 @@ class WhoopBleClient(
         // the next connection; the reconnect limit deliberately survives reset().
         intentionalDisconnect = false
         handleDisconnect(BluetoothGatt.GATT_FAILURE)
+        syncCutShort = true
     }
 
     private fun onBackfillTimeout() {
@@ -12717,6 +12735,8 @@ class WhoopBleClient(
             log("Backfill: ${offloadThroughputLine(offloadFramesThisSession,
                 System.currentTimeMillis() - backfillStartedAtMs)} (interrupted)")
         }
+        handler.removeCallbacks(connectSyncRunnable)
+        if (backfilling && offloadSession.storedChunks() > 0) syncCutShort = true
         offloadSession.retire()
         backfiller.timeoutFired()
         backfilling = false
