@@ -144,7 +144,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
     val activeWorkout by viewModel.activeWorkout.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
     val strap by remember {
-        derivedStateOf { StrapStatus(live.connected, live.scanning, live.backfilling, live.lastSyncAt) }
+        derivedStateOf { StrapStatus(live.connected, live.scanning || live.connecting, live.backfilling, live.lastSyncAt) }
     }
 
     var nowSec by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }

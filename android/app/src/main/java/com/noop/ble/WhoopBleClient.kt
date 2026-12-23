@@ -269,6 +269,9 @@ data class LiveState(
      *  direct connect just re-fails. Carries an actionable forget+re-pair guide; cleared on the next
      *  successful connect. Parity with macOS LiveState.reconnectGuide (5/MG firmware reset, 2026-06). */
     val reconnectGuide: String? = null,
+    /** A strap was found and the app is connecting to it, or will try again in a few seconds. False while it
+     *  only waits for a strap that is out of range to come back. */
+    val connecting: Boolean = false,
     /** Set when a WHOOP 5/MG strap keeps REFUSING the encrypted bond on connect (the strap is still
      *  bonded to the official WHOOP app, so a fresh just-works bond can't start). Carries concrete
      *  pairing-mode guidance; published once the refusal streak reaches two and cleared on a genuine
@@ -1517,7 +1520,7 @@ class WhoopBleClient(
             previous.clearedBiometrics().copy(
                 connected = false, bonded = false, encryptedBond = false,
                 charging = null, strapFirmware = null, historyLayoutVersion = null,
-                pairingHint = null, scanning = false,
+                pairingHint = null, scanning = false, connecting = false,
                 statusNote = null,
                 // Pack readout dies with the link, the same rule as [charging]: a card still showing
                 // "Pack 56.9%" for a strap we are no longer talking to is a stale reading, not a stale
@@ -4069,7 +4072,7 @@ class WhoopBleClient(
         autoReconnectPausedForBondLoop = false
         bondLoopPausedAtMs = null
         // #711: a user-initiated teardown resolves the re-pair guide (no longer looping).
-        _state.update { it.copy(scanning = false, statusNote = null, reconnectGuide = null) }
+        _state.update { it.copy(scanning = false, connecting = false, statusNote = null, reconnectGuide = null) }
         // disconnect() can throw on a dead binder (radio off, #314). If it does, the OS won't deliver
         // onConnectionStateChange(DISCONNECTED), so tear down directly instead of crashing.
         try {
@@ -4096,6 +4099,7 @@ class WhoopBleClient(
         handler.post {
             if (gatt == null && !_state.value.connected) {
                 log("Bluetooth radio off — already disconnected")
+                _state.update { it.copy(connecting = false) }
                 return@post
             }
             log("Bluetooth radio turned off — tearing down the orphaned link (#314)")
@@ -7302,6 +7306,8 @@ class WhoopBleClient(
         // #971: a genuine bond or a fresh user connect also clears the bond-watchdog bounce streak, so the
         // next slow handshake starts back at the tight base window and can escalate afresh.
         bondWatchdogBackoff.reset()
+        // A strap that pairs and then drops keeps its guide until a link survives (#711).
+        if (autoReconnectPausedForBondLoop && !postBondLoop.tripped) _state.update { it.copy(reconnectGuide = null) }
         autoReconnectPausedForBondLoop = false
         bondLoopPausedAtMs = null
         if (_state.value.pairingHint != null) {
@@ -7399,6 +7405,7 @@ class WhoopBleClient(
         // now gets a fresh mark. Latency is therefore GATT-attempt time, no longer including scan time on
         // the first connect. A plain timestamp; only read behind the CONNECTION gate.
         connectAttemptStartedAtMs = System.currentTimeMillis()
+        _state.update { it.copy(connecting = !autoConnect) }
         // autoConnect=false → a fast, direct connect (CoreBluetooth central.connect default), used for
         // the scan-discovered first connect. autoConnect=true → the OS reconnects whenever the bonded
         // strap is reachable WITHOUT needing an advertisement (used by the dropout auto-reconnect, #61).
@@ -7493,10 +7500,13 @@ class WhoopBleClient(
                     // clear it once THIS connection proves healthy (survives the loop's quick-timeout window,
                     // below) or on a clean teardown. Twin of macOS BLEManager.didConnect.
                     val keepGuide = postBondLoop.tripped
+                    // The parked connect gets here while paused too. That only proves the strap is close by,
+                    // the guide goes once it pairs, see [clearPairingHint].
+                    val stillPaused = autoReconnectPausedForBondLoop
                     _state.update { it.copy(
-                        connected = true, advertisingName = g.device.name, scanning = false,
+                        connected = true, advertisingName = g.device.name, scanning = false, connecting = false,
                         statusNote = null, encryptedBond = false,
-                        reconnectGuide = if (keepGuide) it.reconnectGuide else null,
+                        reconnectGuide = if (keepGuide || stillPaused) it.reconnectGuide else null,
                     ) }
                     connectGeneration += 1
                     if (keepGuide) {
@@ -8632,9 +8642,7 @@ class WhoopBleClient(
                         // it; feeding it only delays each chunk's insert->trim-ack and stalls the strap).
                         if (isOffloadFrame(frame, connectedFamily)) {
                             offloadFramesThisSession++
-                            // WHOOP4 needs durable cursor progress; EVENT/CONSOLE/data reception
-                            // alone cannot extend its deadline. Keep 5/MG's frame-idle policy.
-                            if (connectedFamily == DeviceFamily.WHOOP5) {
+                            if (offloadFrameShowsProgress(frame, connectedFamily)) {
                                 offloadSession.current()?.let {
                                     offloadSession.frameReceived(it, SystemClock.elapsedRealtime())
                                 }
@@ -12200,7 +12208,7 @@ class WhoopBleClient(
         // `charging` but left heartRate/rr stale).
         // atomic update: LiveState is written from multiple threads (binder/main/IO).
         _state.update { it.clearedBiometrics().copy(
-            connected = false, bonded = false, encryptedBond = false,
+            connected = false, connecting = false, bonded = false, encryptedBond = false,
             backfilling = false, syncChunksThisSession = 0,
             historyPendingSync = false,   // #1164: a stale "pending" must not outlive the link
             charging = null,        // a stale charging flag must not outlive the link
@@ -12399,6 +12407,7 @@ class WhoopBleClient(
                 log("Disconnected ${disconnectStatusLabel(status)}; reconnecting ${if (passiveReconnect) "passively" else "directly"} in ${directDelay / 1000}s (attempt $failedReconnectAttempts$heldSuffix${if (aclHeld) ", ACL-held" else ""})")
                 // #1030 (ryanbr): cancellable backoff timer (see scheduleReconnect).
                 scheduleReconnect(directDelay) { connectToDevice(dev, autoConnect = passiveReconnect) }
+                _state.update { it.copy(connecting = !passiveReconnect) }
                 // #2406: only the PASSIVE handoff is the silence worth timing. `autoConnect = true` is
                 // not the same thing: the radio-on re-arm, the two bond-loop probes and the launch
                 // auto-reconnect all pass it, and none of them is a wait the app chose to sit out.

@@ -3097,7 +3097,9 @@
     <string name="setup_strap_searching">Looking for your strap</string>
     <string name="setup_strap_searching_detail">Keep it close to your phone. This can take a minute.</string>
     <string name="setup_strap_pairing">Found it</string>
-    <string name="setup_strap_pairing_detail">Pairing now</string>
+    <string name="setup_strap_pairing_detail">Tap Pair when your phone asks. If you don\'t see it, check your notifications.</string>
+    <string name="setup_strap_not_paired">It didn\'t pair</string>
+    <string name="setup_strap_not_paired_detail">Close the WHOOP app if you have it, then find your strap again and tap Pair when your phone asks.</string>
     <string name="setup_strap_partial">Heart rate works, but it isn\'t fully paired</string>
     <string name="setup_strap_partial_detail">Your saved nights can\'t copy across yet. You can sort this out later in Settings.</string>
     <string name="setup_strap_ready">Strap connected</string>

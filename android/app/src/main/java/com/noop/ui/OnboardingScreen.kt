@@ -188,14 +188,15 @@ private fun WelcomeStep(onNext: () -> Unit) {
     }
 }
 
-internal enum class StrapSetup { IDLE, LOOKING, PAIRING, LIVE_ONLY, READY }
+internal enum class StrapSetup { IDLE, LOOKING, PAIRING, NOT_PAIRED, LIVE_ONLY, READY }
 
 /** [LiveState.bonded] alone can mean live heart rate without the pairing that lets saved nights copy across. */
 internal fun strapSetup(live: LiveState): StrapSetup = when {
     live.encryptedBond -> StrapSetup.READY
     live.bonded -> StrapSetup.LIVE_ONLY
     live.connected -> StrapSetup.PAIRING
-    live.scanning -> StrapSetup.LOOKING
+    live.scanning || live.connecting -> StrapSetup.LOOKING
+    live.reconnectGuide != null -> StrapSetup.NOT_PAIRED
     else -> StrapSetup.IDLE
 }
 
@@ -207,21 +208,22 @@ private fun StrapStep(viewModel: AppViewModel, onNext: () -> Unit) {
     val linked = state == StrapSetup.READY || state == StrapSetup.LIVE_ONLY
     val demo = BuildConfig.ENABLE_DEMO
     val canGoOn = linked || demo
+    val canLook = state == StrapSetup.IDLE || state == StrapSetup.NOT_PAIRED
 
     StepPage(
         title = stringResource(R.string.setup_strap),
         primary = stringResource(
             when {
                 canGoOn -> R.string.setup_continue
-                state == StrapSetup.IDLE -> R.string.setup_strap_find
+                canLook -> R.string.setup_strap_find
                 else -> R.string.setup_strap_looking
             },
         ),
         onPrimary = if (canGoOn) onNext else find,
-        primaryEnabled = canGoOn || state == StrapSetup.IDLE,
+        primaryEnabled = canGoOn || canLook,
         secondary = when {
             canGoOn -> null
-            state == StrapSetup.IDLE -> stringResource(R.string.setup_strap_skip)
+            canLook -> stringResource(R.string.setup_strap_skip)
             else -> stringResource(R.string.setup_strap_later)
         },
         onSecondary = onNext,
@@ -240,6 +242,7 @@ private fun StrapStep(viewModel: AppViewModel, onNext: () -> Unit) {
             state == StrapSetup.READY -> R.string.setup_strap_ready to R.string.setup_strap_ready_detail
             state == StrapSetup.LIVE_ONLY -> R.string.setup_strap_partial to R.string.setup_strap_partial_detail
             state == StrapSetup.PAIRING -> R.string.setup_strap_pairing to R.string.setup_strap_pairing_detail
+            state == StrapSetup.NOT_PAIRED -> R.string.setup_strap_not_paired to R.string.setup_strap_not_paired_detail
             state == StrapSetup.LOOKING -> R.string.setup_strap_searching to R.string.setup_strap_searching_detail
             else -> null to null
         }
@@ -247,7 +250,7 @@ private fun StrapStep(viewModel: AppViewModel, onNext: () -> Unit) {
             HomeCard {
                 HomeRow(
                     stringResource(title),
-                    live.statusNote?.takeIf { state != StrapSetup.READY && !demo } ?: stringResource(detail),
+                    stringResource(detail),
                     trailing = if (state == StrapSetup.READY) ({ TickBadge() }) else null,
                 )
             }

@@ -302,6 +302,9 @@ class SimpleHomeLogicTest {
     @Test fun liveHeartRateAloneIsNotFullyPaired() {
         assertEquals(StrapSetup.IDLE, strapSetup(LiveState()))
         assertEquals(StrapSetup.LOOKING, strapSetup(LiveState(scanning = true)))
+        assertEquals("found, not connected yet", StrapSetup.LOOKING, strapSetup(LiveState(connecting = true)))
+        assertEquals("gave up", StrapSetup.NOT_PAIRED, strapSetup(LiveState(reconnectGuide = "Forget it and pair again")))
+        assertEquals("trying again", StrapSetup.LOOKING, strapSetup(LiveState(reconnectGuide = "guide", scanning = true)))
         assertEquals(StrapSetup.PAIRING, strapSetup(LiveState(connected = true)))
         assertEquals(StrapSetup.LIVE_ONLY, strapSetup(LiveState(connected = true, bonded = true)))
         assertEquals(StrapSetup.READY, strapSetup(LiveState(connected = true, bonded = true, encryptedBond = true)))
