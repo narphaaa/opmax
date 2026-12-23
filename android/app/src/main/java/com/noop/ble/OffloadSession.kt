@@ -1,14 +1,12 @@
 package com.noop.ble
 
-import com.noop.protocol.DeviceFamily
-
 /**
  * Monotonic progress deadline and retirement fence for the Android offload drain.
  * A retired persist may finish, but a replacement cannot start until it has left the fence.
  * Tokens also fence handler work (timeouts, completion and queued acknowledgements).
  *
  * Two deadlines. [idleMs] runs from the last history frame, so a chunk that arrives slowly is left alone.
- * On a WHOOP 4.0 [stuckMs] also runs from the last chunk that was stored, so a strap that keeps sending
+ * [stuckMs] runs from the last chunk that was stored, so a strap that keeps sending
  * but never gets anywhere is still stopped.
  */
 internal class OffloadSession(private val idleMs: Long, private val stuckMs: Long) {
@@ -65,10 +63,10 @@ internal class OffloadSession(private val idleMs: Long, private val stuckMs: Lon
         return true
     }
 
-    @Synchronized fun remainingMs(token: Long, nowMs: Long, family: DeviceFamily): Long? {
+    @Synchronized fun remainingMs(token: Long, nowMs: Long): Long? {
         if (active != token) return null
         val idleLeft = idleMs - (nowMs - frameAtMs)
-        val stuckLeft = if (family == DeviceFamily.WHOOP4) stuckMs - (nowMs - storedAtMs) else idleLeft
+        val stuckLeft = stuckMs - (nowMs - storedAtMs)
         return minOf(idleLeft, stuckLeft).coerceAtLeast(0L)
     }
 }

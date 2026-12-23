@@ -1,20 +1,17 @@
 package com.noop.ble
 
-import com.noop.protocol.DeviceFamily
 import org.junit.Assert.*
 import org.junit.Test
 
 class OffloadSessionTest {
-    private val v4 = DeviceFamily.WHOOP4
-    private val v5 = DeviceFamily.WHOOP5
     private fun session() = OffloadSession(idleMs = 60_000, stuckMs = 300_000)
 
     @Test fun silenceEndsTheSession() {
         val session = session()
         val token = session.begin(0, null)!!
         // The client only reports frames that show progress, so events every 15 s change nothing here.
-        assertEquals(1_000L, session.remainingMs(token, 59_000, v4))
-        assertEquals(0L, session.remainingMs(token, 61_000, v4))
+        assertEquals(1_000L, session.remainingMs(token, 59_000))
+        assertEquals(0L, session.remainingMs(token, 61_000))
     }
 
     @Test fun aSlowChunkIsLeftAlone() {
@@ -22,7 +19,7 @@ class OffloadSessionTest {
         val token = session.begin(0, null)!!
         // One chunk taking two minutes: records keep arriving but nothing is stored until its end.
         for (now in 5_000L..120_000L step 5_000) {
-            assertTrue(session.remainingMs(token, now, v4)!! > 0)
+            assertTrue(session.remainingMs(token, now)!! > 0)
             session.frameReceived(token, now)
         }
         assertTrue(session.cursorCommitted(token, 1, 120_000))
@@ -37,8 +34,7 @@ class OffloadSessionTest {
             assertFalse(session.cursorCommitted(token, 42, now))            // the same chunk again
             assertFalse(session.cursorCommitted(token, 0xFFFFFFFFL, now))   // "no cursor"
         }
-        assertEquals(0L, session.remainingMs(token, 300_000, v4))
-        assertEquals("a 5/MG keeps its idle rule only", 60_000L, session.remainingMs(token, 300_000, v5))
+        assertEquals(0L, session.remainingMs(token, 300_000))
         assertEquals(0, session.storedChunks())
     }
 
@@ -47,10 +43,10 @@ class OffloadSessionTest {
         val token = session.begin(0, null)!!
         for (chunk in 1L..10_000L) {
             val now = chunk * 10_000
-            assertTrue(session.remainingMs(token, now, v4)!! > 0)
+            assertTrue(session.remainingMs(token, now)!! > 0)
             assertTrue(session.cursorCommitted(token, chunk, now))
         }
-        assertEquals(60_000L, session.remainingMs(token, 100_000_000, v4))
+        assertEquals(60_000L, session.remainingMs(token, 100_000_000))
     }
 
     @Test fun retiredPersistBlocksReplacementUntilItFinishes() {
@@ -63,9 +59,9 @@ class OffloadSessionTest {
         session.leave()
         val replacement = session.begin(61_000, 10)!!
         assertFalse(session.isCurrent(old)) // timeout, completion and queued ACK all use this fence
-        assertNull(session.remainingMs(old, 200_000, v4))
+        assertNull(session.remainingMs(old, 200_000))
         assertFalse(session.cursorCommitted(old, 999, 200_000))
-        assertEquals(50_000L, session.remainingMs(replacement, 71_000, v4))
+        assertEquals(50_000L, session.remainingMs(replacement, 71_000))
     }
 
     @Test fun resetInvalidatesDeferredRetryBeforeAnotherSessionStarts() {

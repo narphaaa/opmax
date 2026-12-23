@@ -10,8 +10,8 @@ import org.junit.Test
  *
  * A WHOOP 4.0 that answered SEND_HISTORICAL_DATA with PENDING and then sent only its periodic EVENT
  * frames kept the session open indefinitely, because every event re-armed the 60 s watchdog. These pin
- * that events no longer count as progress on a 4.0 while every genuine offload type still does, and
- * that 5/MG keeps its existing behaviour. Twin of the Swift `OffloadProgressWatchdogTests`.
+ * that events do not count as progress on either family while every genuine offload type still does.
+ * The Swift `OffloadProgressWatchdogTests` still lets a 5/MG's events count.
  */
 class OffloadProgressWatchdogTest {
 
@@ -41,8 +41,18 @@ class OffloadProgressWatchdogTest {
     }
 
     @Test
-    fun whoop5EventFrameIsUnchanged() {
-        assertTrue(WhoopBleClient.offloadFrameShowsProgress(frame(48, 8), DeviceFamily.WHOOP5))
+    fun whoop5EventFrameIsNotProgress() {
+        assertTrue("an EVENT is still routed to the drain",
+            WhoopBleClient.isOffloadFrame(frame(48, 8), DeviceFamily.WHOOP5))
+        assertFalse(WhoopBleClient.offloadFrameShowsProgress(frame(48, 8), DeviceFamily.WHOOP5))
+    }
+
+    @Test
+    fun whoop5HistoryTypesAreProgress() {
+        for (t in intArrayOf(47, 49, 50, 56)) {
+            assertTrue("type $t must re-arm the watchdog",
+                WhoopBleClient.offloadFrameShowsProgress(frame(t, 8), DeviceFamily.WHOOP5))
+        }
     }
 
     @Test
