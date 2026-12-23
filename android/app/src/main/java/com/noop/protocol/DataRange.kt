@@ -111,12 +111,21 @@ object DataRange {
      * [verdictOk] is the FULL verdict of the single parse the caller already holds, taken lazily so a frame
      * that is not this reply costs one byte compare and no parse. The opcode is passed in rather than
      * restated here: the command table lives with the caller. Mirrors Swift `DataRange.acceptsReply`.
+     *
+     * On a WHOOP 4.0 an EVENT has its number where a reply has its opcode, and 34 is also "live heart rate
+     * off". That was read as "the newest record is from right now", so a strap with a night waiting looked
+     * empty. Found by DX23876 in noop_forge.
      */
     fun acceptsReply(frame: ByteArray, cmdOff: Int, opcode: Int, verdictOk: () -> Boolean): Boolean {
         if (cmdOff < 0 || cmdOff >= frame.size) return false
         if ((frame[cmdOff].toInt() and 0xFF) != opcode) return false
+        if (isWhoop4Event(frame, cmdOff)) return false
         return verdictOk()
     }
+
+    /** A WHOOP 4.0 frame has its type at 4 and this number at 6. A 5/MG's reply is found at a later offset. */
+    fun isWhoop4Event(frame: ByteArray, cmdOff: Int): Boolean =
+        cmdOff == 6 && (frame[4].toInt() and 0xFF) == PacketType.EVENT.rawValue
 
     /**
      * True when a GET_DATA_RANGE COMMAND_RESPONSE is the `PENDING(2)` acknowledgement rather than the

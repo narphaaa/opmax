@@ -8488,7 +8488,9 @@ class WhoopBleClient(
                     // exposure there is a diagnostic asserting something the strap never said: a real
                     // violation of "a diagnostic may only assert what it can attribute", but a reading,
                     // not a data path. Hardening them is a scope decision, not this change's.
-                    if (frame.size > cmdOff && (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_DATA_RANGE.rawValue) {
+                    if (frame.size > cmdOff && (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_DATA_RANGE.rawValue &&
+                        !com.noop.protocol.DataRange.isWhoop4Event(frame, cmdOff)
+                    ) {
                         // #451: dump raw GET_DATA_RANGE response bytes unconditionally (even if decode returns
                         // null) so a stale/wrong-epoch "newest" can be told apart from a frame-alignment bug in
                         // dataRangeNewestUnix straight from a normal strap-log export. Mirrors the Swift line.

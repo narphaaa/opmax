@@ -761,4 +761,14 @@ class FrameIntegrityTest {
             )
         }
     }
+
+    /** Event 34 (live heart rate off) has the same number in the same place as a data range reply. */
+    @Test
+    fun aWhoop4EventIsNotADataRangeReply() {
+        val event = Framing.buildCommand(CommandNumber.GET_DATA_RANGE, ByteArray(14), 0)
+        event[4] = PacketType.EVENT.rawValue.toByte()
+        assertFalse(DataRange.acceptsReply(event, 6, CommandNumber.GET_DATA_RANGE.rawValue) { true })
+        event[4] = PacketType.COMMAND_RESPONSE.rawValue.toByte()
+        assertTrue(DataRange.acceptsReply(event, 6, CommandNumber.GET_DATA_RANGE.rawValue) { true })
+    }
 }
