@@ -538,7 +538,7 @@ object WearableExportImporter {
         for ((name, data) in files) {
             val base = last(name)
             when {
-                base.startsWith("sleep") || base.contains("sleep") -> {
+                base.contains("sleep") || isFitbitSleep(data) -> {
                     val arr = parseArray(data) ?: continue
                     for (i in 0 until arr.length()) {
                         val log = arr.optJSONObject(i) ?: continue
@@ -868,8 +868,13 @@ object WearableExportImporter {
         // A file named only by date (e.g. "2026-07-17.json", as daily export scripts often write) has no
         // name hint, so it was dropped here before `detectBrand` could look at it. Fall back to the same
         // content probe `detectBrand` uses, so a recognisable wellness blob still reaches the parser.
-        return brandFromJsonShape(data) != null
+        // Fitbit's other files are told apart by name, so an unnamed one is only useful if it holds sleep.
+        val brand = brandFromJsonShape(data)
+        return brand != null && (brand != Brand.FITBIT || isFitbitSleep(data))
     }
+
+    private fun isFitbitSleep(data: ByteArray): Boolean =
+        parseArray(data)?.optJSONObject(0)?.has("dateOfSleep") == true
 
 
     // ------------------------------------------------------------------------

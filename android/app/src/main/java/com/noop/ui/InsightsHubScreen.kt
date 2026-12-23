@@ -53,6 +53,7 @@ import com.noop.analytics.EffectRanker
 import com.noop.analytics.RankedEffect
 import com.noop.analytics.ScoreConfidence
 import com.noop.data.DailyMetric
+import com.noop.data.WhoopRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -486,7 +487,7 @@ internal enum class InsightsOutcome(
 ) {
     Recovery("Charge", "Charge", "recovery", true, DomainTheme.Charge, { it.recovery }, { "${it.roundToInt()}%" }),
     Hrv("HRV", "HRV", "hrv", true, DomainTheme.Rest, { it.avgHrv }, { "${it.roundToInt()} ms" }),
-    Sleep("Rest", "Rest", "sleep_performance", true, DomainTheme.Rest, { it.efficiency }, { "${it.roundToInt()}%" }),
+    Sleep("Rest", "Rest", "sleep_performance", true, DomainTheme.Rest, { WhoopRepository.dailyColumn("sleep_performance", it) }, { "${it.roundToInt()}%" }),
     Rhr("RHR", "Resting HR", "rhr", false, DomainTheme.Stress, { it.restingHr?.toDouble() }, { "${it.roundToInt()} bpm" }),
 }
 

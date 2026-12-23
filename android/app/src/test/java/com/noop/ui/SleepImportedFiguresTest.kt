@@ -234,4 +234,16 @@ class SleepImportedFiguresTest {
         // The HERO does follow the browsed night — its stages come from the selected day's row.
         assertNotEquals(latestView.stages, browsedView.stages)
     }
+
+    /** A saved edit changes the times but not the stored efficiency, and a split night has one per part. */
+    @Test
+    fun anEditedOrSplitNightShowsTheDaysEfficiency() {
+        val end = LocalDate.parse("2026-06-02").atTime(7, 0).atZone(ZoneId.systemDefault()).toEpochSecond()
+        val night = SleepSession(deviceId = "my-whoop", startTs = end - 8 * 3_600, endTs = end, efficiency = 0.70)
+        fun shown(s: SleepSession, stages: StageMins? = null) =
+            buildSleepModel(listOf(day("2026-06-02", 410.0)), s, todayKey = pinnedToday, heroStages = stages)!!.efficiencyText
+        assertEquals("70%", shown(night))
+        assertEquals("90%", shown(night.copy(userEdited = true)))
+        assertEquals("90%", shown(night, StageMins(awake = 20.0, light = 200.0, deep = 80.0, rem = 90.0)))
+    }
 }

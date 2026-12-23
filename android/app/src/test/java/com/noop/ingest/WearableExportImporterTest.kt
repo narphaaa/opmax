@@ -591,4 +591,13 @@ class WearableExportImporterTest {
         assertTrue(WearableExportImporter.isWellnessFile("2026-07-17.json", bytes(blob)))
         assertTrue(!WearableExportImporter.isWellnessFile("2026-07-17.json", bytes("{\"foo\": 1}")))
     }
+
+    @Test
+    fun dateNamedFitbitSleepIsImportedAndItsOtherFilesAreLeftOut() {
+        val sleep = bytes("""[{"dateOfSleep":"2026-07-17","startTime":"2026-07-16T23:00:00.000",
+            "endTime":"2026-07-17T07:00:00.000","minutesAsleep":440,"efficiency":92}]""")
+        assertTrue(WearableExportImporter.isWellnessFile("2026-07-17.json", sleep))
+        assertEquals(440.0, WearableExportImporter.parseFitbit(mapOf("2026-07-17.json" to sleep)).days.single().totalSleepMin!!, 0.0)
+        assertTrue(!WearableExportImporter.isWellnessFile("distance-2026-07-17.json", bytes("""[{"dateTime":"07/17/26","value":"1"}]""")))
+    }
 }

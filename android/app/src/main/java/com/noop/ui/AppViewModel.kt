@@ -1191,6 +1191,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (!NoopPrefs.tsHealDone(appContext) || NoopPrefs.tsHealPending(appContext)) {
                     val purged = repository.healImplausibleTimestamps()
                     if (purged > 0) {
+                        NoopPrefs.clearAnalyzeWatermark(appContext)
                         ble.externalLog(
                             "Heal #547: purged $purged row(s) with an implausible timestamp " +
                                 "(bad strap clock - far-past or future-dated); rescoring clean days.",
@@ -1234,6 +1235,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     if (NoopPrefs.tsHealPending(appContext)) {
                         val purged = repository.healImplausibleTimestamps()
                         if (purged > 0) {
+                            NoopPrefs.clearAnalyzeWatermark(appContext)
                             ble.externalLog(
                                 "Heal #547: purged $purged row(s) with an implausible timestamp " +
                                     "(bad strap clock detected this sync); rescoring clean days.",

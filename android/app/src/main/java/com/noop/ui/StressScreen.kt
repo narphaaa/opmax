@@ -153,6 +153,7 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
         // and re-reading produces a result identical to the one already on screen. One indexed count
         // and max per source id answers that for the price of neither.
         val refresh = StressCoreRefresh<DaytimeCore>()
+        var shownFrom: Long? = null
         lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) {
                 val nowSeconds = System.currentTimeMillis() / 1000L
@@ -181,6 +182,10 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
                     }
                     stressIndex = lenses?.first
                     freqHrv = lenses?.second
+                    shownFrom = window.fromEpochSecond
+                } else if (shownFrom != window.fromEpochSecond) {
+                    // Failed with nothing from today to show. Say so instead of loading forever, and try again.
+                    daytime = DaytimeStress.Result.EMPTY
                 }
                 delay(StressWidgetProducer.RESCORE_INTERVAL_MS)
             }

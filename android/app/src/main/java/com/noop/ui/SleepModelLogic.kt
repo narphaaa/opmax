@@ -287,7 +287,8 @@ internal fun buildSleepModel(
         stages = stages,
         clockLabel = clockLabel(latest, session, is24h),
         efficiencyText = nightEfficiencyPct(
-            session?.takeIf { AnalyticsEngine.dayString(it.endTs) == effectiveDay || localDayString(it.endTs) == effectiveDay }?.efficiency,
+            // An edited night keeps the efficiency it had before, and a split one only knows its own part.
+            session?.takeIf { heroStages == null && !it.userEdited }?.takeIf { AnalyticsEngine.dayString(it.endTs) == effectiveDay || localDayString(it.endTs) == effectiveDay }?.efficiency,
             latest.efficiency, stages.asleep, stages.total,
         )?.let { "${it.roundToInt()}%" } ?: "—",
         performance = performance,
