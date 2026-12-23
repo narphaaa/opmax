@@ -968,8 +968,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // emits distinct values (operator fusion), so no distinctUntilChanged is needed. Inert on the
         // single-WHOOP path: my-whoop simply learns its strap's address once.
         viewModelScope.launch {
-            ble.connectedPeripheralAddress
-                .collect { addr -> noopApp.sourceCoordinator.connectedPeripheralChanged(addr) }
+            ble.connectedPeripheralAddress.collect { addr ->
+                noopApp.sourceCoordinator.connectedPeripheralChanged(addr)
+                // Setup can finish before the strap is found, and nothing else would start the service then.
+                if (addr != null && NoopPrefs.of(appContext).getBoolean(NoopPrefs.KEY_ONBOARDED, false)) {
+                    promoteBackgroundConnectionIfActive()
+                }
+            }
         }
         // #1303: the 5/MG DIS read hands up the strap's OWN serial, so re-point this pairing from its
         // transient address-based id onto a stable `whoop-<serial>` id, through the SAME migration the ring
@@ -2370,12 +2375,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Promote the background service now if a strap is live or being connected to and the user hasn't opted
-     *  out — used by onboarding to defer the foreground notification until the flow completes. */
+    /** Promote the background service now if a strap is live and the user hasn't opted out — used by
+     *  onboarding to defer the foreground notification until the flow completes. */
     fun promoteBackgroundConnectionIfActive() {
         if (!NoopPrefs.backgroundConnection(appContext)) return
-        val live = ble.state.value
-        if (live.connected || live.bonded || live.connecting || live.scanning) {
+        if (ble.state.value.connected || ble.state.value.bonded) {
             WhoopConnectionService.start(appContext)
         }
     }

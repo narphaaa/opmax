@@ -4560,6 +4560,12 @@ class WhoopBleClient(
         selectedModel = model
         intentionalDisconnect = false
         linkWanted = true
+        if (!adp.isEnabled) {
+            // A connect made now never finishes, even once it is back on. Leave it to [onBluetoothRadioOn].
+            lastDevice = device
+            log("Bluetooth is off, reconnecting once it is on")
+            return
+        }
         log("Auto-reconnecting to your saved ${model.displayName}…")
         // #1030 (ryanbr): a targeted reconnect supersedes any pending involuntary backoff timer.
         cancelPendingReconnect()

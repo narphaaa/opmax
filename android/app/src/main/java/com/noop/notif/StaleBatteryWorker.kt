@@ -7,6 +7,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.noop.NoopApplication
+import com.noop.ble.WhoopConnectionService
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
@@ -29,6 +30,8 @@ class StaleBatteryWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        // This wakes up anyway, so also bring the strap back if the phone killed the app.
+        WhoopConnectionService.resumeIfWanted(applicationContext)
         runCatching {
             val app = applicationContext as NoopApplication
             // The SUSPEND registry accessor, not `app.activeDeviceId`: that property resolves through
