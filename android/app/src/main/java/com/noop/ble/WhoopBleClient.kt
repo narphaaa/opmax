@@ -2889,8 +2889,22 @@ class WhoopBleClient(
     /** #1635: one [ScanAdvertisementSummary] line per scan session, not one per discovery burst. */
     private var advertisementLogged = false
 
-    /** #716: true once the seeded "WHOOP" model has been stamped to the correct family. */
-    private var modelStamped = false
+    /**
+     * #716: the row a fresh install starts with has model "WHOOP" and no generation, which reads as a 5/MG
+     * and gives a 4.0 the wrong skin temperature scale. Write the real one once the strap's own service says
+     * which it is. Every way of connecting gets here, a reconnect without a scan included.
+     */
+    private fun stampSeededModel(model: WhoopModel) {
+        ioScope.launch {
+            runCatching {
+                val seeded = repository.pairedDevices().firstOrNull { it.status == "active" && it.model == "WHOOP" }
+                    ?: return@launch
+                val name = if (model == WhoopModel.WHOOP4) "WHOOP 4.0" else "WHOOP 5.0 / MG"
+                repository.setDeviceModel(seeded.id, name)
+                log("Updated device model from \"WHOOP\" to \"$name\" (#716)")
+            }.onFailure { log("Couldn't update the device model: ${it.message}") }
+        }
+    }
     /// The last device we connected to, kept so an auto-reconnect after a dropout can connect
     /// DIRECTLY to it (autoConnect=true) instead of scanning. A bonded strap the OS still holds (or
     /// that simply isn't advertising) won't appear in a scan — so the old scan-only reconnect looped
@@ -6659,34 +6673,10 @@ class WhoopBleClient(
             // Persist the family that actually advertised so the next scan starts on the right service —
             // this is what makes a one-time rotation stick after a stale-preference reconnect. (PR#195)
             persistSelectedModel(selectedModel)
-            stampSeededModelIfNeeded()
             _state.update { it.copy(statusNote = "Found $name, connecting…") }
             // Port of didDiscover: stop scanning, then connect to this peripheral.
             stopScan()
             connectToDevice(device, alreadyAuthorised = true)   // #1881: a scan result is already authorised
-        }
-
-        /**
-         * #716: the seeded "my-whoop" device has model "WHOOP" (no generation). Stamp the family of the
-         * strap NOOP is about to connect to, so forRegistryModel returns the right DeviceFamily (skin-temp
-         * ADC scale + display). Called only once the scan has accepted a strap for [selectedModel]:
-         * stamping on ANY scan result labelled a 5/MG install "WHOOP 4.0" whenever an unsupported
-         * advertiser (e.g. service 1150) was heard during the auto-scan's 4.0 leg.
-         */
-        private fun stampSeededModelIfNeeded() {
-            if (modelStamped) return
-            modelStamped = true
-            val family = selectedModel
-            ioScope.launch {
-                val stale = repository.pairedDevices().firstOrNull {
-                    it.status == "active" && it.model == "WHOOP"
-                }
-                if (stale != null) {
-                    val correct = if (family == WhoopModel.WHOOP4) "WHOOP 4.0" else "WHOOP 5.0 / MG"
-                    repository.setDeviceModel(stale.id, correct)
-                    log("Updated device model from \"WHOOP\" to \"$correct\" (#716)")
-                }
-            }
         }
 
         override fun onScanFailed(errorCode: Int) {
@@ -7681,6 +7671,7 @@ class WhoopBleClient(
                 // easy-connect route (getConnectedDevices / bondedDevices adopt, no scan) would never
                 // persist its model, leaving model-gated UI stale for a genuinely-connected strap.
                 persistSelectedModel(WhoopModel.WHOOP4)
+                stampSeededModel(WhoopModel.WHOOP4)
                 cmdCharacteristic = whoop4.getCharacteristic(CMD_WRITE_CHAR)
                 whoop4.getCharacteristic(CMD_NOTIFY_CHAR)?.let { cccdQueue.add(it) }
                 whoop4.getCharacteristic(EVENT_NOTIFY_CHAR)?.let { cccdQueue.add(it) }
@@ -7695,6 +7686,7 @@ class WhoopBleClient(
                 // gated on noop.selectedWhoopModel stay hidden until the strap is live-detected that
                 // session — even when it is the active paired device. This makes the choice stick.
                 persistSelectedModel(WhoopModel.WHOOP5_MG)
+                stampSeededModel(WhoopModel.WHOOP5_MG)
                 log("WHOOP 5/MG detected — will send CLIENT_HELLO after subscribing (experimental).")
                 _state.update { it.copy(
                     whoop5Detected = true,
