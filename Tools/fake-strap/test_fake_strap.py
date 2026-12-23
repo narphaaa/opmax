@@ -110,6 +110,17 @@ class FakeStrapTest(unittest.IsolatedAsyncioTestCase):
         strap.reset_link()
         self.assertTrue(strap.write_gate.is_set())
 
+    async def test_a_wrong_clock_stays_on_what_was_saved_before_it_was_set(self):
+        strap = self.strap()
+        strap.behind = strap.clock_behind = 3 * 86400
+        await strap.on_command(command(11))
+        await strap.on_command(command(10))
+        await strap.on_command(command(11))
+        clocks = [struct.unpack("<I", data[9:13])[0] for channel, data in self.sent if data[6] == 11]
+        self.assertAlmostEqual(clocks[1] - clocks[0], 3 * 86400, delta=2)
+        self.assertEqual(strap.stamp(START), START - 3 * 86400)
+        self.assertEqual(strap.stamp(strap.clock_set_at), strap.clock_set_at)
+
     def test_record_carries_its_own_time_and_heart_rate(self):
         record = history_record(START, 61)
         self.assertEqual((len(record), struct.unpack("<I", record[11:15])[0], record[21]), (104, START, 61))

@@ -34,6 +34,8 @@ One command per connection, on port 7404: `echo "silent-after 3" | nc -q1 localh
 | `leave`, `return` | walks out of range, comes back |
 | `good` | behaves again |
 
+Start it with `--clock-behind-days 3 --recording` for a strap whose clock is wrong until the app sets it.
+
 To check nothing was lost, every second from `first` up to `oldest` in `status` has been acknowledged, so it has
 to be in the app's `hrSample` table.
 

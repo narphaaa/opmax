@@ -92,7 +92,7 @@ class Faults:
 class Strap:
     """Protocol only: takes command frames, returns what to send. No Bluetooth, so it can be unit tested."""
 
-    def __init__(self, flash: Flash, send, log=lambda *_: None):
+    def __init__(self, flash: Flash, send, log=lambda *_: None, clock_behind: int = 0):
         self.flash, self.faults, self.send, self.log = flash, Faults(), send, log
         self.task = None
         self.acked = asyncio.Event()
@@ -100,12 +100,19 @@ class Strap:
         self.write_gate.set()
         self.counts = {}
         self.chunks_sent = self.acks = self.bad_acks = 0
+        self.clock_behind = clock_behind   # until SET_CLOCK
+        self.behind = clock_behind         # what was saved before that keeps the wrong time
+        self.clock_set_at = None
 
     def reset_link(self):
         if self.task:
             self.task.cancel()
         self.task = None
         self.write_gate.set()
+
+    def stamp(self, second: int) -> int:
+        """The time a saved second carries."""
+        return second if self.clock_set_at is not None and second >= self.clock_set_at else second - self.behind
 
     async def reply(self, seq: int, cmd: int, result: int, body: bytes = b""):
         await self.send("cmd", frame(bytes([36, seq, cmd, seq, result]) + body))
@@ -129,9 +136,13 @@ class Strap:
             self.reset_link()
         elif cmd == 34:
             newest = max(self.flash.start, self.flash.end - 1)
-            await self.reply(seq, cmd, SUCCESS, b"\x00" * 3 + struct.pack("<I", newest) + b"\x00" * 36)
+            await self.reply(seq, cmd, SUCCESS, b"\x00" * 3 + struct.pack("<I", self.stamp(newest)) + b"\x00" * 36)
         elif cmd == 11:
-            await self.reply(seq, cmd, SUCCESS, struct.pack("<II", int(time.time()), 0))
+            await self.reply(seq, cmd, SUCCESS, struct.pack("<II", int(time.time()) - self.clock_behind, 0))
+        elif cmd == 10:
+            if self.clock_behind:
+                self.clock_behind, self.clock_set_at = 0, int(time.time())
+            await self.reply(seq, cmd, SUCCESS)
         elif cmd == 26:
             await self.reply(seq, cmd, SUCCESS, struct.pack("<H", 800))
         else:
@@ -166,7 +177,7 @@ class Strap:
                     return
             cursor, seconds = chunk
             for unix in seconds:
-                await self.send("data", history_record(unix, 50 + unix % 30))
+                await self.send("data", history_record(self.stamp(unix), 50 + unix % 30))
                 await asyncio.sleep(self.faults.chunk_seconds / len(seconds))
             self.acked.clear()
             self.chunks_sent += 1
@@ -232,7 +243,7 @@ async def serve(args):
             for i in range(0, len(data), size):
                 await device.notify_subscriber(connection, channels[channel], data[i:i + size])
 
-        strap = Strap(flash, send, log)
+        strap = Strap(flash, send, log, int(args.clock_behind_days * 86400))
         device.pairing_config_factory = lambda _c: PairingConfig(
             sc=True, mitm=False, bonding=True, identity_address_type=PairingConfig.AddressType.RANDOM,
             delegate=PairingDelegate(PairingDelegate.IoCapability.NO_OUTPUT_NO_INPUT))
@@ -331,6 +342,7 @@ def main():
     parser.add_argument("--port", type=int, default=7404)
     parser.add_argument("--hours", type=float, default=0.5, help="how much saved history to start with")
     parser.add_argument("--ends-hours-ago", type=float, default=0, help="leaves room for `record`")
+    parser.add_argument("--clock-behind-days", type=float, default=0, help="wrong until the app sets it")
     parser.add_argument("--chunk", type=int, default=50, help="records per chunk")
     parser.add_argument("--event-every", type=int, default=15)
     parser.add_argument("--recording", action="store_true", help="keep saving new history while running")
