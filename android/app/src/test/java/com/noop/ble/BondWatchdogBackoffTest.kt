@@ -199,4 +199,14 @@ class BondWatchdogBackoffTest {
         assertEquals(0, b.unattributableBounces)
         assertFalse(b.shouldStopBouncingWithoutCommandChannel())
     }
+
+    @Test
+    fun `an unanswered pair question is not a stuck handshake`() {
+        // The first window is 7 s and the phone gives the user 30 s to answer.
+        for (waited in 7_000L..30_000L step 1_000L) {
+            assertTrue(BondWatchdogBackoff.keepWaitingForPairing(osIsPairing = true, waitedMs = waited))
+        }
+        assertFalse(BondWatchdogBackoff.keepWaitingForPairing(osIsPairing = false, waitedMs = 7_000L))
+        assertFalse(BondWatchdogBackoff.keepWaitingForPairing(osIsPairing = true, waitedMs = 60_000L))
+    }
 }

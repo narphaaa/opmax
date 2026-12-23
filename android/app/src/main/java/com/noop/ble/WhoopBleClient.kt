@@ -6922,6 +6922,8 @@ class WhoopBleClient(
      *  of bounces we stop bouncing (see [onBondWatchdog]). Armed when service discovery starts; cancelled
      *  on bond and in reset/teardown. */
     private val bondWatchdogRunnable = Runnable { onBondWatchdog() }
+    private var bondWatchdogArmedAtMs = 0L
+    private var pairingWaitLogged = false
 
     @SuppressLint("MissingPermission")
     /** #1095 diagnostic: the 5/MG bond state at a watchdog fire, so a "connects + reads battery but never
@@ -6938,6 +6940,15 @@ class WhoopBleClient(
         // Already bonded (or torn down) — nothing wedged; the cancel sites normally beat us here, but
         // a late post on a binder-pool thread could still fire, so re-check before bouncing.
         if (didBond || gatt == null) return
+        // Android asks the user before it pairs, and closing the link takes that question away with it.
+        val waitingForUser = runCatching { gatt?.device?.bondState == BluetoothDevice.BOND_BONDING }.getOrDefault(false)
+        val waitedMs = SystemClock.elapsedRealtime() - bondWatchdogArmedAtMs
+        if (BondWatchdogBackoff.keepWaitingForPairing(waitingForUser, waitedMs)) {
+            if (!pairingWaitLogged) log("Pairing: the phone is still asking to pair, waiting for an answer")
+            pairingWaitLogged = true
+            handler.postDelayed(bondWatchdogRunnable, BondWatchdogBackoff.PAIRING_RECHECK_MS)
+            return
+        }
         // #971: count this bounce. If it crosses the cap, the handshake is genuinely stuck (a slow-but-
         // healthy bond would have landed inside one of the escalating windows by now), so STOP bouncing:
         // a WHOOP 4.0 that connects but never finishes the bond just loops forever otherwise (bond → 7s →
@@ -7060,6 +7071,8 @@ class WhoopBleClient(
 
     private fun armBondWatchdog() {
         handler.removeCallbacks(bondWatchdogRunnable)
+        bondWatchdogArmedAtMs = SystemClock.elapsedRealtime()
+        pairingWaitLogged = false
         // #971: escalating window — base 7s on the first handshake, wider on each subsequent bounce, so a
         // slow-but-healthy WHOOP 4.0 bond isn't bounced forever at a too-tight window. The 0-bounce window
         // is exactly the historical BOND_WATCHDOG_MS, so the common first connect is unchanged.

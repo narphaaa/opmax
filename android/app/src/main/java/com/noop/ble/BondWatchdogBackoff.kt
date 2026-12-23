@@ -139,4 +139,16 @@ class BondWatchdogBackoff(
         attributableBounces = 0
         gaveUp = false
     }
+
+    companion object {
+        /** How often to look again while the phone's own "Pair?" question is on screen. */
+        const val PAIRING_RECHECK_MS = 2_000L
+
+        /** Android drops an unanswered pairing after 30 s. This only matters if it never tells us. */
+        const val PAIRING_WAIT_LIMIT_MS = 60_000L
+
+        /** True while the phone is still pairing, which includes waiting for the user to tap Pair. */
+        fun keepWaitingForPairing(osIsPairing: Boolean, waitedMs: Long): Boolean =
+            osIsPairing && waitedMs < PAIRING_WAIT_LIMIT_MS
+    }
 }
