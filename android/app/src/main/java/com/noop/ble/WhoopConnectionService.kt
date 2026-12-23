@@ -43,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -355,6 +356,7 @@ class WhoopConnectionService : Service() {
                 .collect { (state, dayState) ->
                 // Honest-null: the notification's Recovery line reads the NAIVE today row, never the
                 // carried anchor, so it stays blank until tonight's recovery actually lands (#911).
+                lastRecovery = dayState.todayRecovery
                 postNotification(state, dayState.todayRecovery)
                 // EVERY evaluation is reported, raised or clear. The clear-to-raised edge now lives in
                 // the notifier's PERSISTED state (#2586): gating here on an in-memory field meant a
@@ -540,6 +542,20 @@ class WhoopConnectionService : Service() {
             }
         }
 
+        // Nothing else happens while the strap is away, so the notification needs its own reason to change.
+        lastSavedJob?.cancel()
+        lastSavedJob = scope.launch {
+            while (true) {
+                runCatching {
+                    lastSavedAt = repo.lastSavedReadingAt(
+                        (application as NoopApplication).activeDeviceId, System.currentTimeMillis() / 1000,
+                    )
+                    postNotification(ble.state.value, lastRecovery)
+                }
+                delay(LAST_SAVED_CHECK_MS)
+            }
+        }
+
         // Drive GPS route tracking from here so it OUTLIVES the UI (#215). While a GPS workout is
         // active we collect the platform location stream into the process-level [GpsSession]; the
         // ViewModel only observes that shared route. Gated on the active flag so the location radio is
@@ -704,8 +720,23 @@ class WhoopConnectionService : Service() {
      *  a per-beat wakeup into a handful of updates a day. */
     private var lastNotificationKey: String? = null
 
+    /** See [strapTrouble]. Looked up now and then, not on every heartbeat. */
+    private var lastSavedAt: Long? = null
+    private var lastSavedJob: Job? = null
+    private var lastRecovery: Double? = null
+
+    private fun troubleNow(state: LiveState): StrapTrouble? = if (!ble.activeDeviceIsWhoop) null else strapTrouble(
+        allowed = true,
+        bluetoothOn = state.bluetoothOn,
+        needsPairing = state.reconnectGuide != null,
+        lastSavedAt = lastSavedAt,
+        closedHours = null,
+        nowSec = System.currentTimeMillis() / 1000,
+    )
+
     private fun postNotification(state: LiveState, recoveryPct: Double? = null) {
         val key = listOf(
+            troubleNow(state),
             state.connected,
             state.backfilling,
             recoveryPct?.roundToInt(),
@@ -727,18 +758,25 @@ class WhoopConnectionService : Service() {
     }
 
     private fun buildNotification(state: LiveState, recoveryPct: Double?): Notification {
+        // A sync may be about to put it right.
+        val trouble = troubleNow(state).takeUnless { state.backfilling }
         // #216: deliberately NO live BPM in the title. A per-beat-changing notification forces the
         // foreground service to re-post (and wake the device) ~once a second all day, which is a real
         // battery cost for a number nobody reads off the lock screen. The title now reflects only the
         // connection / sync state, which changes rarely — see postNotification's dedup.
         val title = when {
-            !state.connected   -> getString(R.string.fgs_title_reconnecting)
+            trouble == StrapTrouble.BluetoothOff -> getString(R.string.trouble_bluetooth_off)
+            trouble == StrapTrouble.NeedsPairing -> getString(R.string.trouble_pairing)
             state.backfilling  -> getString(R.string.fgs_title_syncing)
+            trouble is StrapTrouble.NoNewData ->
+                resources.getQuantityString(R.plurals.trouble_no_data, trouble.days, trouble.days)
+            !state.connected   -> getString(R.string.fgs_title_reconnecting)
             else               -> getString(R.string.fgs_title_connected)
         }
         val detail = buildList {
             add(
-                if (state.connected) getString(R.string.fgs_detail_streaming)
+                if (trouble != null) getString(R.string.trouble_open)
+                else if (state.connected) getString(R.string.fgs_detail_streaming)
                 else getString(R.string.fgs_detail_keeping_link),
             )
             recoveryPct?.let { add(getString(R.string.fgs_detail_recovery, it.roundToInt())) }
@@ -847,12 +885,16 @@ class WhoopConnectionService : Service() {
         private const val NOTIF_ID = 4201
         const val ACTION_STOP = "com.noop.ble.action.STOP_CONNECTION"
         private const val ACTION_RESUME = "com.noop.ble.action.RESUME_CONNECTION"
+        private const val LAST_SAVED_CHECK_MS = 15 * 60_000L
         private const val KEY_WANTED = "noop.connectionServiceWanted"
 
         @Volatile private var running = false
 
-        private fun setWanted(context: Context, wanted: Boolean) =
+        internal fun setWanted(context: Context, wanted: Boolean) =
             NoopPrefs.of(context).edit().putBoolean(KEY_WANTED, wanted).apply()
+
+        /** On from the first connect until someone disconnects on purpose. */
+        fun isWanted(context: Context): Boolean = NoopPrefs.of(context).getBoolean(KEY_WANTED, false)
 
         /**
          * Bring the connection back after the phone restarted, killed the app or updated it. Does nothing if
@@ -861,7 +903,7 @@ class WhoopConnectionService : Service() {
          */
         fun resumeIfWanted(context: Context) {
             if (running || !NoopPrefs.backgroundConnection(context) || NoopPrefs.lastDevice(context) == null) return
-            if (!NoopPrefs.of(context).getBoolean(KEY_WANTED, false)) return
+            if (!isWanted(context)) return
             // Without it startForeground fails, and Android crashes an app that promised to call it.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ContextCompat.checkSelfPermission(
                     context, Manifest.permission.BLUETOOTH_CONNECT,

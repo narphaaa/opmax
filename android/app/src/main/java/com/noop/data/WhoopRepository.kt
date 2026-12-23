@@ -1795,6 +1795,12 @@ class WhoopRepository(
         rawWhoopSourceIds(activeDeviceId).map { dao.gravitySamples(it, from, to, limit) },
     )
 
+    /** When the newest reading copied from a strap was taken, or when this strap was added if that is later. */
+    suspend fun lastSavedReadingAt(activeDeviceId: String, nowSec: Long): Long? = (
+        rawWhoopSourceIds(activeDeviceId).map { dao.newestSavedReading(it, nowSec) } +
+            dao.pairedDevices().firstOrNull { it.id == activeDeviceId }?.addedAt?.takeIf { it > 0 }
+        ).filterNotNull().maxOrNull()
+
     /** Resolve raw WHOOP telemetry across every registered WHOOP, including archived straps. Registry
      * order is stable (addedAt ASC); the currently worn strap wins overlaps and canonical imports lose
      * overlaps. The explicitly active source is preserved even for another brand; unrelated registered

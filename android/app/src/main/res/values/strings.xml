@@ -2991,6 +2991,17 @@
     <string name="home_status_connected">Strap connected</string>
     <string name="home_status_demo">Made-up data</string>
     <string name="home_status_away">Strap not connected</string>
+    <string name="trouble_not_allowed">Bluetooth isn\'t allowed</string>
+    <string name="trouble_not_allowed_detail">Your strap can\'t be reached without it. Tap to allow.</string>
+    <string name="trouble_bluetooth_off">Bluetooth is off</string>
+    <string name="trouble_bluetooth_off_detail">Tap to turn it on. Your strap keeps your nights until then.</string>
+    <string name="trouble_pairing">Your strap needs pairing again</string>
+    <string name="trouble_pairing_detail">Tap to see how.</string>
+    <string name="trouble_no_data_away">Keep your strap close by and tap to look for it.</string>
+    <string name="trouble_no_data_connected">Your strap is connected but isn\'t sending anything. Tap to fix.</string>
+    <string name="trouble_no_data_still">Still nothing. Charge your strap, keep it close by, then tap again.</string>
+    <string name="trouble_closed_detail">It can\'t copy your strap while it\'s closed. Tap to let it run in the background.</string>
+    <string name="trouble_open">Open the app to fix it</string>
     <string name="home_synced_now">Last synced just now</string>
     <string name="line_fit_done">Goal hit. Nice.</string>
     <string name="line_fit_short_low">Rest day</string>
@@ -3151,6 +3162,14 @@
     <plurals name="home_synced_hours">
         <item quantity="one">Last synced %1$d hour ago</item>
         <item quantity="other">Last synced %1$d hours ago</item>
+    </plurals>
+    <plurals name="trouble_no_data">
+        <item quantity="one">No new data for %1$d day</item>
+        <item quantity="other">No new data for %1$d days</item>
+    </plurals>
+    <plurals name="trouble_closed">
+        <item quantity="one">This app was closed for %1$d hour</item>
+        <item quantity="other">This app was closed for %1$d hours</item>
     </plurals>
     <plurals name="home_synced_days">
         <item quantity="one">Last synced %1$d day ago</item>

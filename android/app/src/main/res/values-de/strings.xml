@@ -2976,6 +2976,17 @@
     <string name="home_status_connected">Strap verbunden</string>
     <string name="home_status_demo">Erfundene Daten</string>
     <string name="home_status_away">Strap nicht verbunden</string>
+    <string name="trouble_not_allowed">Bluetooth ist nicht erlaubt</string>
+    <string name="trouble_not_allowed_detail">Ohne Bluetooth ist dein Strap nicht erreichbar. Tippe, um es zu erlauben.</string>
+    <string name="trouble_bluetooth_off">Bluetooth ist aus</string>
+    <string name="trouble_bluetooth_off_detail">Tippe, um es einzuschalten. Dein Strap speichert deine Nächte so lange.</string>
+    <string name="trouble_pairing">Dein Strap muss neu gekoppelt werden</string>
+    <string name="trouble_pairing_detail">Tippe, um zu sehen, wie es geht.</string>
+    <string name="trouble_no_data_away">Lass deinen Strap in der Nähe und tippe, um ihn zu suchen.</string>
+    <string name="trouble_no_data_connected">Dein Strap ist verbunden, sendet aber nichts. Tippe, um es zu beheben.</string>
+    <string name="trouble_no_data_still">Immer noch nichts. Lade deinen Strap, lass ihn in der Nähe und tippe noch einmal.</string>
+    <string name="trouble_closed_detail">So kann sie deinen Strap nicht auslesen. Tippe, damit sie im Hintergrund laufen darf.</string>
+    <string name="trouble_open">Öffne die App, um es zu beheben</string>
     <string name="home_synced_now">Gerade eben synchronisiert</string>
     <string name="line_fit_done">Ziel erreicht. Stark.</string>
     <string name="line_fit_short_low">Ruhetag</string>
@@ -3167,6 +3178,14 @@
     <plurals name="home_synced_hours">
         <item quantity="one">Vor %1$d Stunde synchronisiert</item>
         <item quantity="other">Vor %1$d Stunden synchronisiert</item>
+    </plurals>
+    <plurals name="trouble_no_data">
+        <item quantity="one">Seit %1$d Tag keine neuen Daten</item>
+        <item quantity="other">Seit %1$d Tagen keine neuen Daten</item>
+    </plurals>
+    <plurals name="trouble_closed">
+        <item quantity="one">Diese App war %1$d Stunde geschlossen</item>
+        <item quantity="other">Diese App war %1$d Stunden geschlossen</item>
     </plurals>
     <plurals name="home_synced_days">
         <item quantity="one">Vor %1$d Tag synchronisiert</item>

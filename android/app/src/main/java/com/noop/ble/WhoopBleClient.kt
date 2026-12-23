@@ -130,6 +130,8 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 data class LiveState(
     val connected: Boolean = false,
+    /** Whether the phone's Bluetooth is on. */
+    val bluetoothOn: Boolean = true,
     val bonded: Boolean = false,
     /** True ONLY when the link reached a GENUINE encrypted bond — the 5/MG CLIENT_HELLO ack, the WHOOP4
      *  confirmed-write bond, or a strap-reported BLE_BONDED event. NOT set by the live-HR shortcut that
@@ -3166,6 +3168,7 @@ class WhoopBleClient(
     private val rawHistoryArchive = RawHistoryArchive(context)
 
     init {
+        if (adapter?.isEnabled == false) _state.update { it.copy(bluetoothOn = false) }
         seedLastSyncFromActiveStrap()
         // Retro-decode (#151): when the decoder gains a historical layout (WHOOP 4.0 v25), re-run every
         // archived undecodable frame through it and insert whatever now decodes — the only path by
@@ -4161,6 +4164,7 @@ class WhoopBleClient(
      */
     fun onBluetoothRadioOff() {
         handler.post {
+            _state.update { it.copy(bluetoothOn = false) }
             if (gatt == null && !_state.value.connected) {
                 log("Bluetooth radio off — already disconnected")
                 stopScan()   // or the reconnect once it is back on finds a scan "already in progress"
@@ -4187,6 +4191,7 @@ class WhoopBleClient(
      */
     fun onBluetoothRadioOn() {
         handler.post {
+            _state.update { it.copy(bluetoothOn = true) }
             if (!linkWanted) return@post
             if (gatt != null || _state.value.connected) return@post   // already (re)connected
             // #1030 (ryanbr): this radio-on reconnect supersedes any pending backoff timer (both branches below (re)connect).
@@ -11407,6 +11412,20 @@ class WhoopBleClient(
      */
     fun syncNow() {
         handler.post { requestSync(BackfillTrigger.MANUAL) }
+    }
+
+    /**
+     * Someone tapped "No new data" while the strap is connected. The automatic tries have had a day by then,
+     * so asking the same connection again is pointless: start a new one, with all its retries back.
+     */
+    fun restartSync() {
+        handler.post {
+            if (!_state.value.connected || backfilling) return@post
+            offloadRecovery.reset()
+            handshakeRecoveryAttempts = 0
+            linkWanted = true
+            reconnectStalledOffload()
+        }
     }
 
     /**

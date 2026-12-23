@@ -2377,6 +2377,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    suspend fun lastSavedReadingAt(): Long? =
+        repository.lastSavedReadingAt(noopApp.activeDeviceId, System.currentTimeMillis() / 1000)
+
     /** Promote the background service now if a strap is live and the user hasn't opted out — used by
      *  onboarding to defer the foreground notification until the flow completes. */
     fun promoteBackgroundConnectionIfActive() {

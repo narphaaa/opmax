@@ -442,7 +442,7 @@ private fun OvernightStep(onNext: () -> Unit) {
 }
 
 /** Phone makers move and lock these pages, so try each one until something opens. */
-private fun openFirst(context: Context, vararg intents: Intent?) {
+internal fun openFirst(context: Context, vararg intents: Intent?) {
     for (intent in intents.filterNotNull()) if (runCatching { context.startActivity(intent) }.isSuccess) return
 }
 

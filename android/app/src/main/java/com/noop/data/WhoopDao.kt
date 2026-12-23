@@ -898,6 +898,10 @@ interface WhoopDao : DeviceRegistryDao {
     )
     suspend fun gravitySamples(deviceId: String, from: Long, to: Long, limit: Int): List<GravitySample>
 
+    /** Movement only ever comes from the strap's saved history, so this is how far the history has got. */
+    @Query("SELECT MAX(ts) FROM gravitySample WHERE deviceId = :deviceId AND ts <= :now")
+    suspend fun newestSavedReading(deviceId: String, now: Long): Long?
+
     /**
      * Which raw streams a device has ANY rows for in a window — the strap-capability question, answered
      * without counting.

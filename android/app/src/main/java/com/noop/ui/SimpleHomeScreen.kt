@@ -193,6 +193,8 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
     val line = recoveryRead(recovery)?.let { homeLine(goals, sleepRead(asleepMin, sleepGoal), it, activity) }
     val headline = homeHeadline(line, asleepMin != null, nightsLeft, strap.syncing, strap.connected)
 
+    val trouble = rememberStrapTrouble(viewModel, nowSec)
+
     HomePage {
         HomeTitle(
             today.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
@@ -221,6 +223,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
             )
         }
 
+        trouble?.let { StrapTroubleCard(it, viewModel, links.devices) }
         activeWorkout?.let {
             HomeButton(stringResource(R.string.home_workout_running), links.activeWorkout)
         }
@@ -241,7 +244,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
         band(bands.first(), true, Modifier)
         SideBySide(bands.drop(1).map { which -> { modifier -> band(which, false, modifier) } })
 
-        if (asleepMin == null) EmptyReason(strap)
+        if (asleepMin == null && trouble == null) EmptyReason(strap)
         if (nightsLeft != null) WhileYouWait(links)
         HomeCard(onClick = links.history, padding = 18.dp) {
             CardHead(Icons.Rounded.CalendarMonth, stringResource(R.string.home_week), opens = true)
