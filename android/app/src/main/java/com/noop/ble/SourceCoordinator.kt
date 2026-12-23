@@ -2,6 +2,7 @@ package com.noop.ble
 
 import android.content.Context
 import android.util.Log
+import com.noop.data.DeviceStatus
 import com.noop.data.DeviceRegistry
 import com.noop.data.PairedDeviceRow
 import com.noop.data.SourceKind
@@ -243,7 +244,10 @@ class SourceCoordinator(
      *  quiet staleness this whole change exists to remove. The Swift twin keeps its exact lookup because
      *  its connect path compares exactly too; each side matches ITS OWN adopt rule. (#1527) */
     private suspend fun touchLastSeenForStrap(address: String) {
-        val row = registry.all().firstOrNull { it.peripheralId.equals(address, ignoreCase = true) } ?: return
+        // A removed strap keeps its old row with the same address, so skip those.
+        val row = registry.all().firstOrNull {
+            it.status != DeviceStatus.archived.name && it.peripheralId.equals(address, ignoreCase = true)
+        } ?: return
         registry.touchLastSeen(row.id)
     }
 

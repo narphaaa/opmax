@@ -570,4 +570,20 @@ class SourceCoordinatorAdoptionTest {
         registryWith(dao).touchLastSeen("old-whoop")
         assertEquals(100, dao.devices["old-whoop"]!!.lastSeenAt)
     }
+
+    /** A strap that was removed and added again has two rows with one address. The live one is "last seen". */
+    @Test
+    fun aReAddedStrapIsStampedNotItsRemovedRow() = runBlocking {
+        val dao = FakeRegistryDao().apply {
+            devices["old-whoop"] = whoopRow("old-whoop", peripheralId = "AA:BB:CC:DD:EE:01")
+                .copy(status = DeviceStatus.archived.name)
+            devices["new-whoop"] = whoopRow("new-whoop", peripheralId = "AA:BB:CC:DD:EE:01").copy(addedAt = 200)
+        }
+        val coordinator = coordinatorOver(dao)
+        coordinator.connectedPeripheralChanged("AA:BB:CC:DD:EE:01")
+        dao.devices["new-whoop"] = dao.devices["new-whoop"]!!.copy(lastSeenAt = 100)
+        coordinator.connectedPeripheralChanged(null)
+        assertTrue(dao.devices["new-whoop"]!!.lastSeenAt > 100)
+        assertEquals(100, dao.devices["old-whoop"]!!.lastSeenAt)
+    }
 }
