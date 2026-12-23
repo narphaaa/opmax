@@ -24,6 +24,7 @@ import android.os.Looper
 import android.os.ParcelUuid
 import android.os.SystemClock
 import android.util.Log
+import com.noop.BuildConfig
 import com.noop.NoopApplication
 import com.noop.data.HrRow
 import com.noop.data.InsertCounts
@@ -3801,6 +3802,7 @@ class WhoopBleClient(
 
     @SuppressLint("MissingPermission")
     private fun connectInternal(model: WhoopModel, userInitiated: Boolean) {
+        if (BuildConfig.ENABLE_DEMO) return
         // #1881: only the SYSTEM path is gated. This class already draws that line — `connect()` is the
         // user's explicit Connect button, `connectFromSystem()` is every automatic path — and the report's
         // complaint is only ever about NOOP acting on its own. Gating both would have made the Connect
@@ -4411,6 +4413,7 @@ class WhoopBleClient(
      */
     @SuppressLint("MissingPermission")
     fun reconnectToAddress(address: String, model: WhoopModel) {
+        if (BuildConfig.ENABLE_DEMO) return
         if (gatt != null || _state.value.connected) return
         val adp = adapter ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
