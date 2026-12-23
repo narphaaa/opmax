@@ -947,7 +947,8 @@ object IntelligenceEngine {
             // changes; with multiple sources the day is scored from exactly one (active strap > other
             // live straps > imports, or a locked override). Falls back to [importedDeviceId] when no
             // owner source is supplied or the registry yields no owner.
-            val owner = resolveDayOwner(repo, ownerSource, candidatePriorities, day, from, to, importedDeviceId)
+            val owner = resolveDayOwner(repo, ownerSource, candidatePriorities, day, from, to, importedDeviceId,
+                sameStrapNight(dayStart, to))
 
             // ── #1005 BATTERY: per-day reuse (see [dayScanCache]) ───────────────────────────────────
             // Reuse this night's already-scored result when its scored inputs are provably unchanged since we
@@ -2857,6 +2858,7 @@ object IntelligenceEngine {
         from: Long,
         to: Long,
         importedDeviceId: String,
+        sameStrap: LongRange = from..to,
     ): String {
         if (ownerSource == null) return importedDeviceId
         // A locked override wins outright and skips the presence checks entirely.
@@ -2895,12 +2897,20 @@ object IntelligenceEngine {
             if (sameStrapArchived.isEmpty()) return id
             return DayOwnerResolver.sameStrapOwner(
                 activeId = id,
-                activeHrRows = repo.hrFingerprintWindow(id, from, to).first,
-                siblings = sameStrapArchived.map { it to repo.hrFingerprintWindow(it, from, to).first },
+                activeHrRows = repo.hrFingerprintWindow(id, sameStrap.first, sameStrap.last).first,
+                siblings = sameStrapArchived.map { it to repo.hrFingerprintWindow(it, sameStrap.first, sameStrap.last).first },
             )
         }
         return importedDeviceId
     }
+
+    /**
+     * Where the old and new row of a re-added strap are compared: 18:00 the evening before to noon. The
+     * whole read window starts 30 hours before midnight, so the old row won on the day before's heart rate
+     * and last night stayed hidden.
+     */
+    internal fun sameStrapNight(dayStart: Long, to: Long): LongRange =
+        dayStart - SECONDS_PER_DAY / 4..minOf(to, dayStart + SECONDS_PER_DAY / 2)
 
     /**
      * Floor a unix-seconds timestamp to 00:00:00 of its UTC calendar day. AnalyticsEngine.dayString

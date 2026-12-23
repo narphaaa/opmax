@@ -3094,8 +3094,17 @@ class WhoopBleClient(
             stopScan()
             log("WHOOP search ended after ${SCAN_TIMEOUT_MS / 1000}s")
             _state.update(ScanOutcome::timeout)
+            if (automaticScan && !scanningForList && linkWanted) {
+                val delay = ScanOutcome.nextSearchDelayMs(emptyAutomaticScans++)
+                log("Searching again in ${delay / 1000}s")
+                scheduleReconnect(delay) { connectFromSystem(selectedModel) }
+            }
         }
     }
+
+    /** The app started this search itself, so it has to start the next one too. */
+    private var automaticScan = false
+    private var emptyAutomaticScans = 0
 
     /** Fired after [SCAN_FALLBACK_DELAY_MS] of a service-filtered scan with no discovery: rotate to the
      *  other WHOOP family in case the persisted preference is stale (after an update/restore). Cancelled
@@ -3919,6 +3928,7 @@ class WhoopBleClient(
         if (userInitiated) {
             helloRetryRequested = true
             offloadRecovery.reset()
+            handshakeRecoveryAttempts = 0
             if (_state.value.connected && connectedFamily == DeviceFamily.WHOOP4 && didBond &&
                 model == selectedModel && (offloadRecoveryNeeded ||
                     System.currentTimeMillis() - lastDataAtMs < liveLinkStallFuseMs())
@@ -4020,6 +4030,8 @@ class WhoopBleClient(
             bondedDirectAttempt = true   // after connectToDevice: reset() must not clear it
             return
         }
+        automaticScan = !userInitiated
+        if (userInitiated) emptyAutomaticScans = 0
         startScan(model, allowFallback = true)
     }
 
@@ -4152,6 +4164,7 @@ class WhoopBleClient(
             if (gatt == null && !_state.value.connected) {
                 log("Bluetooth radio off — already disconnected")
                 stopScan()   // or the reconnect once it is back on finds a scan "already in progress"
+                cancelPendingReconnect()
                 _state.update { it.copy(connecting = false) }
                 return@post
             }
@@ -4313,6 +4326,7 @@ class WhoopBleClient(
             // #747/#750 invariant: releasing a strap fully resets the give-up + pause (like disconnect())
             // so a paused state can never outlive the strap it belonged to and wedge a later re-add.
             bondRefusalStreak = 0
+            handshakeRecoveryAttempts = 0
             bondGiveUp.reset()
             // #1635: the hello-suppression latch is exactly that kind of state and, unlike the give-up, it
             // is PERSISTED — so without this it outlives the strap it belonged to, silently suppressing the
@@ -6287,6 +6301,7 @@ class WhoopBleClient(
         // Clock-before-history is mandatory — an un-clocked 5/MG discards sensor data rather than banking it
         // — and it is only reached here because the strap has just demonstrated it answers commands.
         connectHandshakeDone = true
+        handshakeRecoveryAttempts = 0
         _state.update { it.copy(historyReady = true) }
         // requestSync ALSO gates on state.bonded, and for a 5/MG that flag is set by the live-HR path -
         // the first plausible reading over the standard profile. A strap sitting on a charger streams no
@@ -7015,6 +7030,12 @@ class WhoopBleClient(
             if (!pairingWaitLogged) log("Pairing: the phone is still asking to pair, waiting for an answer")
             pairingWaitLogged = true
             handler.postDelayed(bondWatchdogRunnable, BondWatchdogBackoff.PAIRING_RECHECK_MS)
+            return
+        }
+        if (pairingWaitLogged) {
+            // They have only just tapped Pair, so the strap still has to answer.
+            pairingWaitLogged = false
+            handler.postDelayed(bondWatchdogRunnable, bondWatchdogBackoff.currentWindowMs())
             return
         }
         // #971: count this bounce. If it crosses the cap, the handshake is genuinely stuck (a slow-but-
@@ -10916,6 +10937,7 @@ class WhoopBleClient(
                     return
                 }
                 connectHandshakeDone = true
+                handshakeRecoveryAttempts = 0
                 _state.update { it.copy(historyReady = true) }
                 noteRebootReconnectIfNeeded()
                 send(CommandNumber.SET_CLOCK, setClockPayload(), withResponse = true)
@@ -11336,7 +11358,8 @@ class WhoopBleClient(
         val automaticFloor = if (powerSavingActive) nextBackfillDelayMs() / 1000.0 else 0.0
         if (!BackfillPolicy.shouldRun(
                 trigger = trigger,
-                nowSeconds = System.currentTimeMillis() / 1000.0,
+                // The timer starts just before the sync it is measured from, so its first tick is a little early.
+                nowSeconds = System.currentTimeMillis() / 1000.0 + if (trigger == BackfillTrigger.PERIODIC) 5 else 0,
                 lastBackfillAtSeconds = lastBackfillAtMs?.let { it / 1000.0 },
                 // #battery: back off on EITHER a console-only streak (clock-lost, [emptySyncTracker]) OR a
                 // plain empty-offload streak incl. idle-timeout stalls ([consecutiveEmptyOffloads]); the
@@ -12712,7 +12735,6 @@ class WhoopBleClient(
         // describe the link that just ended, and carrying any of them into the next one would make the
         // handshake gate or the empty-offload streak reason about a connection that is gone.
         confirmedNotifyChars.clear()
-        handshakeRecoveryAttempts = 0
         sessionStarted = false
         rawDumpedRespCmds.clear()   // #900: re-arm the per-command raw-frame dump for the next connection
         serviceDiscoveryRunnable?.let { handler.removeCallbacks(it) }

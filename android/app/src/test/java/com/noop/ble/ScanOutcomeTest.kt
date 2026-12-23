@@ -32,4 +32,9 @@ class ScanOutcomeTest {
             assertEquals(before.copy(scanning = false, statusNote = after.statusNote), after)
         }
     }
+
+    @Test fun searchesForAMissingStrapGetFurtherApart() {
+        assertEquals(listOf(30L, 60L, 120L, 240L, 480L, 900L, 900L), (0..6).map { ScanOutcome.nextSearchDelayMs(it) / 1000 })
+        assertEquals(900_000L, ScanOutcome.nextSearchDelayMs(500))
+    }
 }

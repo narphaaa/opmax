@@ -70,4 +70,19 @@ class DayOwnerResolverTest {
         assertEquals("a", owner(10, listOf("a" to 50, "b" to 50)))         // then the earlier sibling
         assertEquals("whoop-new", owner(0, emptyList()))
     }
+
+    /** Removed and added again at 18:00 Monday, slept, opened at 07:00 on Tuesday, worn all along. */
+    @Test
+    fun theNightAfterReAddingAStrapIsComparedOnThatNightOnly() {
+        val h = 3_600L
+        val tuesday = 1_798_000_000L / 86_400 * 86_400
+        val readded = tuesday - 6 * h
+        val now = tuesday + 7 * h
+        val night = IntelligenceEngine.sameStrapNight(tuesday, now)
+        fun rows(from: Long, to: Long) = (minOf(to, night.last) - maxOf(from, night.first)).coerceAtLeast(0).toInt()
+        assertEquals("whoop-new", DayOwnerResolver.sameStrapOwner(
+            "whoop-new", rows(readded, now), listOf("my-whoop" to rows(tuesday - 72 * h, readded)),
+        ))
+        assertEquals(tuesday + 12 * h, IntelligenceEngine.sameStrapNight(tuesday, tuesday + 24 * h).last)
+    }
 }
