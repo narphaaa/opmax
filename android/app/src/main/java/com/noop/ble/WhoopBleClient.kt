@@ -3656,6 +3656,10 @@ class WhoopBleClient(
     /** Newest unix the strap reports having (from GET_DATA_RANGE); refreshed each connect. */
     @Volatile
     private var strapNewestTs: Long? = null
+    /** The strap's clock next to the phone's, read once per link. See [StrapClock]. */
+    @Volatile
+    private var strapClock: ClockRef? = null
+    private var clockRetries = 0
     /** Wall-clock (unix s) captured at the SAME instant [strapNewestTs] was read from a GET_DATA_RANGE
      *  reply. The backfiller clock correlation must pair the strap's device time with the wall time of
      *  that same reading — pairing it with a later `now` inflates the offset by all the elapsed wall time
@@ -8952,6 +8956,16 @@ class WhoopBleClient(
                             "frame=${frame.joinToString("") { "%02x".format(it) }}",
                     )
                 }
+                // The first answer on a link is from before the clock was set, see [runConnectHandshake].
+                if (connectedFamily == DeviceFamily.WHOOP4 && strapClock == null && parsed.ok &&
+                    respCmd?.startsWith("GET_CLOCK") == true
+                ) {
+                    val wall = System.currentTimeMillis() / 1000L
+                    StrapClock.read(frame, wall)?.let { clock ->
+                        strapClock = ClockRef(device = clock.toInt(), wall = wall.toInt())
+                        log("Clock: the strap's clock is ${wall - clock}s behind this phone's")
+                    }
+                }
                 if (connectedFamily == DeviceFamily.WHOOP4 &&
                     respCmd?.startsWith("TOGGLE_GENERIC_HR_PROFILE") == true
                 ) {
@@ -9402,12 +9416,10 @@ class WhoopBleClient(
             DeviceFamily.WHOOP4 -> send(CommandNumber.REPORT_VERSION_INFO)
             DeviceFamily.WHOOP5 -> send(CommandNumber.GET_HELLO)
         }
+        // Read the clock before setting it: what it said while recording is what its saved records are dated by.
+        requestStrapClock()
         sendSetClockBothForms()
-        // GET_CLOCK's payload length is firmware-specific, exactly like SET_CLOCK's: newer firmware
-        // answers the EMPTY form and ignores [0x00], while fw 41.17.x answers [0x00] and ignores the
-        // empty form (#120). Send both — the strap answers whichever its firmware accepts.
-        send(CommandNumber.GET_CLOCK, byteArrayOf())               // empty form (newer firmware)
-        send(CommandNumber.GET_CLOCK, byteArrayOf(0))              // [0x00] form (fw 41.17.x, #120)
+        requestStrapClock()                                         // and again, so the log shows if it was set
         send(CommandNumber.SEND_R10_R11_REALTIME, byteArrayOf(0))  // stop the type-43 realtime flood
         send(CommandNumber.GET_DATA_RANGE)                          // refresh stored range
         log("Connect handshake sent (hello/set-clock/get-clock/stop-raw/get-range)")
@@ -10170,6 +10182,14 @@ class WhoopBleClient(
             ((now shr 24) and 0xFF).toByte(),
             0, 0, 0, 0, 0,
         )
+    }
+
+    private fun requestStrapClock() {
+        // GET_CLOCK's payload length is firmware-specific, exactly like SET_CLOCK's: newer firmware
+        // answers the EMPTY form and ignores [0x00], while fw 41.17.x answers [0x00] and ignores the
+        // empty form (#120). Send both — the strap answers whichever its firmware accepts.
+        send(CommandNumber.GET_CLOCK, byteArrayOf())
+        send(CommandNumber.GET_CLOCK, byteArrayOf(0))
     }
 
     /**
@@ -11007,23 +11027,24 @@ class WhoopBleClient(
         }
         deferredOffloadGeneration = null
         backfillDrain.reset()
-        // #700: if GET_CLOCK never responded (Android has no explicit clockRef on the client — the
-        // Backfiller defaults to identity), seed a rough correlation from the Data Range's newest-banked
-        // timestamp. The offset is approximate but vastly better than identity (offset 0), which can
-        // mis-date nights when the strap's RTC has drifted. No-op when strapNewestTs is null (no Data
-        // Range received yet) — the Backfiller keeps its identity default, same as today.
-        // #1598: WHOOP 4.0 ONLY — see [derivesClockCorrelation]. Seeding this on a 5/MG turned "how long
-        // the strap went unrecorded" into a bogus clock offset and misdated its history.
+        // A WHOOP 4.0 only (#1598): a 5/MG's records always carry real time.
         if (derivesClockCorrelation(connectedFamily)) {
-            strapNewestTs?.let { newest ->
-                // Pair the strap's newest-record device time with the wall clock CAPTURED WHEN IT WAS READ,
-                // not `now`. WHOOP4 doesn't re-fetch the Data Range at each offload, so `now` inflated the
-                // offset by all the elapsed wall time since the last fetch (observed 46s → ~3700s over 30 min).
-                // Pairing with the capture wall keeps the offset at the strap's true RTC skew regardless of how
-                // stale [strapNewestTs] is. Fallback to now only if we somehow have the ts without its wall.
-                val wall = (strapNewestTsWall ?: (System.currentTimeMillis() / 1000L)).toInt()
-                backfiller.clockRef = ClockRef(device = newest.toInt(), wall = wall)
-                log("Clock: seeded backfiller correlation from Data Range (device=$newest wall=$wall, offset ${wall - newest}s)")
+            // Pair the newest record with the time it was read, not now (#1427).
+            val ref = StrapClock.reference(
+                strapClock, clockRetries, strapNewestTs, strapNewestTsWall ?: (System.currentTimeMillis() / 1000L),
+            )
+            if (ref != null) {
+                backfiller.clockRef = ref
+                val source = if (strapClock != null) "the strap's clock" else "its newest record, the clock never answered"
+                log("Clock: dating history by $source (offset ${ref.wall - ref.device}s)")
+            } else {
+                // Its clock was set on every connect so far, so it is most likely right.
+                backfiller.clockRef = ClockRef.identityNow()
+                if (clockRetries < StrapClock.RETRIES) {
+                    clockRetries += 1
+                    log("Clock: no answer from the strap yet, asking again ($clockRetries/${StrapClock.RETRIES})")
+                    requestStrapClock()
+                }
             }
         }
         // #42/#364: consecutiveAutoContinues > 0 means this offload is re-kicked after an EARLIER session
@@ -12499,6 +12520,8 @@ class WhoopBleClient(
         deferredOffloadGeneration = null
         strapNewestTs = null
         strapNewestTsWall = null
+        strapClock = null
+        clockRetries = 0
         offloadFramesThisSession = 0
         lastOffloadFrameAtMs = 0L   // #174: don't carry a stale cooldown reference into the next session
         historicalKickSent = false
