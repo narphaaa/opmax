@@ -1,6 +1,6 @@
 # Fake strap
 
-A pretend WHOOP 4.0 for the Android emulator. The real app connects to it over the emulator's own Bluetooth,
+A pretend WHOOP 4.0 or 5.0 for the Android emulator. The real app connects to it over the emulator's own Bluetooth,
 pairs, and downloads saved history. It keeps every chunk until the app acknowledges it, like a real strap, so
 if the app acknowledges something it didn't save, you can see it.
 
@@ -12,6 +12,7 @@ It's for checking syncing. It is not proof that a real strap works, and it only 
 python3 -m venv .venv && .venv/bin/pip install bumble==0.0.236 grpcio protobuf
 emulator -avd <name>                  # a Google APIs image, API 33 or newer
 .venv/bin/python fake_strap.py        # half an hour of saved history
+.venv/bin/python fake_strap.py --gen 5    # the same as a 5.0
 ```
 
 Install the `full` build and connect from the app. Android asks to pair, sometimes only as a notification.

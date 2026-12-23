@@ -4,7 +4,7 @@ import asyncio
 import struct
 import unittest
 
-from fake_strap import Flash, Strap, frame, history_record
+from fake_strap import RECORD_5, Flash, Strap, frame, history_record, unframe
 
 START = 1_700_000_000
 
@@ -120,6 +120,35 @@ class FakeStrapTest(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(clocks[1] - clocks[0], 3 * 86400, delta=2)
         self.assertEqual(strap.stamp(START), START - 3 * 86400)
         self.assertEqual(strap.stamp(strap.clock_set_at), strap.clock_set_at)
+
+    async def test_a_5_0_hands_over_everything_too(self):
+        async def send(channel, data):
+            self.sent.append((channel, data))
+        strap = Strap(Flash(START, START + 100, 50), send, gen=5)
+
+        def say(cmd, body=b""):
+            return strap.on_command(frame(bytes([35, 1, cmd]) + body, 5))
+
+        def ends():
+            return [m for c, d in self.sent if c == "data" and (m := unframe(d, 5))[0] == 49]
+
+        await say(22, b"\0")
+        while not (ends() and ends()[-1][2] == 3):
+            await self.settle()
+            if strap.flash.next_chunk():
+                await say(23, b"\x01" + ends()[-1][13:21])
+        times = [struct.unpack("<I", d[15:19])[0] for c, d in self.sent if c == "data" and d[8] == 47]
+        self.assertEqual((times, strap.bad_acks), (list(range(START, START + 100)), 0))
+
+    async def test_a_5_0_knows_its_own_hello(self):
+        strap = self.strap()
+        strap.gen = 5
+        await strap.on_command(bytes.fromhex("aa0108000001e67123019101363e5c8d"))
+        self.assertEqual(strap.counts, {"GET_HELLO": 1})
+        self.assertIn(b"WHOOP 5AG", self.sent[0][1])
+
+    def test_5_0_frames_match_a_real_one(self):
+        self.assertEqual(frame(RECORD_5[8:-4], 5), RECORD_5)
 
     def test_record_carries_its_own_time_and_heart_rate(self):
         record = history_record(START, 61)
