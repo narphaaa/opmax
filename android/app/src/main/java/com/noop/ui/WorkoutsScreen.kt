@@ -844,6 +844,7 @@ private fun CalorieHeatmapSection(recentDays: List<com.noop.data.DailyMetric>) {
                     )
                 }
             }
+            val labelTypeface = rememberAppTypeface()
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val gap = 3.dp
                 val leftInset = 20.dp   // weekday gutter
@@ -864,6 +865,7 @@ private fun CalorieHeatmapSection(recentDays: List<com.noop.data.DailyMetric>) {
                     val labelPaint = android.graphics.Paint().apply {
                         isAntiAlias = true
                         color = labelArgb
+                        typeface = labelTypeface
                         textSize = 10.sp.toPx()
                     }
                     val nc = drawContext.canvas.nativeCanvas

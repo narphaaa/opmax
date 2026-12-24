@@ -208,7 +208,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
             Sunrise(recovery, if (asleepMin == null) 0.06f else roughness(row?.efficiency), height = 170.dp)
             Text(
                 headlineText(headline, asleepMin, sleepGoal),
-                style = HomeType.serif(32),
+                style = HomeType.title(32),
                 color = LookStore.colors.ink,
                 modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
             )
@@ -488,7 +488,7 @@ private fun TodaysWorkout(activity: ActivityRead, recovery: RecoveryRead?, onSta
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (done) TickBadge(40.dp) else Steps(lit)
-            Text(stringResource(title), style = HomeType.serif(26), color = LookStore.colors.ink)
+            Text(stringResource(title), style = HomeType.title(26), color = LookStore.colors.ink)
         }
         HomeButton(stringResource(R.string.home_workout_start), onStart)
     }

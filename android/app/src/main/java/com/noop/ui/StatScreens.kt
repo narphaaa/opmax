@@ -79,7 +79,7 @@ private fun HistoryCard(
             return@HomeCard
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(format(point.value), style = HomeType.serif(26), color = c.ink, modifier = Modifier.weight(1f))
+            Text(format(point.value), style = HomeType.title(26), color = c.ink, modifier = Modifier.weight(1f))
             Text(dayName(point.day, today), style = HomeType.strong, color = c.dim)
         }
         Spacer(Modifier.height(12.dp))
@@ -369,7 +369,7 @@ private fun HeartNow(viewModel: AppViewModel, connected: Boolean, onConnect: () 
             BeatingSun(bpm, 180.dp)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val ink = if (bpm == null) c.ink else c.onSun
-                Text(bpm?.toString() ?: "–", style = HomeType.serif(64), color = ink)
+                Text(bpm?.toString() ?: "–", style = HomeType.live(64), color = ink)
                 if (bpm != null) Text("bpm", style = HomeType.strong, color = ink)
             }
         }

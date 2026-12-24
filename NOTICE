@@ -16,10 +16,9 @@ ZIPFoundation — https://github.com/weichsel/ZIPFoundation
   License: MIT
   Used for: reading WHOOP / Apple Health export archives during import.
 
-Onest — https://github.com/googlefonts/onest
-Young Serif — https://github.com/noirblancrouge/YoungSerif
+Geist — https://github.com/vercel/geist-font
   License: SIL Open Font License 1.1
-  Used for: the text in the Android app. The licence texts ship inside the app
+  Used for: the text in the Android app. The licence text ships inside the app
   (assets/licenses).
 
 The MIT license is permissive: these components may be used, modified, and

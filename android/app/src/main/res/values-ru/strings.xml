@@ -1774,7 +1774,7 @@
     <string name="l10n_trends_explore_screen_resting_hr_26677094">Пульс в покое</string>
     <string name="l10n_trends_explore_screen_sleep_3cac34e6">Сон</string>
     <string name="l10n_trends_explore_screen_sleep_efficiency_b4b5c293">Эффективность сна</string>
-    <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Аккуратный одностраничный PDF, которым можно поделиться: восстановление, сон, ВСР, пульс в покое and strain over a date range. Built and saved on your phone - nothing leaves the device.</string>
+    <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Аккуратный PDF, которым можно поделиться: восстановление, сон, ВСР, пульс в покое и нагрузка за выбранный период. Создаётся и хранится на телефоне. Ничего не покидает устройство.</string>
     <string name="l10n_trends_report_export_pdf_3dd7d56a">Экспортировать PDF</string>
     <string name="l10n_trends_report_the_share_sheet_can_save_the_ecddbca7">Через меню «Поделиться» PDF можно сохранить в Файлы или отправить дальше.</string>
     <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Отчёт по трендам (PDF)</string>

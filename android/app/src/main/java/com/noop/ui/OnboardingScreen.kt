@@ -139,7 +139,7 @@ private fun StepPage(
         ) {
             Text(
                 title,
-                style = HomeType.serif(30),
+                style = HomeType.title(30),
                 color = LookStore.colors.ink,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).semantics { heading() },
             )
@@ -164,7 +164,7 @@ private fun WelcomeStep(onNext: () -> Unit) {
             Sunrise(80.0, 0.35f, height = 230.dp)
             Text(
                 stringResource(R.string.setup_promise),
-                style = HomeType.serif(28),
+                style = HomeType.title(28),
                 color = LookStore.colors.ink,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
             )
@@ -485,7 +485,7 @@ private fun ReadyStep(viewModel: AppViewModel, onDone: () -> Unit) {
             Sunrise(20.0, 0.3f, height = 160.dp)
             Text(
                 stringResource(R.string.setup_ready_line),
-                style = HomeType.serif(26),
+                style = HomeType.title(26),
                 color = LookStore.colors.ink,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
             )

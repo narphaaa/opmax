@@ -209,7 +209,7 @@ private fun HeartNowRow(viewModel: AppViewModel, connected: Boolean, onClick: ()
             leading = { BeatingSun(bpm, 32.dp) },
             trailing = {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(bpm?.toString() ?: "–", style = HomeType.serif(36), color = LookStore.colors.ink)
+                    Text(bpm?.toString() ?: "–", style = HomeType.live(36), color = LookStore.colors.ink)
                     OpenBadge()
                 }
             },
@@ -357,7 +357,7 @@ private fun HeartEnd(icon: ImageVector, label: String, bpm: Int) {
     val c = LookStore.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(icon, contentDescription = label, tint = c.dim, modifier = Modifier.size(18.dp))
-        Text("$bpm", style = HomeType.serif(24), color = c.ink)
+        Text("$bpm", style = HomeType.live(24), color = c.ink)
     }
 }
 

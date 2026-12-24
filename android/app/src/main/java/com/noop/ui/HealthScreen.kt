@@ -1499,6 +1499,7 @@ private fun LiveHrTimeChart(
     modifier: Modifier,
 ) {
     Box(modifier = modifier.fillMaxWidth().clipToBounds()) {
+        val axisTypeface = rememberAppTypeface()
         Canvas(modifier = Modifier.fillMaxSize()) {
             if (samples.size < 2 || size.width <= 0f || size.height <= 0f) {
                 drawHrBaseline()
@@ -1578,6 +1579,7 @@ private fun LiveHrTimeChart(
             drawContext.canvas.nativeCanvas.apply {
                 val paint = android.graphics.Paint().apply {
                     isAntiAlias = true
+                    typeface = axisTypeface
                     textSize = 24f
                     this.color = Palette.textTertiary.toArgb()
                 }

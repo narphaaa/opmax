@@ -1720,7 +1720,7 @@
     <string name="l10n_trends_explore_screen_resting_hr_26677094">Odpoczynkowe tętno</string>
     <string name="l10n_trends_explore_screen_sleep_3cac34e6">Sen</string>
     <string name="l10n_trends_explore_screen_sleep_efficiency_b4b5c293">Wydajność snu</string>
-    <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Czysty, jednostronicowy plik PDF z możliwością udostępniania, przedstawiający regenerację, sen, HRV i tętno spoczynkowe and strain over a date range. Built and saved on your phone - nothing leaves the device.</string>
+    <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Przejrzysty plik PDF do udostępnienia: regeneracja, sen, HRV, tętno spoczynkowe i obciążenie w wybranym okresie. Powstaje i zapisuje się na telefonie. Nic go nie opuszcza.</string>
     <string name="l10n_trends_report_export_pdf_3dd7d56a">Eksportuj PDF</string>
     <string name="l10n_trends_report_the_share_sheet_can_save_the_ecddbca7">Arkusz udostępniania umożliwia zapisanie pliku PDF w Plikach lub przesłanie go dalej.</string>
     <string name="l10n_trends_report_trends_report_pdf_481e8a5f">Raport o trendach (PDF)</string>

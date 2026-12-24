@@ -273,7 +273,8 @@ object LiquidRender {
                 ),
             )
         }
-        drawPath(outline, color = tubeTrack)
+        // The near-black track belongs to the dark looks. On a light card it reads as a thick black bar.
+        drawPath(outline, color = if (Palette.isLight) LookStore.colors.track else tubeTrack)
         drawPath(outline, color = Color.White.copy(alpha = 0.07f), style = Stroke(width = 1f))
 
         clipPath(outline) {

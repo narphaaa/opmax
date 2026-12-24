@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import android.graphics.Typeface
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -17,9 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.em
 import androidx.core.view.WindowCompat
 import com.noop.R
 import androidx.compose.ui.graphics.Color
@@ -461,23 +465,31 @@ object Metrics {
 
 // MARK: - Typography (ported from StrandDesign/Typography.swift §9.2)
 //
-// Onest for everything, Young Serif for headlines. Numeric/live styles stay in the house sans and request TABULAR
+// Geist for everything. Numeric/live styles request TABULAR
 // figures via fontFeatureSettings = "tnum" (mirroring iOS .monospacedDigit()) so live
 // values don't reflow; Monospace is reserved for the `mono` raw/log style only.
 
-/** One file covers every weight. Characters it lacks (Chinese, for example) fall back to the phone's own font. */
+/** One file covers every weight. Characters it lacks (Chinese, for example) fall back to the phone's own font.
+ *  To change the app's font, swap res/font/geist.ttf, its licence in assets/licenses and the entry in NOTICE. */
 @OptIn(ExperimentalTextApi::class)
-private val onest = FontFamily(
+internal val appFont = FontFamily(
     listOf(400, 500, 600, 700).map {
-        Font(R.font.onest, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it)))
+        Font(R.font.geist, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it)))
     },
 )
 
-/** Headlines and the numbers that matter most. */
-internal val youngSerif = FontFamily(Font(R.font.young_serif))
+/** The app's font for text drawn straight onto a canvas, which Compose styles don't reach. */
+internal fun appTypeface(resolver: FontFamily.Resolver, weight: FontWeight = FontWeight.Normal): Typeface =
+    resolver.resolve(appFont, weight).value as Typeface
+
+@Composable
+internal fun rememberAppTypeface(weight: FontWeight = FontWeight.Normal): Typeface {
+    val resolver = LocalFontFamilyResolver.current
+    return remember(resolver, weight) { appTypeface(resolver, weight) }
+}
 
 object NoopType {
-    private val sans = onest
+    private val sans = appFont
     private val monoFamily = FontFamily.Monospace
 
     /** Display 64–80 / Bold — the recovery ring number. Tight tracking (≈ -0.04em),
@@ -491,7 +503,7 @@ object NoopType {
      *  display(); exposed to mirror StrandFont.displayTracking. */
     fun displayTracking(size: Float = 72f): Float = -size * 0.04f
 
-    val title1 = TextStyle(fontFamily = youngSerif, fontWeight = FontWeight.Normal, fontSize = 28.sp)
+    val title1 = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, letterSpacing = (-0.02).em)
     val title2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
     val headline = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
     val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)

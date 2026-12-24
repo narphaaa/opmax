@@ -960,20 +960,23 @@ private fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
     //   • a thin DYNAMIC overlay Canvas — just the crosshair, dot and tooltip — that reads `scrubFrac`.
     // The geometry (yAxisPx, 8dp top/bot pad, yFor, stepX) is byte-identical to the old single Canvas,
     // and the two layers share the same Box bounds, so the rendered pixels are unchanged. Hoisted Paints.
-    val labelPaint = remember(textTertiary) {
+    val labelTypeface = rememberAppTypeface()
+    val tooltipTypeface = rememberAppTypeface(FontWeight.Bold)
+    val labelPaint = remember(textTertiary, labelTypeface) {
         android.graphics.Paint().apply {
+            typeface = labelTypeface
             isAntiAlias = true
             textSize = 22f
             textAlign = android.graphics.Paint.Align.RIGHT
             color = textTertiary.toArgb()
         }
     }
-    val tooltipPaint = remember(textPrimary) {
+    val tooltipPaint = remember(textPrimary, tooltipTypeface) {
         android.graphics.Paint().apply {
             isAntiAlias = true
             textSize = 26f
             color = textPrimary.toArgb()
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = tooltipTypeface
             textAlign = android.graphics.Paint.Align.CENTER
         }
     }

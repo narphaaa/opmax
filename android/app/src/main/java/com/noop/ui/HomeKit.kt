@@ -71,13 +71,18 @@ import kotlinx.coroutines.delay
 // The shared pieces of our own screens: page, card, band, sunrise, rows and buttons.
 
 internal object HomeType {
-    fun serif(size: Int) = TextStyle(
-        fontFamily = youngSerif,
+    /** Headings and big numbers. */
+    fun title(size: Int) = TextStyle(
+        fontFamily = appFont,
+        fontWeight = FontWeight.SemiBold,
         fontSize = size.sp,
         lineHeight = 1.25.em,
-        letterSpacing = (-0.012).em,
+        letterSpacing = (-0.02).em,
         lineBreak = LineBreak.Heading,
     )
+
+    /** A big number that changes while you watch it. Every digit is the same width, so it doesn't jiggle. */
+    fun live(size: Int) = title(size).copy(fontFeatureSettings = "tnum")
 
     val body = NoopType.body.copy(lineHeight = 21.sp)
     val strong = NoopType.body.copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold)
@@ -113,7 +118,7 @@ internal fun HomeTitle(above: String?, title: String, back: Boolean = false, tra
         if (back) RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.setup_back)) { dispatcher?.onBackPressed() }
         Column(Modifier.weight(1f).padding(start = if (back) 4.dp else 0.dp)) {
             if (above != null) Text(above, style = HomeType.body, color = c.dim)
-            Text(title, style = HomeType.serif(33), color = c.ink, modifier = Modifier.semantics { heading() })
+            Text(title, style = HomeType.title(33), color = c.ink, modifier = Modifier.semantics { heading() })
         }
         trailing()
     }
@@ -123,7 +128,7 @@ internal fun HomeTitle(above: String?, title: String, back: Boolean = false, tra
 internal fun HomeSection(text: String) {
     Text(
         text,
-        style = HomeType.serif(21),
+        style = HomeType.title(21),
         color = LookStore.colors.ink,
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 2.dp).semantics { heading() },
     )
@@ -197,7 +202,7 @@ internal fun RowIcon(icon: ImageVector, description: String? = null) {
 internal fun RowNumber(number: Int) {
     val c = LookStore.colors
     Box(Modifier.size(34.dp).background(c.track, CircleShape), contentAlignment = Alignment.Center) {
-        Text("$number", style = HomeType.serif(17).copy(lineHeight = 1.em), color = c.ink)
+        Text("$number", style = HomeType.title(17).copy(lineHeight = 1.em), color = c.ink)
     }
 }
 
@@ -311,7 +316,7 @@ internal fun GoalBand(
     ) {
         CardHead(icon, title, opens = onClick != null, colors.ink) { if (done) TickBadge() }
         Column(Modifier.padding(top = 10.dp)) {
-            Text(value, style = HomeType.serif(if (big) 54 else 30).copy(lineHeight = 1.1.em), color = colors.ink)
+            Text(value, style = HomeType.title(if (big) 54 else 30).copy(lineHeight = 1.1.em), color = colors.ink)
             Text(detail, style = HomeType.small, color = colors.ink)
         }
     }

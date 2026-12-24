@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.createFontFamilyResolver
 import com.noop.R
 import android.content.Context
 import android.content.Intent
@@ -45,7 +47,7 @@ import kotlin.math.roundToInt
 //
 // Kotlin parity for the macOS/iOS shareable offline trends report. Builds the five
 // metric day→value maps from the merged DailyMetric history, calls the pure, unit-tested
-// RangeReportEngine for a chosen range, renders a clean one-page PDF with android.graphics
+// RangeReportEngine for a chosen range, renders a clean PDF with android.graphics
 // (a deterministic native Canvas — no Compose-window dependency), saves it to the app's
 // cache via the existing FileProvider, and fires an ACTION_SEND share intent. No network.
 //
@@ -225,6 +227,13 @@ internal object TrendsReportFormat {
      */
     fun round1(x: Double): String =
         String.format(Locale.US, "%.1f", RangeReportEngine.round1(x))
+
+    /** How many cards go on each page. The first page starts lower, under the summary, and may hold none. */
+    fun cardsPerPage(cards: Int, firstTop: Float, top: Float, bottom: Float, height: Float, gap: Float): List<Int> {
+        fun room(from: Float) = ((bottom - from + gap) / (height + gap)).toInt().coerceAtLeast(0)
+        val first = minOf(cards, room(firstTop))
+        return listOf(first) + List(cards - first) { it }.chunked(room(top).coerceAtLeast(1)).map { it.size }
+    }
 }
 
 // MARK: - PDF renderer (deterministic native Canvas → PdfDocument)
@@ -236,6 +245,10 @@ object TrendsReportRenderer {
     private const val PAGE_W = 612
     private const val PAGE_H = 850
     private const val MARGIN = 28f
+    private const val CARD_H = 96f
+    private const val CARD_GAP = 10f
+    /** Metric cards end here, clear of the footer. */
+    private const val CARDS_BOTTOM = 738f
 
     // Palette (raw ARGB — the same hex tokens as Theme.kt's Palette / StrandPalette dark, WHOOP-reset).
     private const val SURFACE_BASE = 0xFF121518.toInt()
@@ -249,12 +262,13 @@ object TrendsReportRenderer {
     private const val POSITIVE = 0xFF03E095.toInt()   // WHOOP green (matches statusPositive)
     private const val NEGATIVE = 0xFFE0662F.toInt()
 
-    private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
-    private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
-    private val sansMedium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    // The app's own font. Set at the start of every render, because loading it needs a Context.
+    private var sans = Typeface.DEFAULT
+    private var sansBold = Typeface.DEFAULT
+    private var sansMedium = Typeface.DEFAULT
 
     /**
-     * Render [report] (+ its sparkline [series]) to a one-page PDF file in the cache and
+     * Render [report] (+ its sparkline [series]) to a PDF file in the cache, on as many pages as it needs, and
      * return it, or null on failure. Pure drawing — no view tree, so it's safe off the main
      * thread and never depends on a window.
      */
@@ -266,11 +280,16 @@ object TrendsReportRenderer {
         generatedOn: String,
         units: ReportDisplayUnits = ReportDisplayUnits.STORED,
     ): File? = runCatching {
+        val fonts = createFontFamilyResolver(context)
+        sans = appTypeface(fonts)
+        sansBold = appTypeface(fonts, FontWeight.Bold)
+        sansMedium = appTypeface(fonts, FontWeight.Medium)
         val doc = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, 1).create()
-        val page = doc.startPage(pageInfo)
+        var pageNumber = 0
+        fun startPage() = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, ++pageNumber).create())
+            .also { it.canvas.drawColor(SURFACE_BASE) }
+        var page = startPage()
         val canvas = page.canvas
-        canvas.drawColor(SURFACE_BASE)
 
         var y = MARGIN
         y = drawHeader(canvas, report, range, y)
@@ -280,9 +299,23 @@ object TrendsReportRenderer {
         } else {
             y = drawHeadlines(canvas, report, y)
             y += 18f
-            drawMetrics(canvas, report, series, y, units)
+            y = drawMetricsTitle(canvas, y)
+            var drawn = 0
+            val pages = TrendsReportFormat.cardsPerPage(report.metrics.size, y, MARGIN, CARDS_BOTTOM, CARD_H, CARD_GAP)
+            pages.forEachIndexed { i, count ->
+                if (i > 0) {
+                    drawFooter(page.canvas, generatedOn)
+                    doc.finishPage(page)
+                    page = startPage()
+                    y = MARGIN
+                }
+                for (stat in report.metrics.subList(drawn, drawn + count)) {
+                    y = drawMetricCard(page.canvas, stat, series[stat.metric] ?: emptyList(), y, units) + CARD_GAP
+                }
+                drawn += count
+            }
         }
-        drawFooter(canvas, generatedOn)
+        drawFooter(page.canvas, generatedOn)
 
         doc.finishPage(page)
 
@@ -323,7 +356,7 @@ object TrendsReportRenderer {
         val lineH = 18f
         val pad = 16f
         val headlineCount = report.headlines.size
-        val cardH = 30f + headlineCount * lineH + pad
+        val cardH = 42f + headlineCount * lineH + pad
         drawCard(canvas, MARGIN, top, PAGE_W - MARGIN, top + cardH, ACCENT)
 
         val left = MARGIN + 16f
@@ -341,24 +374,10 @@ object TrendsReportRenderer {
 
     // --- Metric cards ---
 
-    private fun drawMetrics(
-        canvas: Canvas,
-        report: RangeReport,
-        series: Map<ReportMetric, List<Double>>,
-        top: Float,
-        units: ReportDisplayUnits,
-    ): Float {
-        var y = top
-        text(canvas, "BY THE NUMBERS", MARGIN, y + 4f, 10f, sansBold, TEXT_TERTIARY, letterSpacing = 0.1f)
-        y += 10f
-        text(canvas, "Metrics", MARGIN, y + 14f, 16f, sansBold, TEXT_PRIMARY)
-        y += 26f
-
-        for (stat in report.metrics) {
-            y = drawMetricCard(canvas, stat, series[stat.metric] ?: emptyList(), y, units)
-            y += 10f
-        }
-        return y
+    private fun drawMetricsTitle(canvas: Canvas, top: Float): Float {
+        text(canvas, "BY THE NUMBERS", MARGIN, top + 4f, 10f, sansBold, TEXT_TERTIARY, letterSpacing = 0.1f)
+        text(canvas, "Metrics", MARGIN, top + 24f, 16f, sansBold, TEXT_PRIMARY)
+        return top + 36f
     }
 
     private fun drawMetricCard(
@@ -368,7 +387,7 @@ object TrendsReportRenderer {
         top: Float,
         units: ReportDisplayUnits,
     ): Float {
-        val cardH = 96f
+        val cardH = CARD_H
         val accent = stat.metric.accentArgb()
         drawCard(canvas, MARGIN, top, PAGE_W - MARGIN, top + cardH, accent)
 
@@ -381,11 +400,13 @@ object TrendsReportRenderer {
         val meanStr = TrendsReportFormat.meanText(stat, units)
         textRight(canvas, meanStr, right, ty, 14f, sansMedium, TEXT_PRIMARY)
 
-        // Sparkline (decorative) below the title row.
+        val chipLeft = drawTrendChip(canvas, stat, right, top + 58f, units)
+
+        // Sparkline (decorative) below the title row, stopping short of the trend chip.
         val sparkTop = top + 34f
         val sparkBottom = top + 60f
         if (spark.size >= 2) {
-            drawSparkline(canvas, spark, left, sparkTop, right - 8f, sparkBottom, accent)
+            drawSparkline(canvas, spark, left, sparkTop, chipLeft - 12f, sparkBottom, accent)
         } else {
             text(canvas, "Single reading in range", left, sparkTop + 16f, 11f, sans, TEXT_TERTIARY)
         }
@@ -407,14 +428,11 @@ object TrendsReportRenderer {
             text(canvas, value, cx, top + 91f, 11f, sansMedium, TEXT_SECONDARY)
         }
 
-        // Trend chip drawn last so it sits above the divider, right-aligned under the mean.
-        drawTrendChip(canvas, stat, right, top + 58f, units)
-
         return top + cardH
     }
 
     /**
-     * The trend pill beside the mean read-out.
+     * The trend pill beside the mean read-out. Returns its left edge.
      *
      * Its magnitude must be on the SAME axis as the numbers around it (#1637) — a °C delta next to
      * °F values reads as a contradiction. Both conversions are pure multiplications, so
@@ -430,7 +448,7 @@ object TrendsReportRenderer {
         right: Float,
         baselineY: Float,
         units: ReportDisplayUnits,
-    ) {
+    ): Float {
         val d = stat.halfDelta
         val (label, color) = if (stat.trend == ReportTrend.FLAT || abs(d) < 0.05) {
             "steady" to TEXT_TERTIARY
@@ -461,6 +479,7 @@ object TrendsReportRenderer {
         val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = withAlpha(color, 0.14f) }
         canvas.drawRoundRect(RectF(pillLeft, pillTop, pillRight, pillBottom), 8f, 8f, bg)
         canvas.drawText(label, pillLeft + padX, baselineY, paint)
+        return pillLeft
     }
 
     // --- Empty state ---

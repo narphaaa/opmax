@@ -1035,6 +1035,7 @@ internal fun SleepConsistencyCard(
             val purpleColor = Palette.metricPurple
             val hairlineColor = Palette.hairline
             val labelArgb = Palette.textTertiary.toArgb()
+            val labelTypeface = rememberAppTypeface()
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1055,6 +1056,7 @@ internal fun SleepConsistencyCard(
                         val cornerPx = Metrics.cornerSm.toPx()
                         val paint = android.graphics.Paint().apply {
                             color = labelArgb
+                            typeface = labelTypeface
                             textSize = 20f
                             isAntiAlias = true
                         }

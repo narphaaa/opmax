@@ -148,7 +148,7 @@ internal fun StatTile(
 internal fun BigNumber(value: String, unit: String, size: Int, ink: Color = LookStore.colors.ink) {
     if (unit == "%") return BigNumber("$value%", "", size, ink)
     Row {
-        Text(value, style = HomeType.serif(size), color = ink, modifier = Modifier.alignByBaseline())
+        Text(value, style = HomeType.title(size), color = ink, modifier = Modifier.alignByBaseline())
         if (unit.isNotEmpty()) {
             Text(" $unit", style = HomeType.small, color = ink.copy(alpha = 0.75f), modifier = Modifier.alignByBaseline())
         }
@@ -262,7 +262,9 @@ internal fun PushRow(icon: ImageVector, name: String, points: Int, biggest: Int,
     ) {
         RowIcon(icon)
         Text(name, style = HomeType.strong, color = c.ink, modifier = Modifier.weight(1f))
-        Canvas(Modifier.width(112.dp).height(18.dp)) {
+        // Bigger text needs the room more than the bar does, or a long word splits in two.
+        val barWidth = (112 / LocalDensity.current.fontScale).coerceIn(56f, 112f).dp
+        Canvas(Modifier.width(barWidth).height(18.dp)) {
             val middle = size.width / 2
             val reach = middle * abs(points) / biggest.coerceAtLeast(1)
             drawRoundRect(c.track, size = size, cornerRadius = CornerRadius(size.height / 2))
@@ -285,7 +287,7 @@ internal fun NightBar(from: String, length: String, to: String) {
         Box(
             Modifier.weight(1f).height(44.dp).background(c.sleepFill, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { Text(length, style = HomeType.serif(20), color = c.sleepInk) }
+        ) { Text(length, style = HomeType.title(20), color = c.sleepInk) }
         NightEnd(Icons.Rounded.WbSunny, to, c.sun)
     }
 }

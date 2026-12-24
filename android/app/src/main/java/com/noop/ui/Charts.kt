@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import androidx.compose.ui.text.font.FontWeight
 import com.noop.analytics.StagePercentages
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -504,15 +505,13 @@ fun LineChart(
         val zoneFillTopAlpha = if (Palette.isLight) 0.62f else 0.52f
         val zoneFillMiddleAlpha = if (Palette.isLight) 0.40f else 0.32f
         val zoneFillBottomAlpha = if (Palette.isLight) 0.20f else 0.15f
-        val markerPaint = remember(color, selectionTextPx) {
+        val boldTypeface = rememberAppTypeface(FontWeight.Bold)
+        val markerPaint = remember(color, selectionTextPx, boldTypeface) {
             android.graphics.Paint().apply {
                 isAntiAlias = true
                 textSize = selectionTextPx
                 this.color = color.copy(alpha = StrandAlpha.chartLabel).toArgb()
-                typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.DEFAULT,
-                    android.graphics.Typeface.BOLD,
-                )
+                typeface = boldTypeface
             }
         }
         Box(
@@ -845,19 +844,19 @@ fun BarChart(
     val axisWidth = if (axisStep != null && axisStep > 0) with(density) { 54.dp.toPx() } else 0f
     // Pre-laid value-label Paint, remembered rather than allocated inside the draw block (the old code
     // built a fresh android.graphics.Paint every draw). Keyed on color so it tracks a tint change.
-    val barLabelPaint = remember(color, density, largeSelectionReadout) {
+    val boldTypeface = rememberAppTypeface(FontWeight.Bold)
+    val barLabelPaint = remember(color, density, largeSelectionReadout, boldTypeface) {
         android.graphics.Paint().apply {
             isAntiAlias = true
             textSize = if (largeSelectionReadout) with(density) { 22.sp.toPx() } else 30f
             this.color = color.copy(alpha = StrandAlpha.chartLabel).toArgb()
-            typeface = android.graphics.Typeface.create(
-                android.graphics.Typeface.DEFAULT,
-                android.graphics.Typeface.BOLD,
-            )
+            typeface = boldTypeface
         }
     }
     val unselectedColor = remember(color) { color.copy(alpha = StrandAlpha.unselectedBar) }
-    val axisPaint = remember(density) { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+    val axisTypeface = rememberAppTypeface()
+    val axisPaint = remember(density, axisTypeface) { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = axisTypeface
         this.color = Palette.textSecondary.toArgb()
         textSize = with(density) { 10.sp.toPx() }
     } }
@@ -929,6 +928,8 @@ fun BarChart(
                     val topPad = when {
                         largeSelectionReadout -> 82.dp.toPx()
                         showValueLabels -> 22.dp.toPx()
+                        // Room for the picked bar's label, which would otherwise sit on top of the first bars.
+                        selectionEnabled -> 32f + barLabelPaint.descent() + 4f
                         else -> 4f
                     }
                     val usableH = (h - topPad).coerceAtLeast(1f)
