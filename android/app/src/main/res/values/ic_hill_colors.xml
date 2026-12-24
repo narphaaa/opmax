@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by Tools/make_hill_icons.py: change it there. -->
+<resources>
+    <color name="ic_hill_sky_green">#FFC0CB</color>
+    <color name="ic_hill_sky_green_dark">#0F2A21</color>
+    <color name="ic_hill_sky_plum">#FFB9C6</color>
+    <color name="ic_hill_sky_plum_dark">#2B162E</color>
+    <color name="ic_hill_sky_blue">#FFC0CB</color>
+    <color name="ic_hill_sky_blue_dark">#10223C</color>
+    <color name="ic_hill_sky_gold">#F3DFB0</color>
+    <color name="ic_hill_sky_gold_dark">#17171A</color>
+</resources>

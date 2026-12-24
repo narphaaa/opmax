@@ -1543,7 +1543,6 @@
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">So funktionieren deine Werte</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">HRV-Fenster</string>
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Flüssigkeits-Tracking</string>
-    <string name="l10n_settings_screen_icon_716f63b9">Icon</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">Krankheit Heads-up</string>
     <string name="l10n_settings_screen_import_4834caf8">Importieren…</string>
     <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importieren überschreibt alles, was sich derzeit auf diesem Telefon befindet. Deine alten Daten werden nur für den Fall in einer Seitendatei gespeichert. NOOP benötigt einen Relaunch, damit ein Import in Kraft treten kann. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
@@ -2883,7 +2882,7 @@
     <string name="nav_body">Körper</string>
     <string name="nav_history">Verlauf</string>
     <string name="look_title">Aussehen</string>
-    <string name="look_detail">Farben, hell und dunkel</string>
+    <string name="look_detail">Farben, hell und dunkel, App-Symbol</string>
     <string name="look_automatic">Automatisch</string>
     <string name="look_light">Hell</string>
     <string name="look_dark">Dunkel</string>
@@ -2891,6 +2890,8 @@
     <string name="look_plum">Pflaume</string>
     <string name="look_blue">Blau</string>
     <string name="look_gold">Schwarz und Gold</string>
+    <string name="icon_match">Zum Aussehen passend</string>
+    <string name="icon_when">Ändert sich, kurz nachdem du die App verlässt</string>
     <string name="goals_title">Ziele</string>
     <string name="goals_detail">Worum es bei Heute geht</string>
     <string name="goals_hint">Wähle eins oder zwei</string>

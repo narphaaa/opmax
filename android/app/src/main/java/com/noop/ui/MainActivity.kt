@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -151,6 +153,8 @@ class MainActivity : ComponentActivity() {
         BackgroundImageStore.load(this)
         HomeStyleStore.load(this)
         LookStore.load(this)
+        AppIconStore.load(this)
+        iconReady = true
         HomeGoalStore.load(this)
         BottomBarStyleStore.load(this)   // #1836: bottom-bar layout choice, default the shipped slot
 
@@ -159,6 +163,43 @@ class MainActivity : ComponentActivity() {
                 NoopRoot()
             }
         }
+    }
+
+    /** False until the saved theme and icon are read, which the crash screen never gets to. */
+    private var iconReady = false
+
+    private val iconTimer = Handler(Looper.getMainLooper())
+
+    override fun onStop() {
+        super.onStop()
+        if (!iconReady || waitingForResult || isChangingConfigurations) return
+        val app = applicationContext
+        // Android takes a second to pass the news on, and closes the app if it was reopened meanwhile.
+        // So give someone who is only popping out the time to come back first.
+        iconTimer.postDelayed({ runCatching { AppIconStore.apply(app) } }, ICON_WAIT_MS)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        iconTimer.removeCallbacksAndMessages(null)
+    }
+
+    /** True while a file or photo picker is open. Android closes this screen when the icon changes, and
+     *  the picked file would then come back to nobody. */
+    private var waitingForResult = false
+
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+        waitingForResult = true // only once it opened: it throws when the phone has no picker
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        waitingForResult = false
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     /** Request the BLE permissions appropriate to the running OS version. */
@@ -180,6 +221,8 @@ class MainActivity : ComponentActivity() {
         if (needed.isNotEmpty()) permissionLauncher.launch(needed)
     }
 }
+
+private const val ICON_WAIT_MS = 2_000L
 
 @Composable
 private fun CrashRecoveryScreen(crash: String, onContinue: () -> Unit) {
@@ -211,24 +254,20 @@ private fun CrashRecoveryScreen(crash: String, onContinue: () -> Unit) {
     }
 }
 
+/**
+ * Opens the app from a notification. Names the screen itself, never the launcher entry: that entry is
+ * switched off when the icon changes, and a notification already showing would then open nothing.
+ */
 internal fun appLaunchIntent(context: Context): Intent =
-    context.packageManager.getLaunchIntentForPackage(context.packageName)
-        ?.apply {
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP,
-            )
-        }
-        ?: Intent(context, MainActivity::class.java).apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP,
-            )
-        }
+    Intent(context, MainActivity::class.java).apply {
+        action = Intent.ACTION_MAIN
+        addCategory(Intent.CATEGORY_LAUNCHER)
+        addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP,
+        )
+    }
 
 // MARK: - First-run / changelog gating (mirrors macOS ContentView.swift)
 //
@@ -738,19 +777,6 @@ object NoopPrefs {
 
     fun setBuzzWhoop4WithAlarm(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_BUZZ_WHOOP4_WITH_ALARM, enabled).apply()
-    }
-
-    /** Launcher-icon preference (v3 "Titanium & Gold"). false = machined-titanium (.IconDefault,
-     *  the default); true = blued/dark-blue titanium (.IconNavy). The actual swap is done by
-     *  enabling exactly one of the two <activity-alias> entries via PackageManager, this bool just
-     *  records the user's choice so the App Icon control reflects it across restarts. */
-    const val KEY_APP_ICON_NAVY = "noop.appIconNavy"
-
-    fun appIconNavy(context: Context): Boolean =
-        of(context).getBoolean(KEY_APP_ICON_NAVY, false)
-
-    fun setAppIconNavy(context: Context, navy: Boolean) {
-        of(context).edit().putBoolean(KEY_APP_ICON_NAVY, navy).apply()
     }
 
     /** #1839: hide the overlay bottom bar while scrolling down, restore it on scrolling up. Default

@@ -1361,7 +1361,6 @@
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">Comment fonctionnent vos scores</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">Fenêtre HRV</string>
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Suivi de l\'hydratation</string>
-    <string name="l10n_settings_screen_icon_716f63b9">Icône</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">Alerte aux maladies</string>
     <string name="l10n_settings_screen_import_4834caf8">Importer…</string>
     <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importation écrase tout actuellement sur ce téléphone. Vos anciennes données sont conservées dans un fichier parallèle au cas où. NOOP a besoin d\'une relance pour qu\'une importation prenne effet. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>

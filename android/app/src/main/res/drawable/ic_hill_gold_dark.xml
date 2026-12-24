@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by Tools/make_hill_icons.py: change it there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.6667" android:scaleY="0.6667">
+        <path android:fillColor="#E6BD5E" android:pathData="M41,49a19,19 0 1,0 38,0a19,19 0 1,0 -38,0z"/>
+        <path android:fillColor="#8A6A24" android:pathData="M-40,88C-30,88 -18,78 0,64C18,50 32,54 50,63C68,72 86,74 108,56C130,38 140,40 150,44V150H-40Z"/>
+        <path android:fillColor="#2C2C31" android:pathData="M-40,98C-30,98 -22,94 0,84C22,74 40,80 58,84C76,88 92,88 108,78C124,68 140,70 150,72V150H-40Z"/>
+    </group>
+</vector>

@@ -1482,7 +1482,6 @@
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">这些分数是如何计算出来的</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">HRV 计算窗口</string>
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">饮水追踪</string>
-    <string name="l10n_settings_screen_icon_716f63b9">图标</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">生病预警提醒</string>
     <string name="l10n_settings_screen_import_4834caf8">导入…</string>
     <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">导入操作将覆盖此手机上当前存在的所有数据！以防万一，您的旧数据将被备份保存在一个独立文件中。导入完成后，NOOP 需要重新启动才能生效。 Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>

@@ -2,12 +2,10 @@ package com.noop.ui
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -756,11 +754,6 @@ fun SettingsScreen(
     // Effort display scale (#268) — show NOOP's native 0–100 Effort or WHOOP's 0–21 Day Strain axis.
     // Display-only; the stored value never changes. Mirrors into local state like the toggles above.
     var effortScale by remember { mutableStateOf(UnitPrefs.effortScale(context)) }
-
-    // App icon (v3 "Titanium & Gold") — machined-titanium (.IconDefault) or blued-titanium (.IconNavy).
-    // SharedPreferences isn't reactive, so the segmented control drives this local mirror; flipping it
-    // enables exactly one launcher alias via PackageManager (see setAppIcon below).
-    var appIconNavy by remember { mutableStateOf(NoopPrefs.appIconNavy(context)) }
 
     // Theme (System / Light / Dark) — drives NoopTheme; AppearancePrefs mirrors it in snapshot state.
     var themeMode by remember { mutableStateOf(AppearancePrefs.mode) }
@@ -2093,28 +2086,6 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         scope.launch { withContext(Dispatchers.IO) { BackgroundImageStore.clearImage(context) } }
-                    },
-                )
-            }
-        }
-
-        // --- App icon (v3 "Titanium & Gold") ---
-        // Two staged launcher icons — machined titanium (default) and blued/dark-blue titanium. The
-        // swap is done by enabling exactly one <activity-alias> (.IconDefault / .IconNavy) at runtime;
-        // the launcher may take a beat (or briefly disappear/redraw) while it re-reads the icon.
-        SettingsCard(
-            icon = Icons.Filled.Palette,
-            title = uiString(R.string.l10n_settings_screen_app_icon_abde7a74),
-            blurb = "Choose how NOOP looks on your home screen. The launcher may take a moment to refresh the icon after you change it.",
-        ) {
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_icon_716f63b9)) {
-                SegmentedPillControl(
-                    items = listOf(false, true),
-                    selection = appIconNavy,
-                    label = { if (it) "Blue Titanium" else "Titanium" },
-                    onSelect = { navy ->
-                        appIconNavy = navy
-                        setAppIcon(context, navy)
                     },
                 )
             }
@@ -4228,39 +4199,6 @@ fun SettingsScreen(
 }
 
 private const val SUPPORT_EMAIL = "thenoopapp@gmail.com"
-
-// MARK: - App icon swap (v3 "Titanium & Gold")
-
-/**
- * The two launcher-icon aliases declared in AndroidManifest.xml. Exactly one is ever enabled — the
- * enabled one is the app's home-screen entry point and supplies the launcher icon.
- */
-private const val ALIAS_DEFAULT = "com.noop.IconDefault" // machined titanium
-private const val ALIAS_NAVY = "com.noop.IconNavy"       // blued / dark-blue titanium
-
-/**
- * Persist the chosen launcher icon and flip the manifest aliases so exactly one is enabled:
- * [navy] true enables `.IconNavy` and disables `.IconDefault`, false does the inverse. We use
- * DONT_KILL_APP so the toggle doesn't tear down our own process. The home launcher may briefly hide
- * and redraw the icon (or take a few seconds) while it re-reads the component state — that's expected
- * and is the only user-visible side effect.
- */
-private fun setAppIcon(context: Context, navy: Boolean) {
-    NoopPrefs.setAppIconNavy(context, navy)
-    val pm = context.packageManager
-    pm.setComponentEnabledSetting(
-        ComponentName(context, ALIAS_NAVY),
-        if (navy) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-        PackageManager.DONT_KILL_APP,
-    )
-    pm.setComponentEnabledSetting(
-        ComponentName(context, ALIAS_DEFAULT),
-        if (navy) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        PackageManager.DONT_KILL_APP,
-    )
-}
 
 /** sRGB [Color] for an HSV triple, via the framework converter (Material3 ships no HSV colour helper). */
 private fun hsvColor(h: Float, s: Float, v: Float): Color =

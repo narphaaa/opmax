@@ -1648,7 +1648,6 @@
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">How your scores work</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">HRV window</string>
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Hydration tracking</string>
-    <string name="l10n_settings_screen_icon_716f63b9">Icon</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">Illness heads-up</string>
     <string name="l10n_settings_screen_import_4834caf8">Import…</string>
     <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importing overwrites everything currently on this phone. Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
@@ -2898,7 +2897,7 @@
     <string name="nav_body">Body</string>
     <string name="nav_history">History</string>
     <string name="look_title">Look</string>
-    <string name="look_detail">Colours, light and dark</string>
+    <string name="look_detail">Colours, light and dark, app icon</string>
     <string name="look_automatic">Automatic</string>
     <string name="look_light">Light</string>
     <string name="look_dark">Dark</string>
@@ -2906,6 +2905,8 @@
     <string name="look_plum">Plum</string>
     <string name="look_blue">Blue</string>
     <string name="look_gold">Black and gold</string>
+    <string name="icon_match">Match my theme</string>
+    <string name="icon_when">Changes just after you leave the app</string>
     <string name="goals_title">Goals</string>
     <string name="goals_detail">What Today is built around</string>
     <string name="goals_hint">Pick one or two</string>
