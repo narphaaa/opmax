@@ -27,6 +27,11 @@ NOOP builds on prior community reverse-engineering and interoperability work:
   about the live Mi-protobuf BLE stack in the roadmap's research notes. GPLv3; NOOP copies
   **none** of its code and has not built the live lane.
 
+## Android syncing
+- **`DX23876/noop_forge`** (same licence as NOOP) — the subscribe that never finished and the
+  misread event 34. Commits keep their author.
+- **Noop's open pull requests** — each one taken, by author, is in [`docs/STRAP_SYNC.md`](docs/STRAP_SYNC.md).
+
 ## Facts learned from a decompiled app
 
 The facts-only doctrine above is usually applied to other open-source RE projects. It applies the same
