@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
 
@@ -106,18 +108,21 @@ fun TermsGateScreen(onAccept: () -> Unit) {
                     style = NoopType.subhead, color = Palette.textSecondary,
                 )
                 Terms.attestations.forEachIndexed { idx, resId ->
-                    Row(verticalAlignment = Alignment.Top) {
+                    // The words tick the box too, not just the box.
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(checks[idx], role = Role.Checkbox) { checks[idx] = it }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
                         Checkbox(
                             checked = checks[idx],
-                            onCheckedChange = { checks[idx] = it },
+                            onCheckedChange = null,
                             colors = CheckboxDefaults.colors(checkedColor = Palette.accent),
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(resId),
-                            style = NoopType.footnote, color = Palette.textPrimary,
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
+                        Spacer(Modifier.width(14.dp))
+                        Text(stringResource(resId), style = NoopType.footnote, color = Palette.textPrimary)
                     }
                 }
 
