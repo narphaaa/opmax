@@ -1508,7 +1508,7 @@
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Rastreio de hidratação</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">Alerta de doença</string>
     <string name="l10n_settings_screen_import_4834caf8">Importação…</string>
-    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">A importação substitui tudo o que está atualmente neste telemóvel. Os teus dados antigos são mantidos num ficheiro secundário, apenas para garantir. O Opmax precisa de ser reiniciado para que uma importação entre em vigor. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into Opmax on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
+    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importar aceita uma cópia de segurança do Opmax ou do Noop. Substitui o que está aqui, mantém o que foi registado depois da cópia e reinicia a app. Exportar CSV cria um zip com os teus dias, sonos, treinos e diário para outras apps. Usa uma cópia de segurança para mudar tudo.</string>
     <string name="l10n_settings_screen_keep_connected_in_the_background_44499d45">Mantenha-se ligado em segundo plano</string>
     <string name="l10n_settings_screen_keep_noop_alive_overnight_e43b2fba">Mantenha o Opmax vivo durante a noite</string>
     <string name="l10n_settings_screen_allow_3ad0e369">Permitir</string>

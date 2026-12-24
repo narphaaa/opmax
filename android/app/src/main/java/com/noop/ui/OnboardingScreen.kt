@@ -59,6 +59,7 @@ import com.noop.R
 import com.noop.analytics.Baselines
 import com.noop.ble.BackgroundHealth
 import com.noop.ble.LiveState
+import com.noop.data.DataBackup
 import com.noop.ingest.WhoopCsvImporter
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -463,11 +464,21 @@ private fun ReadyStep(viewModel: AppViewModel, onDone: () -> Unit) {
         if (uri != null) {
             busy = true
             scope.launch {
-                val summary = withContext(Dispatchers.IO) {
-                    runCatching { WhoopCsvImporter.importZip(context, uri, viewModel.repo) }.getOrNull()
+                result = if (withContext(Dispatchers.IO) { DataBackup.isBackup(context, uri) }) {
+                    // They picked this file themselves, so its size is no reason to refuse it.
+                    when (val restored = restoreBackup(context, uri, allowOversize = true) { NoopPrefs.setOnboarded(context) }) {
+                        is DataBackup.ImportResult.Failed -> restored.message
+                        is DataBackup.ImportResult.TooLarge -> restored.message
+                        is DataBackup.ImportResult.NeedsRestart -> null
+                    }
+                } else {
+                    val summary = withContext(Dispatchers.IO) {
+                        runCatching { WhoopCsvImporter.importZip(context, uri, viewModel.repo) }.getOrNull()
+                    }
+                    if (summary != null) emitImportTrace(context, viewModel, summary)
+                    // An empty result is a file that was neither, so say which files do work.
+                    summary?.takeIf { it.counts.isNotEmpty() }?.message ?: failed
                 }
-                if (summary != null) emitImportTrace(context, viewModel, summary)
-                result = summary?.message ?: failed
                 busy = false
             }
         }

@@ -350,8 +350,10 @@ object DataBackup {
      * Accepts both the new `.noopbak` (ZIP) format and legacy plain `.sqlite`/`.noopdb`
      * files so older backups keep working after the format upgrade.
      *
-     * On any error the current database is left exactly as it was. On success the caller
-     * MUST instruct the user to fully restart the app.
+     * Readings this phone has taken since the backup was made are kept (see [CarryOver]).
+     *
+     * On any error the current database is left exactly as it was. On success the app MUST restart straight
+     * away, so call this through `restoreBackup`, which also lets go of the strap first.
      */
     fun importFrom(context: Context, uri: Uri, allowOversize: Boolean = false): ImportResult {
         val appContext = context.applicationContext
@@ -462,6 +464,16 @@ object DataBackup {
             )
         }
 
+        // Room can only move a database forwards, so one from a newer app would crash us on every launch.
+        val made = schemaVersion(tempSqlite)
+        if (made > WhoopDatabase.SCHEMA_VERSION) {
+            return rejectForeign(
+                tempSqlite, tempSettings,
+                "This backup comes from a newer version of the app than this one can read, so nothing was changed. " +
+                    "Update Opmax, then import it again.",
+            )
+        }
+
         val dbFile = appContext.getDatabasePath(WhoopDatabase.DB_NAME)
         val walFile = File(dbFile.path + "-wal")
         val shmFile = File(dbFile.path + "-shm")
@@ -527,6 +539,34 @@ object DataBackup {
                     "previous data to roll back. (SQLite: ${readableComplaint(complaint)})"
             }
             return ImportResult.Failed(message)
+        }
+
+        // Bring the backup up to this version, then add what this phone has recorded since it was made. If either
+        // fails, everything goes back to how it was: losing those readings quietly would be worse.
+        val moved = runCatching {
+            WhoopDatabase.get(appContext).openHelper.writableDatabase
+            WhoopDatabase.close()
+            if (rollbackFile.exists()) CarryOver.into(dbFile, rollbackFile)
+        }
+        moved.exceptionOrNull()?.let { problem ->
+            WhoopDatabase.close()
+            walFile.delete()
+            shmFile.delete()
+            tempSqlite.delete()
+            tempSettings.delete()
+            if (rollbackFile.exists()) {
+                runCatching { rollbackFile.copyTo(dbFile, overwrite = true) }
+                    .onSuccess { rollbackFile.delete() }
+                    .onFailure {
+                        return ImportResult.Failed(
+                            "The backup couldn't be used, and putting your data back also failed. It is safe in " +
+                                "${rollbackFile.name} next to the app's database. (${problem.message})",
+                        )
+                    }
+            } else {
+                dbFile.delete()
+            }
+            return ImportResult.Failed("The backup couldn't be used, so nothing was changed. (${problem.message})")
         }
 
         // 7. #1000: re-apply the backup's whitelisted profile/display settings (weight, height, age,
@@ -759,6 +799,22 @@ object DataBackup {
         val housekeeping = setOf("android_metadata", "sqlite_sequence", "room_master_table", "grdb_migrations")
         return tableNames.any { it !in housekeeping && !it.startsWith("sqlite_") }
     }
+
+    /** The database version [file] was written by, or 0 if it can't be read. */
+    private fun schemaVersion(file: File): Int = runCatching {
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, PRESERVE_ON_CORRUPTION).use { it.version }
+    }.getOrDefault(0)
+
+    /** Is [uri] one of our backups, or Noop's? Only looks at what kind of file it is, not whether it is healthy. */
+    fun isBackup(context: Context, uri: Uri): Boolean = runCatching {
+        val header = ByteArray(16)
+        context.contentResolver.openInputStream(uri)?.use { readFully(it, header) }
+        header.startsWith(SQLITE_MAGIC) || header.startsWith(ZIP_MAGIC) &&
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val zip = ZipInputStream(input)
+                generateSequence { zip.nextEntry }.any { it.name.substringAfterLast('/') == ZIP_ENTRY_NAME }
+            } == true
+    }.getOrDefault(false)
 
     /** Every table name in [file], opened READ-ONLY so the probed file is never mutated. Empty on
      *  failure. Carries [PRESERVE_ON_CORRUPTION] (#1014): without an explicit handler the framework

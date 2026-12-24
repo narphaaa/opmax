@@ -1650,7 +1650,7 @@
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Hydration tracking</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">Illness heads-up</string>
     <string name="l10n_settings_screen_import_4834caf8">Import…</string>
-    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importing overwrites everything currently on this phone. Your old data is kept in a side file just in case. Opmax needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into Opmax on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
+    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Import takes a backup from Opmax or Noop. It replaces what\'s here, keeps anything recorded since the backup was made, and restarts the app. Export CSV makes a zip of your days, sleeps, workouts and journal for other apps. Use a backup to move everything.</string>
     <string name="l10n_settings_screen_keep_connected_in_the_background_44499d45">Keep connected in the background</string>
     <string name="l10n_settings_screen_keep_noop_alive_overnight_e43b2fba">Keep Opmax alive overnight</string>
     <string name="l10n_settings_screen_allow_3ad0e369">Allow</string>
@@ -3149,9 +3149,9 @@
     <string name="setup_after_nights_detail">Your first recovery score</string>
     <string name="setup_after_weeks_detail">It knows your normal well</string>
     <string name="setup_finish">Go to Today</string>
-    <string name="setup_import">Used WHOOP before? Bring your history</string>
+    <string name="setup_import">Used Noop or WHOOP before? Bring your history</string>
     <string name="setup_importing">Bringing your history in…</string>
-    <string name="setup_import_failed">That file didn\'t work. Try the zip from WHOOP\'s data export.</string>
+    <string name="setup_import_failed">That file didn\'t work. Pick a backup from Noop or Opmax, or the zip from WHOOP\'s data export.</string>
     <plurals name="home_learning">
         <item quantity="one">%1$d more night to go</item>
         <item quantity="other">%1$d more nights to go</item>

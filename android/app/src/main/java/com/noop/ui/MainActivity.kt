@@ -433,6 +433,12 @@ object NoopPrefs {
     fun of(context: Context): SharedPreferences =
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
+    /** Setup is done. The changelog is marked read too: someone new has nothing to catch up on. */
+    fun setOnboarded(context: Context) = of(context).edit()
+        .putBoolean(KEY_ONBOARDED, true)
+        .putString(KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
+        .apply()
+
     /** "Power saving" master (battery-adaptive sync cadence). Default off. */
     fun powerSaving(context: Context): Boolean =
         of(context).getBoolean(KEY_POWER_SAVING, false)
@@ -1692,10 +1698,7 @@ fun NoopRoot() {
             onFinished = {
                 // A brand-new user just saw the expectations in onboarding, don't also pop the
                 // changelog at them; mark them current (mirrors macOS ContentView onFinished).
-                prefs.edit()
-                    .putBoolean(NoopPrefs.KEY_ONBOARDED, true)
-                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
-                    .apply()
+                NoopPrefs.setOnboarded(context)
                 lastSeenChangelog = OpmaxReleases.VERSION
                 onboarded = true
             },

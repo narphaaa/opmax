@@ -1484,7 +1484,7 @@
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">饮水追踪</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">生病预警提醒</string>
     <string name="l10n_settings_screen_import_4834caf8">导入…</string>
-    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">导入操作将覆盖此手机上当前存在的所有数据！以防万一，您的旧数据将被备份保存在一个独立文件中。导入完成后，Opmax 需要重新启动才能生效。 Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into Opmax on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
+    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">“导入”支持 Opmax 或 Noop 的备份。它会替换这里的数据，保留备份之后记录的内容，并自动重启应用。“导出 CSV”会生成包含每日数据、睡眠、锻炼和日志的 zip，供其他应用使用。要转移全部数据，请使用备份。</string>
     <string name="l10n_settings_screen_keep_connected_in_the_background_44499d45">允许后台保持连接</string>
     <string name="l10n_settings_screen_keep_noop_alive_overnight_e43b2fba">允许 Opmax 彻夜运行</string>
     <string name="l10n_settings_screen_allow_3ad0e369">允许</string>

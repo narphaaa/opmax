@@ -1545,7 +1545,7 @@
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Flüssigkeits-Tracking</string>
     <string name="l10n_settings_screen_illness_heads_up_97e10035">Krankheit Heads-up</string>
     <string name="l10n_settings_screen_import_4834caf8">Importieren…</string>
-    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importieren überschreibt alles, was sich derzeit auf diesem Telefon befindet. Deine alten Daten werden nur für den Fall in einer Seitendatei gespeichert. Opmax benötigt einen Relaunch, damit ein Import in Kraft treten kann. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into Opmax on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
+    <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importieren nimmt ein Backup aus Opmax oder Noop. Es ersetzt, was hier ist, behält alles, was seit dem Backup aufgezeichnet wurde, und startet die App neu. CSV exportieren erstellt eine ZIP-Datei mit deinen Tagen, Nächten, Trainings und dem Tagebuch für andere Apps. Nimm ein Backup, um alles umzuziehen.</string>
     <string name="l10n_settings_screen_keep_connected_in_the_background_44499d45">Bleibe im Hintergrund verbunden</string>
     <string name="l10n_settings_screen_keep_noop_alive_overnight_e43b2fba">Halte Opmax über Nacht lebendig</string>
     <string name="l10n_settings_screen_allow_3ad0e369">Zulassen</string>
@@ -3134,9 +3134,9 @@
     <string name="setup_after_nights_detail">Dein erster Erholungswert</string>
     <string name="setup_after_weeks_detail">Kennt deinen Normalwert gut</string>
     <string name="setup_finish">Zu Heute</string>
-    <string name="setup_import">WHOOP schon benutzt? Bring deinen Verlauf mit</string>
+    <string name="setup_import">Schon Noop oder WHOOP benutzt? Bring deinen Verlauf mit</string>
     <string name="setup_importing">Dein Verlauf wird geholt…</string>
-    <string name="setup_import_failed">Diese Datei hat nicht funktioniert. Versuch es mit der ZIP-Datei aus dem Datenexport von WHOOP.</string>
+    <string name="setup_import_failed">Diese Datei hat nicht funktioniert. Wähle ein Backup aus Noop oder Opmax oder die ZIP-Datei aus dem Datenexport von WHOOP.</string>
     <string name="home_week">Deine Woche</string>
     <string name="home_week_spoken">Schlaf, Erholung und Aktivität der letzten sieben Tage</string>
     <string name="home_sleep_of">von %1$s</string>
