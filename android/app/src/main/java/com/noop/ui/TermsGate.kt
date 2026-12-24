@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,8 +78,10 @@ fun TermsGateScreen(onAccept: () -> Unit) {
     val checks = remember { mutableStateListOf(*Array(Terms.attestations.size) { false }) }
     val allChecked = checks.all { it }
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-            Spacer(Modifier.height(40.dp))
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp),
+        ) {
+            Spacer(Modifier.height(32.dp))
             Text(stringResource(R.string.terms_title), style = NoopType.title1, color = Palette.textPrimary)
             Spacer(Modifier.height(4.dp))
             Text(
@@ -127,7 +131,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
             Button(
                 onClick = onAccept,
                 enabled = allChecked,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.accent),
             ) {
                 Text(stringResource(R.string.terms_accept), style = NoopType.headline)
