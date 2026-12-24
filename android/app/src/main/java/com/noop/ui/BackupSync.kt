@@ -38,7 +38,8 @@ object BackupSync {
     /** The two backup destinations Phase 1 is built to support (Drive lands in a later phase). */
     enum class Destination { FOLDER /* , GOOGLE_DRIVE */ }
 
-    private const val PREFIX = "noop-backup-"
+    /** Our own, so clearing old snapshots never touches Noop's in the same folder. Theirs still restore. */
+    private const val PREFIX = "opmax-backup-"
     private const val SUFFIX = ".noopbak"
 
     /** Generic binary MIME for the SAF createDocument call (the bytes are a ZIP container). */
@@ -78,7 +79,7 @@ object BackupSync {
         isLenient = false
     }
 
-    /** Canonical snapshot filename for an instant: `noop-backup-YYYYMMDD-HHMMSS.noopbak` (UTC). */
+    /** Canonical snapshot filename for an instant: `opmax-backup-YYYYMMDD-HHMMSS.noopbak` (UTC). */
     fun snapshotName(epochMs: Long): String = PREFIX + fmt().format(Date(epochMs)) + SUFFIX
 
     /** The UTC instant (ms) encoded in a snapshot filename, or null if [name] is not one of ours. */

@@ -12,7 +12,7 @@ import org.junit.Test
  */
 class HealthConnectSelfWriteSkipTest {
 
-    private val self = "com.noop.whoop"
+    private val self = "app.opmax"
 
     @Test fun skipsRecordsNoopWroteItself() {
         assertTrue(HealthConnectImporter.isSelfWritten(self, self))
@@ -21,12 +21,18 @@ class HealthConnectSelfWriteSkipTest {
     @Test fun keepsRecordsFromOtherSources() {
         assertFalse(HealthConnectImporter.isSelfWritten("com.google.android.apps.fitness", self))
         assertFalse(HealthConnectImporter.isSelfWritten("com.sec.android.app.shealth", self))
-        assertFalse(HealthConnectImporter.isSelfWritten("com.noop.whoop.demo", self)) // different pkg
+        assertFalse(HealthConnectImporter.isSelfWritten("app.opmax.demo", self)) // different pkg
     }
 
     @Test fun keepsWhenOriginUnknownOrSelfBlank() {
         // Err toward keeping data: if we can't determine self, skip nothing.
         assertFalse(HealthConnectImporter.isSelfWritten("", self))
         assertFalse(HealthConnectImporter.isSelfWritten(self, ""))
+    }
+
+    @Test
+    fun skipsNoopsRecordsAfterMovingFromIt() {
+        // The same strap's nights, already here from the backup.
+        assertTrue(HealthConnectImporter.isSelfWritten("com.noop.whoop", self))
     }
 }

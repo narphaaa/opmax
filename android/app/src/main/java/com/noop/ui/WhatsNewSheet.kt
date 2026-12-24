@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -93,9 +94,11 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                 // NEWEST entry, so a re-released version or a hand-edit would do it. The Swift twin's
                 // `id:` is not a precedent for adding one — SwiftUI's ForEach requires an identifier,
                 // LazyColumn does not.
-                itemsIndexed(AppChangelog.releases) { index, release ->
+                itemsIndexed(OpmaxReleases.releases) { index, release ->
                     ReleaseCard(release, isLatest = index == 0)
                 }
+                item { Overline(stringResource(R.string.whats_new_noop)) }
+                items(AppChangelog.releases) { ReleaseCard(it) }
             }
 
             Hairline()
@@ -120,7 +123,7 @@ private fun Header(onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Overline("What's new", color = Palette.textTertiary)
-            Text(uiString(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, AppChangelog.CURRENT_VERSION), style = NoopType.display(26f), color = Palette.textPrimary)
+            Text(uiString(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, OpmaxReleases.VERSION), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_whats_new_sheet_release_notes_cd5af734), style = NoopType.caption, color = Palette.textSecondary)
         }
         IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {

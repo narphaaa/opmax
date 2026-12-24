@@ -45,6 +45,10 @@
       "Working…"
     ],
     [
+      "android/app/src/main/java/com/noop/ui/BodyScreen.kt",
+      "$bpm"
+    ],
+    [
       "android/app/src/main/java/com/noop/ui/BreatheScreen.kt",
       "%.1f br/min"
     ],
@@ -150,7 +154,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/CoupledScreen.kt",
-      "A classic one-glance read of NOOP's own scores. Same data, different lens."
+      "A classic one-glance read of Opmax's own scores. Same data, different lens."
     ],
     [
       "android/app/src/main/java/com/noop/ui/CoupledScreen.kt",
@@ -275,6 +279,10 @@
     [
       "android/app/src/main/java/com/noop/ui/HealthScreen.kt",
       "about your age"
+    ],
+    [
+      "android/app/src/main/java/com/noop/ui/HomeKit.kt",
+      "$number"
     ],
     [
       "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt",
@@ -465,6 +473,14 @@
       "Off"
     ],
     [
+      "android/app/src/main/java/com/noop/ui/OpmaxReleases.kt",
+      "Opmax"
+    ],
+    [
+      "android/app/src/main/java/com/noop/ui/Pictures.kt",
+      " $unit"
+    ],
+    [
       "android/app/src/main/java/com/noop/ui/PipBar.kt",
       "$label: $valueText"
     ],
@@ -518,7 +534,11 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/SettingsScreen.kt",
-      "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry the unlock)."
+      "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Opmax first (a live-HR-only link can't carry the unlock)."
+    ],
+    [
+      "android/app/src/main/java/com/noop/ui/SettingsScreen.kt",
+      "Opmax"
     ],
     [
       "android/app/src/main/java/com/noop/ui/SettingsScreen.kt",
@@ -610,7 +630,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/SleepScreen.kt",
-      "Sleep deleted. NOOP won't detect sleep between $startText and $endText again."
+      "Sleep deleted. Opmax won't detect sleep between $startText and $endText again."
     ],
     [
       "android/app/src/main/java/com/noop/ui/SleepScreen.kt",
@@ -618,7 +638,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt",
-      "Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss."
+      "Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or Opmax is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss."
     ],
     [
       "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt",
@@ -674,7 +694,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/ui/UpdateStore.kt",
-      "What's new in NOOP $version"
+      "What's new in Opmax $version"
     ],
     [
       "android/app/src/main/java/com/noop/ui/UpdatesInboxScreen.kt",
@@ -826,7 +846,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/widget/NoopCompactGlanceWidget.kt",
-      "Open NOOP to connect"
+      "Open Opmax to connect"
     ],
     [
       "android/app/src/main/java/com/noop/widget/NoopCompactGlanceWidget.kt",
@@ -842,7 +862,7 @@
     ],
     [
       "android/app/src/main/java/com/noop/widget/NoopGlanceWidget.kt",
-      "Open NOOP to connect"
+      "Open Opmax to connect"
     ],
     [
       "android/app/src/main/java/com/noop/widget/NoopGlanceWidget.kt",

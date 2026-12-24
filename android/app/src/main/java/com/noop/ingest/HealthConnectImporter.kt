@@ -1134,7 +1134,8 @@ object HealthConnectImporter {
      * Empty [selfPackage] (origin undeterminable) never skips, so we err toward keeping data.
      */
     internal fun isSelfWritten(originPackage: String, selfPackage: String): Boolean =
-        selfPackage.isNotEmpty() && originPackage == selfPackage
+        // Noop reads the same strap, so what it shared would count everything twice for someone who moved.
+        selfPackage.isNotEmpty() && (originPackage == selfPackage || originPackage == "com.noop.whoop")
 
     /**
      * #1002: which local civil day a record belongs to, keyed by the offset the record was RECORDED

@@ -1,5 +1,17 @@
 # Attribution
 
+## Noop
+
+Opmax is **Noop** (`ryanbr/noop`, from `NoopApp/noop`) with its own design, syncing fixes and name. Most of
+the code is theirs, its history is kept in this repository, and it stays under the same licence, the
+PolyForm Noncommercial License 1.0.0.
+
+> Required Notice: Copyright 2026 NoopApp
+
+Noop's makers did not make or approve Opmax. Everything below is Noop's own list, still true of Opmax.
+
+---
+
 NOOP is an independent, unofficial, local-first app for macOS, Android and iOS. It is not affiliated
 with, endorsed by, or connected to WHOOP, Inc. "WHOOP" is used nominatively only to
 identify the hardware the app interoperates with.

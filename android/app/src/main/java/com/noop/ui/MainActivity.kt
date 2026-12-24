@@ -1691,9 +1691,9 @@ fun NoopRoot() {
                 // changelog at them; mark them current (mirrors macOS ContentView onFinished).
                 prefs.edit()
                     .putBoolean(NoopPrefs.KEY_ONBOARDED, true)
-                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
+                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
                     .apply()
-                lastSeenChangelog = AppChangelog.CURRENT_VERSION
+                lastSeenChangelog = OpmaxReleases.VERSION
                 onboarded = true
             },
         )
@@ -1704,13 +1704,13 @@ fun NoopRoot() {
     // (stored version behind current), show "What's New" once over the top.
     AppRoot(viewModel = appViewModel)
 
-    if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
+    if (lastSeenChangelog != OpmaxReleases.VERSION) {
         Dialog(
             onDismissRequest = {
                 prefs.edit()
-                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
+                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
                     .apply()
-                lastSeenChangelog = AppChangelog.CURRENT_VERSION
+                lastSeenChangelog = OpmaxReleases.VERSION
             },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
@@ -1718,9 +1718,9 @@ fun NoopRoot() {
                 WhatsNewSheet(
                     onClose = {
                         prefs.edit()
-                            .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
+                            .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
                             .apply()
-                        lastSeenChangelog = AppChangelog.CURRENT_VERSION
+                        lastSeenChangelog = OpmaxReleases.VERSION
                     },
                 )
             }
