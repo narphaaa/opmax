@@ -454,6 +454,73 @@
       "platform": "kotlin",
       "rationale": "Swift IntelligenceEngine.resolveDayOwner finds the archived rows sharing the active row's peripheralId inline in the excluded app layer, from the registry devices it is already handed (#2880); this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
+    },
+    {
+      "type": "out_of_scope_twin",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::writeBackupZip/4#1",
+      "identity_sha256": "c6f74cc3acf36fb9f2695fb06f73513dbd9465c66543c5da266fbc7d6178fd94",
+      "platform": "kotlin",
+      "rationale": "Android backup ZIP writer, split out so a test can run it without a Context (#2708). Swift DataBackup writes the same archive inline with ZIPFoundation in the excluded app layer; this disposition does not assert behavioral parity.",
+      "twin_path": "Strand/Data/DataBackup.swift"
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/protocol/DataRange.kt::isWhoop4Event/2#1",
+      "identity_sha256": "82e584201563b78678b05939fd5a59cee6cbbfc2fab43e11d102842c4ea1c034",
+      "platform": "kotlin",
+      "rationale": "Keeps event 34 from being read as a data range reply. Not ported yet: Swift DataRange.acceptsReply still has the same mix-up."
+    },
+    {
+      "type": "out_of_scope_twin",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/analytics/IntelligenceEngine.kt::resolveDayOwner/8#1",
+      "identity_sha256": "2cbb3c5a57b651fbeff811900a63d33c804a0ae274a23dac6ee7a3466c12a498",
+      "platform": "kotlin",
+      "rationale": "Compares a re-added strap's rows over one night instead of the whole read window. Swift resolveDayOwner is in the excluded app layer and still uses the whole window; this disposition does not assert behavioral parity.",
+      "twin_path": "Strand/Data/IntelligenceEngine.swift"
+    },
+    {
+      "type": "out_of_scope_twin",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/analytics/IntelligenceEngine.kt::sameStrapNight/2#1",
+      "identity_sha256": "14951b85e739645778593698387e9f49565f0553a90b05f5d827c0e7c5c84600",
+      "platform": "kotlin",
+      "rationale": "The night resolveDayOwner compares. Not ported yet: Swift resolveDayOwner, in the excluded app layer, uses the whole read window; this disposition does not assert behavioral parity.",
+      "twin_path": "Strand/Data/IntelligenceEngine.swift"
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopDao.kt::newestSavedReading/2#1",
+      "identity_sha256": "4107bf07c15b069d77cac28c131ad693773cc6fb029f3ebb791569af10d9fcd8",
+      "platform": "kotlin",
+      "rationale": "Feeds the Android notice about missing nights, which the iPhone app doesn't have."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/WhoopRepository.kt::lastSavedReadingAt/2#1",
+      "identity_sha256": "6a1d2441a5137e7b855eafc8707a8d5c895be562f9c5403687bf76c15ed774eb",
+      "platform": "kotlin",
+      "rationale": "Feeds the Android notice about missing nights, which the iPhone app doesn't have."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/ingest/WearableExportImporter.kt::isFitbitSleep/1#1",
+      "identity_sha256": "e909c0dd44329f055130cb7f57888c03a6aca009409fe766dea7d9acda0907f1",
+      "platform": "kotlin",
+      "rationale": "Recognises Fitbit sleep files that are named by date. Not ported yet: the Swift importer still skips them."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/protocol/HistoricalStreams.kt::plausible/2#1",
+      "identity_sha256": "830b6bc80675669e24137d5e1b49fd4a44882936bb4d5542885adb5bb595a8aa",
+      "platform": "kotlin",
+      "rationale": "Compares the strap's own window with uncorrected time. Not ported yet: Swift compares it with corrected time."
     }
   ]
 }
