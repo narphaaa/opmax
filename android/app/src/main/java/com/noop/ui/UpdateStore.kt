@@ -266,8 +266,8 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
      * `seedWhatsNewIfNeeded`.
      */
     fun seedWhatsNewIfNeeded(
-        version: String = OpmaxReleases.VERSION,
-        title: String = OpmaxReleases.releases.firstOrNull()?.title ?: "",
+        version: String = AppChangelog.CURRENT_VERSION,
+        title: String = AppChangelog.releases.firstOrNull()?.title ?: "",
     ) {
         if (version.isEmpty()) return
         if (prefs.getString(KEY_LAST_SEEDED, null) == version) return

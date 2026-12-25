@@ -26,8 +26,8 @@ android {
         applicationId = "app.opmax" // never change: phones would see a different app
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1" // with OpmaxReleases.VERSION
+        versionCode = 3
+        versionName = "1.0.2" // with AppChangelog.CURRENT_VERSION
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

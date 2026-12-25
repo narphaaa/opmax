@@ -364,7 +364,7 @@ object DataBackup {
         try {
             val read = resolver.openInputStream(uri)?.use { readFully(it, header) }
                 ?: return ImportResult.Failed("Could not open the chosen file.")
-            if (read < 4) return ImportResult.Failed("That file is not an Opmax or NOOP backup.")
+            if (read < 4) return ImportResult.Failed("That file is not an Opmax backup.")
         } catch (e: IOException) {
             return ImportResult.Failed("Could not read the chosen file: ${e.message}")
         }
@@ -400,7 +400,7 @@ object DataBackup {
                     )
                 }
                 StageResult.NOT_A_BACKUP -> return ImportResult.Failed(
-                    "That file is not an Opmax or NOOP backup - it doesn't look like a .noopbak archive or a SQLite database."
+                    "That file is not an Opmax backup - it doesn't look like a backup archive or a SQLite database."
                 )
             }
         } catch (e: IOException) {
@@ -429,7 +429,7 @@ object DataBackup {
                     tempSqlite,
                     tempSettings,
                     "This isn't an Opmax backup from this app. It looks like a backup from the Mac or " +
-                        "iOS NOOP app (it carries that platform's migration bookkeeping). Restoring it here " +
+                        "iPhone app (it carries that platform's migration bookkeeping). Restoring it here " +
                         "would strand your store. To move your history across platforms, export the " +
                         "WHOOP-format CSV on the other device (Settings → Export data) and import that here.",
                 )
@@ -805,7 +805,7 @@ object DataBackup {
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, PRESERVE_ON_CORRUPTION).use { it.version }
     }.getOrDefault(0)
 
-    /** Is [uri] one of our backups, or Noop's? Only looks at what kind of file it is, not whether it is healthy. */
+    /** Is [uri] a backup we can restore? Only looks at what kind of file it is, not whether it is healthy. */
     fun isBackup(context: Context, uri: Uri): Boolean = runCatching {
         val header = ByteArray(16)
         context.contentResolver.openInputStream(uri)?.use { readFully(it, header) }

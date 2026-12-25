@@ -3182,7 +3182,7 @@ class WhoopBleClient(
         // the Swift BLEManager gate. (This client is a process singleton, so init runs once per process.)
         ioScope.launch {
             val rows = rawHistoryArchive.replayIfNeeded(
-                repository, deviceId, com.noop.ui.OpmaxReleases.VERSION,
+                repository, deviceId, com.noop.ui.AppChangelog.CURRENT_VERSION,
             )
             if (rows > 0) {
                 log("Backfill: retro-decoded $rows record(s) from the reject archive after an update.")

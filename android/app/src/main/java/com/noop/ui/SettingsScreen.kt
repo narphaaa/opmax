@@ -3946,7 +3946,7 @@ fun SettingsScreen(
                             indication = null,
                         ) { showWhatsNew = true }
                         .padding(horizontal = 14.dp, vertical = 12.dp)
-                        .semantics { contentDescription = uiString(R.string.l10n_settings_screen_what_s_new_in_noop_appchangelog_d26fb453, OpmaxReleases.VERSION) },
+                        .semantics { contentDescription = uiString(R.string.l10n_settings_screen_what_s_new_in_noop_appchangelog_d26fb453, AppChangelog.CURRENT_VERSION) },
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

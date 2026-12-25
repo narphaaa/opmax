@@ -38,7 +38,7 @@ object BackupSync {
     /** The two backup destinations Phase 1 is built to support (Drive lands in a later phase). */
     enum class Destination { FOLDER /* , GOOGLE_DRIVE */ }
 
-    /** Our own, so clearing old snapshots never touches Noop's in the same folder. Theirs still restore. */
+    /** Our own, so clearing old snapshots never touches another app's in the same folder. Those still restore. */
     private const val PREFIX = "opmax-backup-"
     private const val SUFFIX = ".noopbak"
 

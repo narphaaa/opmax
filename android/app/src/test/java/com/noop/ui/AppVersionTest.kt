@@ -11,11 +11,11 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE)
-class OpmaxReleasesTest {
+class AppVersionTest {
     @Test fun the_version_is_the_same_everywhere() {
-        assertEquals(OpmaxReleases.VERSION, OpmaxReleases.releases.first().version)
-        assertEquals(OpmaxReleases.VERSION, BuildConfig.VERSION_NAME.substringBefore("-"))
-        assertFalse(UpdateCheck.isNewer(OpmaxReleases.VERSION, BuildConfig.VERSION_NAME))
+        assertEquals(AppChangelog.CURRENT_VERSION, AppChangelog.releases.first().version)
+        assertEquals(AppChangelog.CURRENT_VERSION, BuildConfig.VERSION_NAME.substringBefore("-"))
+        assertFalse(UpdateCheck.isNewer(AppChangelog.CURRENT_VERSION, BuildConfig.VERSION_NAME))
     }
 
     @Test fun a_test_build_and_the_real_app_can_sit_side_by_side() {

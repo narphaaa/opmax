@@ -17,7 +17,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** Moving from Noop: a backup goes in, and whatever the strap handed over since then stays. */
+/** Moving from another app: a backup goes in, and whatever the strap handed over since then stays. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = Application::class)
 class RestoreBackupTest {

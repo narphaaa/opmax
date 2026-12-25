@@ -1,6 +1,6 @@
 # Strap syncing: what we took, what we fixed, what we left
 
-Everything here is about the Android app. Based on Noop `2a1de7609`. Every pull request was read line by line
+Everything here is about the Android app. Based on the original app's code at `2a1de7609` (see ATTRIBUTION.md). Every pull request was read line by line
 before it was taken, and each commit keeps its author.
 
 ## Fixed here
@@ -47,7 +47,7 @@ Today shows one card, and tapping it does the fix. The notification says the sam
 "No new data" goes by the newest reading, not by the last sync. A sync can finish with nothing in it, and a 4.0 often
 copies a whole night without saying it is done.
 
-## Taken from Noop's open pull requests
+## Taken from the original app's open pull requests
 
 | | by | what for |
 |---|---|---|
@@ -76,7 +76,7 @@ retries come back once something is stored, and a silent strap is asked again an
 
 ## Taken from noop_forge
 
-[DX23876/noop_forge](https://github.com/DX23876/noop_forge) has the same licence as Noop.
+DX23876's fork (linked in ATTRIBUTION.md) has the same licence as this app.
 
 - `4d714ad7e`, and the strap parts of `1a8e84150` and `234d5aef5`: a subscribe that never finished left the strap
   connected all night without a sync.
@@ -94,18 +94,18 @@ retries come back once something is stored, and a silent strap is asked again an
 | #2707 | new feature with new permissions |
 | #2937 | tool upgrade with new downloads, no need yet |
 | #2976 | commands sent before the 4.0 listens. The iPhone app does that, this one subscribes first |
-| old imports | nights imported before #2941 keep an efficiency of 92 where 0.92 is meant. Fixing them needs a new database version, which would clash with Noop's next one. Import the file again instead |
+| old imports | nights imported before #2941 keep an efficiency of 92 where 0.92 is meant. Fixing them needs a new database version, which would clash with the original app's next one. Import the file again instead |
 | #957 | hides identifiers in exports. The log already does that now. The raw capture is still raw, and its header says so |
 | #2751, #2753, #2913, #2915, #2977 | iPhone and Mac only |
 
-[OpenStrap](https://github.com/OpenStrap/edge) is AGPL, which can't be mixed with Noop's licence. Read, nothing copied.
+[OpenStrap](https://github.com/OpenStrap/edge) is AGPL, which can't be mixed with this app's licence. Read, nothing copied.
 zhoop changes the iPhone app's look only.
 
 ## Checking it
 
 `Tools/fake-strap` pretends to be a WHOOP 4.0 or 5.0 for the emulator and can misbehave on request.
 
-On a pretend 5.0. "Before" is Noop's own syncing, watched for 3 minutes each time
+On a pretend 5.0. "Before" is the original syncing, watched for 3 minutes each time
 (7 for the silent one).
 
 | what we did to it | before | now |

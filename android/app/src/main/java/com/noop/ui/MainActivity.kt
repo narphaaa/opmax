@@ -436,7 +436,7 @@ object NoopPrefs {
     /** Setup is done. The changelog is marked read too: someone new has nothing to catch up on. */
     fun setOnboarded(context: Context) = of(context).edit()
         .putBoolean(KEY_ONBOARDED, true)
-        .putString(KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
+        .putString(KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
         .apply()
 
     /** "Power saving" master (battery-adaptive sync cadence). Default off. */
@@ -1699,7 +1699,7 @@ fun NoopRoot() {
                 // A brand-new user just saw the expectations in onboarding, don't also pop the
                 // changelog at them; mark them current (mirrors macOS ContentView onFinished).
                 NoopPrefs.setOnboarded(context)
-                lastSeenChangelog = OpmaxReleases.VERSION
+                lastSeenChangelog = AppChangelog.CURRENT_VERSION
                 onboarded = true
             },
         )
@@ -1710,13 +1710,13 @@ fun NoopRoot() {
     // (stored version behind current), show "What's New" once over the top.
     AppRoot(viewModel = appViewModel)
 
-    if (lastSeenChangelog != OpmaxReleases.VERSION) {
+    if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
         Dialog(
             onDismissRequest = {
                 prefs.edit()
-                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
+                    .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
                     .apply()
-                lastSeenChangelog = OpmaxReleases.VERSION
+                lastSeenChangelog = AppChangelog.CURRENT_VERSION
             },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
@@ -1724,9 +1724,9 @@ fun NoopRoot() {
                 WhatsNewSheet(
                     onClose = {
                         prefs.edit()
-                            .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, OpmaxReleases.VERSION)
+                            .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
                             .apply()
-                        lastSeenChangelog = OpmaxReleases.VERSION
+                        lastSeenChangelog = AppChangelog.CURRENT_VERSION
                     },
                 )
             }
