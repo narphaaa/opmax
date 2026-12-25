@@ -10,7 +10,7 @@ import StrandAnalytics
 // table holds one row per (deviceId, day, key), a tap reads the day's running total and re-upserts
 // total + amount, so the stored value IS "the sum of today's hydration logged for this local day".
 //
-// This is the BYTE-PARITY twin of the Android `com.noop.analytics.HydrationStore`: identical source id
+// This is the BYTE-PARITY twin of the Android `com.opmax.analytics.HydrationStore`: identical source id
 // ("hydration"), identical key ("hydration"), identical additive-accumulation logic, identical 7-day
 // history projection (one row per local calendar day, 0 for empty days, oldest first). Per-tap timestamps
 // are intentionally NOT persisted on either platform — the day total is the source of truth and the MVP
@@ -25,7 +25,7 @@ enum HydrationStore {
     static let key = "hydration"
 
     /// Settings opt-in key (default OFF). The dashboard card + detail are hidden while this is false.
-    /// MUST match the Android `NoopPrefs.KEY_HYDRATION_TRACKING` so the toggle reads the same on both.
+    /// MUST match the Android `OpmaxPrefs.KEY_HYDRATION_TRACKING` so the toggle reads the same on both.
     static let enabledKey = "noop.hydrationTracking"
 
     /// UserDefaults prefix for the per-day entry list (#798). One JSON array per local day, keyed
@@ -310,7 +310,7 @@ extension Repository {
     }
 
     /// Today's hydration goal (ml) from the profile sex + today's Effort score. Pure math in
-    /// `HydrationGoal`; this just feeds it the live inputs (today's `strain` is NOOP's 0–100 Effort).
+    /// `HydrationGoal`; this just feeds it the live inputs (today's `strain` is Opmax's 0–100 Effort).
     func hydrationGoalML(profileSex: String) -> Int {
         HydrationGoal.dailyGoalML(sex: profileSex, effort: today?.strain)
     }

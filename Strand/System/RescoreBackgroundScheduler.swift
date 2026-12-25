@@ -260,7 +260,7 @@ enum RescoreBackgroundScheduler {
     private static func withAssertion(log: @escaping (String) -> Void, work: () async -> Void) async {
         #if os(iOS)
         let assertion = BackgroundAssertion()
-        let taskID = UIApplication.shared.beginBackgroundTask(withName: "noop.rescore") {
+        let taskID = UIApplication.shared.beginBackgroundTask(withName: "opmax.rescore") {
             // iOS invokes this on the main thread when it is about to reclaim the assertion. The pass
             // itself cannot be cancelled from here — its heavy loop runs in a detached task, which does
             // not inherit cancellation — so do not pretend to stop it. Record the fact and escalate:
@@ -286,7 +286,7 @@ enum RescoreBackgroundScheduler {
     // MARK: - iOS background-processing plumbing
 
     #if os(iOS)
-    static let taskIdentifier = (Bundle.main.bundleIdentifier ?? "com.noopapp.noop") + ".rescore"
+    static let taskIdentifier = (Bundle.main.bundleIdentifier ?? "app.opmax") + ".rescore"
 
     /// Register the handler. MUST be called from `StrandiOSApp.init()` before launch finishes, and the
     /// identifier MUST be listed in `BGTaskSchedulerPermittedIdentifiers`, or iOS never delivers the task.

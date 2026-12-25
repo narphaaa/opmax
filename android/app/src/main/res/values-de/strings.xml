@@ -39,7 +39,7 @@
     <string name="nav_automations">Automationen</string>
     <string name="nav_alarms">Wecker</string>
     <string name="nav_devices">Geräte</string>
-    <string name="nav_noop_limitations">Opmax-Grenzen</string>
+    <string name="nav_opmax_limitations">Opmax-Grenzen</string>
     <string name="nav_data_sources">Datenquellen</string>
     <string name="nav_backup_sync">Backup &amp; Sync</string>
     <string name="nav_fused_record">Deine Daten, vereint</string>
@@ -198,18 +198,18 @@
     <string name="l10n_add_device_wizard_add_61cc55aa">Hinzufügen</string>
     <string name="l10n_add_device_wizard_advanced_i_already_have_my_ring_e87b9b49">Erweitert: Ich habe den Schlüssel meines Rings bereits</string>
     <string name="l10n_add_device_wizard_beta_is_an_on_device_estimate_128563e0">Beta. * ist eine On-Device-Schätzung. Skin Temp ist ein Trend gegen deine eigene Baseline, Schritte are a raw motion count, and HRV needs you to be still. No Oura Readiness or SpO2 percentage comes off the ring (import an Oura file for those).</string>
-    <string name="l10n_add_device_wizard_both_noop_and_the_oura_app_4f219db3">Sowohl Opmax als auch die Oura-App können einen Ring verwenden, dessen Schlüssel du besitzt – allerdings kann jeweils nur eine der beiden Apps die Bluetooth-Verbindung aufrechterhalten.</string>
+    <string name="l10n_add_device_wizard_both_opmax_and_the_oura_app_4f219db3">Sowohl Opmax als auch die Oura-App können einen Ring verwenden, dessen Schlüssel du besitzt – allerdings kann jeweils nur eine der beiden Apps die Bluetooth-Verbindung aufrechterhalten.</string>
     <string name="l10n_add_device_wizard_connect_to_this_ring_02b9442b">Mit diesem Ring verbinden</string>
     <string name="l10n_add_device_wizard_continue_2e026239">Weiter</string>
     <string name="l10n_add_device_wizard_device_name_79d7a157">Gerätename</string>
     <string name="l10n_add_device_wizard_experimental_best_effort_support_we_re_db288aa8">Experimentelle Best-Effort-Unterstützung. Wir testen diese noch, sie verbinden sich also vielleicht nicht auf jedem Gerät. Sie erfinden nie Daten und sagen dir ehrlich, wenn Live nicht möglich ist.</string>
     <string name="l10n_add_device_wizard_i_understand_this_disconnects_the_ring_66bbb125">Ich verstehe, dass dies den Ring von Oura trennt und dass Opmax das nicht für mich rückgängig machen kann. Um zu Oura zurückzukehren, würde ich den Ring erneut auf Werkseinstellungen zurücksetzen und ihn in der Oura-App einrichten.</string>
     <string name="l10n_add_device_wizard_i_understand_this_disconnects_the_ring_ccbb3225">Ich verstehe, dass dies den Ring von Oura trennt und dass Opmax das nicht für mich rückgängig machen kann.</string>
-    <string name="l10n_add_device_wizard_installing_noop_s_key_and_confirming_aab5cf61">Opmax\' Schlüssel wird installiert; anschließend wird bestätigt, dass der Ring nur noch auf Opmax antwortet. Halte den Ring in der Nähe und öffne die Oura-App nicht.</string>
+    <string name="l10n_add_device_wizard_installing_opmax_s_key_and_confirming_aab5cf61">Opmax\' Schlüssel wird installiert; anschließend wird bestätigt, dass der Ring nur noch auf Opmax antwortet. Halte den Ring in der Nähe und öffne die Oura-App nicht.</string>
     <string name="l10n_add_device_wizard_keep_the_oura_app_instead_import_60d70411">Stattdessen die Oura-App behalten (Datei importieren)</string>
     <string name="l10n_add_device_wizard_make_sure_it_s_awake_and_8c40e59f">Stelle sicher, dass er wach und nirgendwo anders verbunden ist.</string>
     <string name="l10n_add_device_wizard_name_signal_signalbars_level_rssi_of_6aa514f6">%1$s, Signal %2$s von 4</string>
-    <string name="l10n_add_device_wizard_noop_stores_this_key_only_on_eae4e63f">Opmax speichert diesen Schlüssel nur auf diesem Gerät, am selben Ort wie deine gekoppelten Bänder.</string>
+    <string name="l10n_add_device_wizard_opmax_stores_this_key_only_on_eae4e63f">Opmax speichert diesen Schlüssel nur auf diesem Gerät, am selben Ort wie deine gekoppelten Bänder.</string>
     <string name="l10n_add_device_wizard_not_showing_up_make_sure_you_60a8a61b">Taucht der Ring nicht auf? Stelle sicher, dass du den Ring in der Oura-App zurückgesetzt und sie vollständig beendet hast, dann tippe auf „Neu scannen“. Ein Ring, der noch Oura gehört, erscheint hier nicht.</string>
     <string name="l10n_add_device_wizard_one_phone_at_a_time_cff4ff44">Ein Telefon nach dem anderen</string>
     <string name="l10n_add_device_wizard_oura_ring_e3431536">Oura-Ring</string>
@@ -228,7 +228,7 @@
     <string name="l10n_add_device_wizard_use_file_import_0e092cb4">Dateiimport verwenden</string>
     <string name="l10n_add_device_wizard_we_could_not_take_over_this_fec1ce93">Wir konnten diesen Ring nicht übernehmen.</string>
     <string name="l10n_add_device_wizard_whoop_5_0_mg_support_is_e452e686">Die Unterstützung für WHOOP 5.0 / MG ist neuer und in Opmax noch experimentell.</string>
-    <string name="l10n_add_device_wizard_whoop_is_noop_s_primary_fully_ac6fa33b">WHOOP ist Opmax\' primäres, voll unterstütztes Band. Andere Herzfrequenzgurte streamen Live-Herzfrequenz und HRV, aber nicht WHOOPs tiefere Schlaf- und Erholungsdaten.</string>
+    <string name="l10n_add_device_wizard_whoop_is_opmax_s_primary_fully_ac6fa33b">WHOOP ist Opmax\' primäres, voll unterstütztes Band. Andere Herzfrequenzgurte streamen Live-Herzfrequenz und HRV, aber nicht WHOOPs tiefere Schlaf- und Erholungsdaten.</string>
     <string name="l10n_app_root_more_4bab2d8f">Mehr</string>
     <string name="l10n_app_root_moregroupchevron_b2b36ec6">moreGroupChevron</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -440,7 +440,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">WHOOP Geschichte</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP-Strap (Live-BLE)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Workout-Datei (GPX / TCX / FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Schreibe die Metriken Opmax berechnet von deinem Gurt (resting HR, HRV, SpO2,) respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only Opmax\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_opmax_computes_from_439940c2">Schreibe die Metriken Opmax berechnet von deinem Gurt (resting HR, HRV, SpO2,) respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only Opmax\'s own values are shared. Imported data is never echoed back.</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Gerät hinzufügen</string>
     <string name="l10n_devices_screen_battery_4a9be042">Akku</string>
@@ -479,7 +479,7 @@
     <string name="l10n_devices_screen_name_709a2322">Name</string>
     <string name="l10n_devices_screen_pack_voltage_9af3c3ff">%1$.2f V</string>
     <string name="l10n_devices_screen_pack_charge_0e9589da">Pack %1$.1f%%</string>
-    <string name="l10n_devices_screen_paired_locally_noop_owns_this_ring_30c16190">Lokal gekoppelt. Opmax besitzt diesen Ring, solange es den Schlüssel hält. Wenn du ihn erneut zurücksetzt oder in der Oura-App einrichtest, besitzt Opmax ihn nicht mehr, und du müsstest ihn zum Übernehmen neu hinzufügen.</string>
+    <string name="l10n_devices_screen_paired_locally_opmax_owns_this_ring_30c16190">Lokal gekoppelt. Opmax besitzt diesen Ring, solange es den Schlüssel hält. Wenn du ihn erneut zurücksetzt oder in der Oura-App einrichtest, besitzt Opmax ihn nicht mehr, und du müsstest ihn zum Übernehmen neu hinzufügen.</string>
     <string name="l10n_devices_screen_pick_a_new_active_strap_edd73542">Neuen aktiven Strap auswählen</string>
     <string name="l10n_devices_screen_rename_device_ee233604">Gerät umbenennen</string>
     <string name="l10n_devices_screen_send_probe_read_only_36b318bc">Test senden (nur lesen)</string>
@@ -487,13 +487,13 @@
     <string name="l10n_devices_screen_the_whoop_4_0_reboot_frame_690a8ff2">Der WHOOP 4.0-Reboot-Frame wird nicht bestätigt - ein normaler Neustart wird ignoriert (# 235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap — but a dropped link alone isn\'t a reboot: a real reboot also switches the strap\'s sensor light off for a few seconds, so if the light stayed on it was just a dropped connection, not a reboot. Non-destructive — your data is kept. Please share the log so we can pin the real frame.</string>
     <string name="l10n_devices_screen_waiting_for_the_straps_reply_5a06e7ac">Warte auf die Antwort des Bands…</string>
     <string name="l10n_devices_screen_whoop_4_0_reboot_probe_b51fb50f">WHOOP 4.0-Reboot-Sonde</string>
-    <string name="l10n_devices_screen_whoop_is_noop_s_primary_fully_1c9e67fd">WHOOP ist das primäre, vollständig unterstützte Band von Opmax. Andere Herzfrequenzbänder sind eine frühe, in-development addition: they stream live heart rate and HRV, but not WHOOP\'s deeper sleep and recovery data.</string>
+    <string name="l10n_devices_screen_whoop_is_opmax_s_primary_fully_1c9e67fd">WHOOP ist das primäre, vollständig unterstützte Band von Opmax. Andere Herzfrequenzbänder sind eine frühe, in-development addition: they stream live heart rate and HRV, but not WHOOP\'s deeper sleep and recovery data.</string>
     <string name="l10n_devices_screen_you_removed_your_active_strap_choose_2ac91d48">Du hast deinen aktiven Strap entfernt. Wähle, welches gekoppelte Band deine Live-Daten liefert, oder lass keins aktiv und kopple später eins.</string>
     <string name="l10n_fused_record_screen_contrib_source_displayname_fusionformat_value_contrib_d182dd7f">%1$s, %2$s</string>
     <string name="l10n_fused_record_screen_done_e9b450d1">Fertig</string>
     <string name="l10n_fused_record_screen_fused_on_devicenoun_nothing_leaves_it_8a1e6a3d">Fused auf %1$s. Nichts verlässt es: kein Konto, keine Cloud.</string>
-    <string name="l10n_fused_record_screen_noop_picks_the_best_sourced_number_5e48b86a">Opmax wählt die Zahl mit der besten Quelle und zeigt dir, woher jede stammt. Es ist für Wellness und Neugier. Es diagnostiziert nicht und ersetzt keinen medizinischen Rat.</string>
-    <string name="l10n_fused_record_screen_noop_shows_the_winner_source_displayname_4a3892cc">Opmax zeigt die %1$s Lesung, weil es %2$s für diese Metrik: eine höhere Vertrauensquelle hier, nicht ein Urteil, dass die anderen falsch sind.</string>
+    <string name="l10n_fused_record_screen_opmax_picks_the_best_sourced_number_5e48b86a">Opmax wählt die Zahl mit der besten Quelle und zeigt dir, woher jede stammt. Es ist für Wellness und Neugier. Es diagnostiziert nicht und ersetzt keinen medizinischen Rat.</string>
+    <string name="l10n_fused_record_screen_opmax_shows_the_winner_source_displayname_4a3892cc">Opmax zeigt die %1$s Lesung, weil es %2$s für diese Metrik: eine höhere Vertrauensquelle hier, nicht ein Urteil, dass die anderen falsch sind.</string>
     <string name="l10n_fused_record_screen_other_source_displayname_agrees_fusionformat_value_78e29c2a">%1$s stimmt zu: %2$s</string>
     <string name="l10n_fused_record_screen_other_source_displayname_fusionformat_value_other_207f7548">%1$s: %2$s</string>
     <string name="l10n_fused_record_screen_your_bands_report_different_numbers_here_03d20d81">Deine Bänder melden unterschiedliche Zahlen. Hier ist jede Quelle und die, die Opmax verwendet.</string>
@@ -530,13 +530,13 @@
     <string name="l10n_health_screen_value_8dce170d">Wert</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO2max %1$s</string>
     <string name="l10n_health_screen_your_data_fused_a740fd4a">Deine Daten, zusammengeführt</string>
-    <string name="l10n_how_noop_works_screen_close_bbfa773e">Schließen</string>
-    <string name="l10n_how_noop_works_screen_got_it_5b8027fa">Verstanden</string>
-    <string name="l10n_how_noop_works_screen_how_noop_works_3396b27a">So funktioniert Opmax</string>
-    <string name="l10n_how_noop_works_screen_noop_never_makes_up_a_number_da29aca5">Opmax erfindet nie eine Zahl. Wenn es eine nicht ehrlich berechnen kann, sagt es dir, was fehlt und was zu tun ist, statt einen falschen Wert zu zeigen.</string>
-    <string name="l10n_how_noop_works_screen_noop_never_shows_you_a_number_d1db9958">Opmax zeigt dir nie eine Zahl, die es erfinden musste. Wenn ein Score nicht fertig ist, it tells you why and what to do next. Everything here runs on your device, from your strap.</string>
-    <string name="l10n_how_noop_works_screen_section_title_section_body_efb1a999">%1$s. %2$s</string>
-    <string name="l10n_how_noop_works_screen_sleep_scores_recording_where_your_numbers_1b3e981f">Schlaf · Werte · Aufzeichnung · woher deine Zahlen kommen</string>
+    <string name="l10n_how_opmax_works_screen_close_bbfa773e">Schließen</string>
+    <string name="l10n_how_opmax_works_screen_got_it_5b8027fa">Verstanden</string>
+    <string name="l10n_how_opmax_works_screen_how_opmax_works_3396b27a">So funktioniert Opmax</string>
+    <string name="l10n_how_opmax_works_screen_opmax_never_makes_up_a_number_da29aca5">Opmax erfindet nie eine Zahl. Wenn es eine nicht ehrlich berechnen kann, sagt es dir, was fehlt und was zu tun ist, statt einen falschen Wert zu zeigen.</string>
+    <string name="l10n_how_opmax_works_screen_opmax_never_shows_you_a_number_d1db9958">Opmax zeigt dir nie eine Zahl, die es erfinden musste. Wenn ein Score nicht fertig ist, it tells you why and what to do next. Everything here runs on your device, from your strap.</string>
+    <string name="l10n_how_opmax_works_screen_section_title_section_body_efb1a999">%1$s. %2$s</string>
+    <string name="l10n_how_opmax_works_screen_sleep_scores_recording_where_your_numbers_1b3e981f">Schlaf · Werte · Aufzeichnung · woher deine Zahlen kommen</string>
     <string name="l10n_hrv_snapshot_screen_an_hrv_reading_needs_the_live_11b70bff">Eine HRV-Messung braucht den Live-R-R-Stream. Öffne den Live-Bildschirm und verbinde deinen Strap, dann komm zurück.</string>
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Schläge</string>
     <string name="l10n_hrv_snapshot_screen_hrvdial_4c244c45">hrvDial</string>
@@ -698,7 +698,7 @@
     <string name="l10n_marker_editor_screen_entered_together_stored_as_two_markers_af8f3ba0">Zusammen eingegeben; als zwei Marker gespeichert, damit jeder sauber gegen deine Signale ausgerichtet werden kann.</string>
     <string name="l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c">Lab Book behält deine eigenen Zahlen - es testet, liest oder beurteilt sie nicht, und es ist nicht medizinisch advice. Everything stays on this phone.</string>
     <string name="l10n_marker_editor_screen_no_match_add_it_as_a_ad5c59ec">Keine Übereinstimmung. Füge ihn unten als eigenen Marker hinzu.</string>
-    <string name="l10n_marker_editor_screen_noop_never_fills_this_in_it_7be9653b">Opmax füllt dies nie aus - es zeigt nur genau an, was du aus deinem eigenen Bericht eingibst.</string>
+    <string name="l10n_marker_editor_screen_opmax_never_fills_this_in_it_7be9653b">Opmax füllt dies nie aus - es zeigt nur genau an, was du aus deinem eigenen Bericht eingibst.</string>
     <string name="l10n_marker_editor_screen_search_markers_103981e0">Marker durchsuchen</string>
     <string name="l10n_marker_editor_screen_search_markers_e_g_ldl_ferritin_66c17802">Marker durchsuchen (z. B. LDL, Ferritin)</string>
     <string name="l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702">Speichert als %1$s.</string>
@@ -710,16 +710,16 @@
     <string name="l10n_mind_section_not_enough_overlapping_history_to_correlate_d36b91f9">Nicht genug überlappende Geschichte, um die Stimmung mit deiner body metrics yet.</string>
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">Ein Check-in pro Tag; die Auswahl eines anderen Gesichts überschreibt das heutige.</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">Lese deine Check-ins...</string>
-    <string name="l10n_noop_compact_glance_widget_charge_49a8cb83">GEBÜHR</string>
-    <string name="l10n_noop_compact_glance_widget_effort_660752e7">ANSTRENGUNG</string>
-    <string name="l10n_noop_compact_glance_widget_heart_rate_410aa15c">Herzfrequenz</string>
-    <string name="l10n_noop_compact_glance_widget_rest_cbaaa181">RUHE</string>
-    <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Strap-Akku</string>
-    <string name="l10n_noop_glance_widget_charge_49a8cb83">GEBÜHR</string>
-    <string name="l10n_noop_glance_widget_effort_660752e7">ANSTRENGUNG</string>
-    <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Herzfrequenz</string>
-    <string name="l10n_noop_glance_widget_rest_cbaaa181">RUHE</string>
-    <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Strap-Akku</string>
+    <string name="l10n_opmax_compact_glance_widget_charge_49a8cb83">GEBÜHR</string>
+    <string name="l10n_opmax_compact_glance_widget_effort_660752e7">ANSTRENGUNG</string>
+    <string name="l10n_opmax_compact_glance_widget_heart_rate_410aa15c">Herzfrequenz</string>
+    <string name="l10n_opmax_compact_glance_widget_rest_cbaaa181">RUHE</string>
+    <string name="l10n_opmax_compact_glance_widget_strap_battery_a6c7f09c">Strap-Akku</string>
+    <string name="l10n_opmax_glance_widget_charge_49a8cb83">GEBÜHR</string>
+    <string name="l10n_opmax_glance_widget_effort_660752e7">ANSTRENGUNG</string>
+    <string name="l10n_opmax_glance_widget_heart_rate_410aa15c">Herzfrequenz</string>
+    <string name="l10n_opmax_glance_widget_rest_cbaaa181">RUHE</string>
+    <string name="l10n_opmax_glance_widget_strap_battery_a6c7f09c">Strap-Akku</string>
     <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">Alle anderen Apps</string>
     <string name="l10n_notifications_settings_screen_app_name_wrist_alerts_dd3540fa">%1$s-Handgelenkwarnungen</string>
@@ -783,7 +783,7 @@
     <string name="l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783">Du kannst währenddessen fortfahren</string>
     <string name="l10n_onboarding_screen_watch_your_heart_live_8c9c1267">Dein Puls in Echtzeit</string>
     <string name="l10n_onboarding_screen_weight_69c0b815">Gewicht</string>
-    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Was Opmax kann</string>
+    <string name="l10n_onboarding_screen_what_opmax_does_b25b362d">Was Opmax kann</string>
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">Was dich erwartet</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">Verbindung hergestellt</string>
     <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Dein Weg mit Opmax beginnt hier.</string>
@@ -791,7 +791,7 @@
     <string name="l10n_rhythm_screen_beats_read_15da45e3">Beats lesen</string>
     <string name="l10n_rhythm_screen_close_rhythm_e0239fa8">Rhythmus schließen</string>
     <string name="l10n_rhythm_screen_cloud_shape_2a745ff0">Wolkenform</string>
-    <string name="l10n_rhythm_screen_during_quiet_still_resting_windows_noop_45488969">In ruhigen, stillen Ruhefenstern betrachtet Opmax das Timing zwischen deinen Herzschlägen (R-R-Intervalle) und zeichnet deren Poincaré-Streuung. Aus der Wolke berechnet es die kurze und lange Achse (SD1, SD2) und ein paar einfache Regelmäßigkeitszahlen. Bewegung und verrauschte Fenster werden übersprungen, nicht angezeigt. Das sind transparente, veröffentlichte deskriptive Statistiken: ein Bild deines Timings, nie eine klinische Messung.</string>
+    <string name="l10n_rhythm_screen_during_quiet_still_resting_windows_opmax_45488969">In ruhigen, stillen Ruhefenstern betrachtet Opmax das Timing zwischen deinen Herzschlägen (R-R-Intervalle) und zeichnet deren Poincaré-Streuung. Aus der Wolke berechnet es die kurze und lange Achse (SD1, SD2) und ein paar einfache Regelmäßigkeitszahlen. Bewegung und verrauschte Fenster werden übersprungen, nicht angezeigt. Das sind transparente, veröffentlichte deskriptive Statistiken: ein Bild deines Timings, nie eine klinische Messung.</string>
     <string name="l10n_rhythm_screen_each_dot_pairs_one_heartbeat_interval_07a1502c">Jeder Punkt paart ein Herzschlag-Intervall mit dem nächsten. Eine enge Linie entlang der Diagonale bedeutet einen gleichmäßigen Schlag; eine rundere, weiter gestreute Wolke bedeutet mehr Variation im Timing.</string>
     <string name="l10n_rhythm_screen_experimental_wellness_visualization_not_a_diagnosis_0745e8b7">Experimentelle Wellness-Visualisierung: keine Diagnose, kein EKG und kein Medizinprodukt. Sie kann keine Herzerkrankung erkennen. Schlag-zu-Schlag-Variation hat viele gewöhnliche, harmlose Ursachen. Wenn du dich unwohl fühlst oder besorgt bist, wende dich an qualifiziertes Fachpersonal; im Notfall an den örtlichen Notruf. Alles wird auf deinem Gerät berechnet.</string>
     <string name="l10n_rhythm_screen_extra_skipped_4a153489">Extra / übersprungen</string>
@@ -805,9 +805,9 @@
     <string name="l10n_scoring_guide_screen_close_bbfa773e">Schließen</string>
     <string name="l10n_scoring_guide_screen_every_score_carries_a_small_honesty_e5b722eb">Jede Partitur trägt ein kleines Ehrlichkeitslabel. Kalibrieren bedeutet, dass Opmax noch ist</string>
     <string name="l10n_scoring_guide_screen_got_it_5b8027fa">Verstanden</string>
-    <string name="l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7">Wie sicher ist Opmax?  ·  Stabil · Im Aufbau · Kalibrierung</string>
+    <string name="l10n_scoring_guide_screen_how_sure_is_opmax_solid_building_c21d86d7">Wie sicher ist Opmax?  ·  Stabil · Im Aufbau · Kalibrierung</string>
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">So funktionieren deine Werte</string>
-    <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">Opmax bietet dir drei tägliche Ergebnisse (Charge, Effort und Rest), jeweils auf einer 0-100</string>
+    <string name="l10n_scoring_guide_screen_opmax_gives_you_three_daily_scores_36244209">Opmax bietet dir drei tägliche Ergebnisse (Charge, Effort und Rest), jeweils auf einer 0-100</string>
     <string name="l10n_scoring_guide_screen_scorecardhighlight_4af6985c">scoreCardHighlight</string>
     <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">Das sind unabhängige Näherungen von einem Consumer-Strap, gebaut auf offener Wissenschaft: kein medizinischer Rat und nicht WHOOPs offizielle Werte.</string>
     <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">VS WHOOP</string>
@@ -820,7 +820,7 @@
     <string name="l10n_settings_screen_note_a2481d6c">· %1$s</string>
     <string name="l10n_settings_screen_repo_note_0a694b50">%1$s, %2$s</string>
     <string name="l10n_skin_temp_cards_screen_cycle_awareness_ffb94783">Zyklusbewusstsein</string>
-    <string name="l10n_skin_temp_cards_screen_noop_can_read_a_coarse_menstrual_c79e4b85">Opmax kann eine grobe Menstruationszyklusphase von deiner nächtlichen Hauttemperatur ablesen, entirely on your device. It is awareness only: not contraception, not a fertility predictor, not a medical service.</string>
+    <string name="l10n_skin_temp_cards_screen_opmax_can_read_a_coarse_menstrual_c79e4b85">Opmax kann eine grobe Menstruationszyklusphase von deiner nächtlichen Hauttemperatur ablesen, entirely on your device. It is awareness only: not contraception, not a fertility predictor, not a medical service.</string>
     <string name="l10n_skin_temp_cards_screen_turn_on_cycle_awareness_7c2d328f">Zyklusbewusstsein einschalten</string>
     <string name="l10n_sleep_screen_about_this_nap_e2719b9b">Über dieses Nickerchen</string>
     <string name="l10n_sleep_screen_about_your_main_sleep_1da8a640">Über deinen Hauptschlaf</string>
@@ -884,14 +884,14 @@
     <string name="l10n_smart_alarm_screen_buzz_strapname_813772f4">Buzz %1$s</string>
     <string name="l10n_smart_alarm_screen_how_the_smart_wake_works_8cf34930">Wie der Smart Wake funktioniert</string>
     <string name="l10n_smart_alarm_screen_lengthen_window_c947ea1d">Längeres Fenster</string>
-    <string name="l10n_smart_alarm_screen_noop_doesn_t_have_permission_to_5b67cef0">Opmax hat keine Berechtigung, genaue Alarme einzustellen, so dass dein Wake nicht garantiert ist. Tap to allow it in system settings.</string>
+    <string name="l10n_smart_alarm_screen_opmax_doesn_t_have_permission_to_5b67cef0">Opmax hat keine Berechtigung, genaue Alarme einzustellen, so dass dein Wake nicht garantiert ist. Tap to allow it in system settings.</string>
     <string name="l10n_smart_alarm_screen_off_e3de5ab0">Aus</string>
     <string name="l10n_smart_alarm_screen_remind_me_to_wind_down_4839f0d0">Erinnere mich ans Runterkommen</string>
     <string name="l10n_smart_alarm_screen_shorten_window_5bf5b37d">Fenster verkürzen</string>
     <string name="l10n_smart_alarm_screen_strap_wake_alarm_1828fff3">Strap-Weckalarm</string>
     <string name="smart_alarm_check_strap_alarm">Prüfen, was das Band gespeichert hat</string>
     <string name="smart_alarm_check_strap_alarm_help">Die Antwort des Bands erscheint im Band-Log und im Diagnose-Export, samt der empfangenen Rohbytes.</string>
-    <string name="l10n_smart_alarm_screen_the_earliest_noop_will_wake_you_b641a2d4">Der früheste Opmax wird dich wecken.</string>
+    <string name="l10n_smart_alarm_screen_the_earliest_opmax_will_wake_you_b641a2d4">Der früheste Opmax wird dich wecken.</string>
     <string name="l10n_smart_alarm_screen_the_guaranteed_alarm_fires_this_long_b0c51052">Der garantierte Alarm feuert so lange nach deiner frühesten Zeit.</string>
     <string name="l10n_smart_alarm_screen_this_is_a_coarse_cue_from_d6bbabe7">Dies ist ein grober Hinweis auf die Herzfrequenz, keine klinische Schlafphase. Wenn das Gurtband isn\'t streaming (Bluetooth off, not worn, app killed), no early wake happens and the guaranteed alarm at the window\'s end still wakes you.</string>
     <string name="l10n_smart_alarm_screen_turn_on_the_smart_alarm_to_65700430">Schalte den intelligenten Alarm ein, um in einem von dir gewählten Fenster aufzuwachen.</string>
@@ -911,12 +911,12 @@
     <string name="l10n_steps_calibration_screen_done_e9b450d1">Fertig</string>
     <string name="l10n_steps_calibration_screen_est_18b405fb">Gesch.</string>
     <string name="l10n_steps_calibration_screen_how_this_works_b895a8c3">Wie das funktioniert</string>
-    <string name="l10n_steps_calibration_screen_no_days_yet_where_both_noop_71d6005b">Noch keine Tage, an denen sowohl Opmax als auch dein Telefon Schritte gezählt haben. Sobald dein Telefon protokolliert a few days alongside the strap, they\'ll appear here so you can see how close the estimate is.</string>
+    <string name="l10n_steps_calibration_screen_no_days_yet_where_both_opmax_71d6005b">Noch keine Tage, an denen sowohl Opmax als auch dein Telefon Schritte gezählt haben. Sobald dein Telefon protokolliert a few days alongside the strap, they\'ll appear here so you can see how close the estimate is.</string>
     <string name="l10n_steps_calibration_screen_no_motion_synced_yet_65106670">Noch keine Bewegung synchronisiert</string>
-    <string name="l10n_steps_calibration_screen_noop_estimates_your_steps_from_your_d569bc31">Opmax schätzt deine Schritte aus der Bewegung deines WHOOP, kalibriert an der Schrittzahl deines Telefons. Es ist eine Schätzung, kein Schrittzähler. Ein WHOOP 4.0 überträgt keine Schritte.</string>
+    <string name="l10n_steps_calibration_screen_opmax_estimates_your_steps_from_your_d569bc31">Opmax schätzt deine Schritte aus der Bewegung deines WHOOP, kalibriert an der Schrittzahl deines Telefons. Es ist eine Schätzung, kein Schrittzähler. Ein WHOOP 4.0 überträgt keine Schritte.</string>
     <string name="l10n_steps_calibration_screen_not_calibrated_yet_30abe0d0">Noch nicht kalibriert</string>
     <string name="l10n_steps_calibration_screen_on_the_days_your_phone_also_2f65a14c">An den Tagen, an denen dein Telefon auch Schritte gezählt hat, erfährt Opmax, wie viel deine Motion Maps steps, then applies that to the strap-only days. The more matching days it has, the more it trusts the estimate.</string>
-    <string name="l10n_steps_calibration_screen_open_noop_near_your_strap_and_e08ddd6d">Öffne Opmax in der Nähe deines Riemens und lass es aufholen (eine vollständige Historiensynchronisierung kann eine Weile dauern) first run). Once a day or two of motion lands, your step estimate and the calibration below will start to fill in.</string>
+    <string name="l10n_steps_calibration_screen_open_opmax_near_your_strap_and_e08ddd6d">Öffne Opmax in der Nähe deines Riemens und lass es aufholen (eine vollständige Historiensynchronisierung kann eine Weile dauern) first run). Once a day or two of motion lands, your step estimate and the calibration below will start to fill in.</string>
     <string name="l10n_steps_calibration_screen_override_the_automatic_fit_with_your_36a7b6fa">Überschreibe die automatische Anpassung mit deinem eigenen Steps-per-Motion-Wert. Nützlich, wenn dein Telefon has no step history to learn from, or the estimate runs consistently high or low. Step all the way down to return to auto.</string>
     <string name="l10n_steps_calibration_screen_phone_77064d52">Telefon</string>
     <string name="l10n_steps_calibration_screen_shortday_row_day_estimated_row_estimated_f2d71597">%1$s: geschätzte %2$s-Schritte, Telefon %3$s steps, %4$s percent difference</string>
@@ -1027,7 +1027,7 @@
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Wochenrückblick</string>
     <string name="l10n_whats_new_sheet_close_bbfa773e">Schließen</string>
     <string name="l10n_whats_new_sheet_got_it_5b8027fa">Verstanden</string>
-    <string name="l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c">Opmax %1$s</string>
+    <string name="l10n_whats_new_sheet_opmax_appchangelog_current_version_05dae27c">Opmax %1$s</string>
     <string name="l10n_whats_new_sheet_release_notes_cd5af734">Release Notes</string>
     <string name="l10n_wheel_picker_cancel_77dfd213">Abbrechen</string>
     <string name="l10n_wheel_picker_done_e9b450d1">Fertig</string>
@@ -1038,7 +1038,7 @@
     <string name="l10n_whoop_model_comparison_screen_close_bbfa773e">Schließen</string>
     <string name="l10n_whoop_model_comparison_screen_done_e9b450d1">Fertig</string>
     <string name="l10n_whoop_model_comparison_screen_feature_ad565d9d">Merkmal</string>
-    <string name="l10n_whoop_model_comparison_screen_noop_pairs_with_the_whoop_4_599b088c">Opmax kombiniert mit dem WHOOP 4.0 und dem WHOOP 5.0/MG. Sie teilen das meiste, was zählt (live). heart rate, your scores, buzzing the strap), but a few firmware features differ. Here\'s what each can do, and why.</string>
+    <string name="l10n_whoop_model_comparison_screen_opmax_pairs_with_the_whoop_4_599b088c">Opmax kombiniert mit dem WHOOP 4.0 und dem WHOOP 5.0/MG. Sie teilen das meiste, was zählt (live). heart rate, your scores, buzzing the strap), but a few firmware features differ. Here\'s what each can do, and why.</string>
     <string name="l10n_whoop_model_comparison_screen_on_a_whoop_4_0_32a5968d">Auf einem WHOOP 4.0?</string>
     <string name="l10n_whoop_model_comparison_screen_what_each_can_read_and_why_4348bd67">Was jeder lesen kann und warum</string>
     <string name="l10n_whoop_model_comparison_screen_you_re_not_missing_the_broadcast_1d2fa907">Du verpasst nicht die Broadcast-Funktion. Um deine Herzfrequenz mit einer Turnhalle Maschine zu teilen,</string>
@@ -1105,7 +1105,7 @@
     <string name="l10n_add_device_wizard_make_active_75690bb8">Aktiv setzen</string>
     <string name="l10n_add_device_wizard_make_confirmname_your_active_device_now_90ceb73e">Mach %1$s jetzt zu deinem aktiven Gerät? Es wird deine Live-Daten zur Verfügung stellen. Du kannst dich ändern this any time.</string>
     <string name="l10n_add_device_wizard_make_this_your_active_device_b425485c">Zu deinem aktiven Gerät machen?</string>
-    <string name="l10n_add_device_wizard_noop_will_install_its_own_key_d3f6321e">Opmax installiert seinen eigenen Schlüssel auf dem Ring und wird sein Besitzer. Die Oura-App steuert diesen Ring dann nicht mehr. Das ist beabsichtigt und kann von Opmax aus nicht rückgängig gemacht werden.</string>
+    <string name="l10n_add_device_wizard_opmax_will_install_its_own_key_d3f6321e">Opmax installiert seinen eigenen Schlüssel auf dem Ring und wird sein Besitzer. Die Oura-App steuert diesen Ring dann nicht mehr. Das ist beabsichtigt und kann von Opmax aus nicht rückgängig gemacht werden.</string>
     <string name="l10n_add_device_wizard_not_now_e4571490">Nicht jetzt</string>
     <string name="l10n_add_device_wizard_take_over_2c7f5505">Übernehmen</string>
     <string name="l10n_add_device_wizard_take_over_this_ring_cc79ef5e">Diesen Ring übernehmen?</string>
@@ -1169,11 +1169,11 @@
     <string name="l10n_health_screen_vitality_be320b06">Vitalität</string>
     <string name="l10n_health_screen_vo2max_21214fb6">VO₂max</string>
     <string name="l10n_health_screen_weight_height_and_waist_add_a_fd2699f5">Gewicht, Höhe und Taille fügen eine VO2max Schätzung hinzu. Du änderst das Fitness-Zeitalter selbst nicht.</string>
-    <string name="l10n_how_noop_works_screen_how_your_scores_are_computed_1b2d6c30">So werden deine Werte berechnet</string>
-    <string name="l10n_how_noop_works_screen_how_your_scores_work_21a0e2be">So funktionieren deine Werte</string>
-    <string name="l10n_how_noop_works_screen_how_your_sleep_is_sorted_6a8e82e0">So wird dein Schlaf einsortiert</string>
-    <string name="l10n_how_noop_works_screen_what_recording_means_b896c422">Was „Aufnahme“ bedeutet</string>
-    <string name="l10n_how_noop_works_screen_where_your_numbers_come_from_e169963a">Woher deine Zahlen kommen</string>
+    <string name="l10n_how_opmax_works_screen_how_your_scores_are_computed_1b2d6c30">So werden deine Werte berechnet</string>
+    <string name="l10n_how_opmax_works_screen_how_your_scores_work_21a0e2be">So funktionieren deine Werte</string>
+    <string name="l10n_how_opmax_works_screen_how_your_sleep_is_sorted_6a8e82e0">So wird dein Schlaf einsortiert</string>
+    <string name="l10n_how_opmax_works_screen_what_recording_means_b896c422">Was „Aufnahme“ bedeutet</string>
+    <string name="l10n_how_opmax_works_screen_where_your_numbers_come_from_e169963a">Woher deine Zahlen kommen</string>
     <string name="l10n_hrv_snapshot_screen_a_60_second_snapshot_of_your_35f03f7c">Ein 60-Sekunden-Schnappschuss deiner Beat-to-Beat-Intervalle (R-R) vom Band, gereinigt (range and ectopic-beat filtering) before computing RMSSD the same way your overnight HRV is computed.</string>
     <string name="l10n_hrv_snapshot_screen_close_hrv_reading_a29a99a1">HRV-Messung schließen</string>
     <string name="l10n_hrv_snapshot_screen_hrv_reading_a2cf71f3">HRV-Messung</string>
@@ -1214,10 +1214,10 @@
     <string name="l10n_live_screen_take_an_hrv_reading_20ecb2d2">HRV-Messung durchführen</string>
     <string name="l10n_live_screen_w_sport_name_uppercase_e59bc678">● %1$s</string>
     <string name="l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2">WHOOP 5.0/MG paart sich mit jeweils einer App. Wenn ein Scan nichts findet, löse es in the official WHOOP app and fully close that app, then Connect again.</string>
-    <string name="l10n_noop_button_noopbutton_scale_1bee88be">NoopButton.scale</string>
-    <string name="l10n_noop_button_save_changes_179359b3">Änderungen speichern</string>
-    <string name="l10n_noop_motion_countuptext_749c73fb">CountUpText</string>
-    <string name="l10n_noop_motion_staggeredappear_7e1a3335">gestaffelt Aussehen</string>
+    <string name="l10n_opmax_button_opmaxbutton_scale_1bee88be">OpmaxButton.scale</string>
+    <string name="l10n_opmax_button_save_changes_179359b3">Änderungen speichern</string>
+    <string name="l10n_opmax_motion_countuptext_749c73fb">CountUpText</string>
+    <string name="l10n_opmax_motion_staggeredappear_7e1a3335">gestaffelt Aussehen</string>
     <string name="l10n_pip_bar_pipbar_197c22c4">Pipbar</string>
     <string name="l10n_rhythm_screen_an_experimental_picture_of_your_beat_966289c6">Ein experimentelles Bild deines Herzschlag-Timings. Bitte lies das zuerst.</string>
     <string name="l10n_rhythm_screen_before_you_turn_on_rhythm_e85a832c">Bevor du Rhythmus einschaltest</string>
@@ -1233,7 +1233,7 @@
     <string name="l10n_settings_screen_age_ff9f1ff3">Alter</string>
     <string name="l10n_settings_screen_app_icon_abde7a74">App-Symbol</string>
     <string name="l10n_settings_screen_appearance_41def7a0">Erscheinungsbild</string>
-    <string name="l10n_settings_screen_reduce_motion_in_noop_59a6180d">Bewegung in Opmax reduzieren</string>
+    <string name="l10n_settings_screen_reduce_motion_in_opmax_59a6180d">Bewegung in Opmax reduzieren</string>
     <string name="l10n_settings_screen_holds_the_liquid_gauges_the_sky_41872b57">Hält die Flüssigkeitsanzeigen, den Himmel und die Neigungsreaktion still und schaltet den Bewegungssensor ab, der sie antreibt. Spart Akku. Der Stromsparmodus und die Systemeinstellung „Bewegung reduzieren“ tun dies bereits.</string>
     <string name="l10n_settings_screen_auto_detect_workouts_bed4cf2a">Workouts automatisch erkennen</string>
     <string name="l10n_settings_screen_automatic_backups_8a772f3c">Automatische Backups</string>
@@ -1274,7 +1274,7 @@
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: Code, Releases, Issues und das Wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Gesundheit &amp; Wellness</string>
     <string name="l10n_settings_screen_height_3f608b49">Größe</string>
-    <string name="l10n_settings_screen_how_noop_works_3396b27a">So funktioniert Opmax</string>
+    <string name="l10n_settings_screen_how_opmax_works_3396b27a">So funktioniert Opmax</string>
     <string name="l10n_settings_screen_how_see_through_the_cards_heart_436105b9">Wie durchsichtig die Karten (Herzfrequenz, Kernmetriken, Erholungswerte, …) sind. Links = deckend, rechts = durchsichtig.</string>
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">So funktionieren deine Werte</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">HRV-Fenster</string>
@@ -1283,7 +1283,7 @@
     <string name="l10n_settings_screen_import_4834caf8">Importieren…</string>
     <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importieren nimmt ein Backup von Opmax oder der App, von der du kommst. Es ersetzt, was hier ist, behält alles, was seit dem Backup aufgezeichnet wurde, und startet die App neu. CSV exportieren erstellt eine ZIP-Datei mit deinen Tagen, Nächten, Trainings und dem Tagebuch für andere Apps. Nimm ein Backup, um alles umzuziehen.</string>
     <string name="l10n_settings_screen_keep_connected_in_the_background_44499d45">Bleibe im Hintergrund verbunden</string>
-    <string name="l10n_settings_screen_keep_noop_alive_overnight_e43b2fba">Halte Opmax über Nacht lebendig</string>
+    <string name="l10n_settings_screen_keep_opmax_alive_overnight_e43b2fba">Halte Opmax über Nacht lebendig</string>
     <string name="l10n_settings_screen_allow_3ad0e369">Zulassen</string>
     <string name="l10n_settings_screen_keep_screen_on_during_a_workout_42d27284">Bildschirm während eines Workouts anlassen</string>
     <string name="l10n_settings_screen_keeps_streaming_from_your_strap_with_d31b4af9">Behält das Streaming von deinem Band mit einer laufenden Benachrichtigung, auch nachdem du Opmax geschlossen hast. Schalte die Verbindung aus, wenn die App geschlossen ist.</string>
@@ -1294,9 +1294,9 @@
     <string name="l10n_settings_screen_max_heart_rate_3d4ed858">Maximale Herzfrequenz</string>
     <string name="l10n_settings_screen_measurement_system_701d765d">Maßsystem</string>
     <string name="l10n_settings_screen_motion_aware_wake_refinement_67a91e47">Motion-Aware Wake Verfeinerung</string>
-    <string name="l10n_settings_screen_noop_is_not_a_medical_device_ab32ef7e">Opmax ist kein medizinisches Gerät. Es dient nur zu Informations- und persönlichen Erkenntniszwecken und ist nicht dazu bestimmt, Erkrankungen zu diagnostizieren, zu behandeln, zu heilen oder zu verhindern. Wende dich für medizinischen Rat an eine Fachperson.</string>
+    <string name="l10n_settings_screen_opmax_is_not_a_medical_device_ab32ef7e">Opmax ist kein medizinisches Gerät. Es dient nur zu Informations- und persönlichen Erkenntniszwecken und ist nicht dazu bestimmt, Erkrankungen zu diagnostizieren, zu behandeln, zu heilen oder zu verhindern. Wende dich für medizinischen Rat an eine Fachperson.</string>
     <string name="l10n_settings_screen_offer_a_breath_automatically_6c709dee">Biete automatisch einen Atemzug</string>
-    <string name="l10n_settings_screen_on_a_5_mg_connection_noop_4557c8f8">Bei einer 5/MG-Verbindung sendet Opmax nach dem Handshake eine Puffin-Echtzeitstream-Anfrage und protokolliert die Antwort. Wenn du einen 5/MG-Strap hast, hilft das Aktivieren und Teilen deines Strap-Protokolls, das Protokoll zu kartieren. Keine Auswirkung auf WHOOP 4.0.</string>
+    <string name="l10n_settings_screen_on_a_5_mg_connection_opmax_4557c8f8">Bei einer 5/MG-Verbindung sendet Opmax nach dem Handshake eine Puffin-Echtzeitstream-Anfrage und protokolliert die Antwort. Wenn du einen 5/MG-Strap hast, hilft das Aktivieren und Teilen deines Strap-Protokolls, das Protokoll zu kartieren. Keine Auswirkung auf WHOOP 4.0.</string>
     <string name="l10n_settings_screen_open_source_ble_reverse_engineering_work_40062271">Open-Source-BLE-Reverse-Engineering-Arbeit. Danke.</string>
     <string name="l10n_settings_screen_open_test_centre_a7fbe4e9">Testzentrum öffnen</string>
     <string name="l10n_settings_screen_overnight_only_05747985">Nur über Nacht</string>
@@ -1361,8 +1361,8 @@
     <string name="l10n_settings_screen_weight_from_health_connect_none_dd3f4884">Aus Health Connect · noch kein Gewicht</string>
     <string name="l10n_settings_screen_what_each_strap_can_read_and_51e7d3fc">Was jedes Band lesen kann und warum sich einige Merkmale unterscheiden.</string>
     <string name="l10n_settings_screen_what_s_new_4d8dc5fe">Was ist neu</string>
-    <string name="l10n_settings_screen_what_s_new_in_noop_appchangelog_d26fb453">Was ist neu in Opmax %1$s</string>
-    <string name="l10n_settings_screen_whole_night_is_noop_s_default_fbfff434">Die ganze Nacht ist das Standardmaß von Opmax; Deep Sleep Pools HRV nur über Slow Wave Sleep, lesen niedriger und passend zu WHOOP. Durch das Umschalten werden deine letzten Nächte über das neue Fenster neu bewertet und sofort wirksam, sobald du ein paar Nächte Daten hast.</string>
+    <string name="l10n_settings_screen_what_s_new_in_opmax_appchangelog_d26fb453">Was ist neu in Opmax %1$s</string>
+    <string name="l10n_settings_screen_whole_night_is_opmax_s_default_fbfff434">Die ganze Nacht ist das Standardmaß von Opmax; Deep Sleep Pools HRV nur über Slow Wave Sleep, lesen niedriger und passend zu WHOOP. Durch das Umschalten werden deine letzten Nächte über das neue Fenster neu bewertet und sofort wirksam, sobald du ein paar Nächte Daten hast.</string>
     <string name="l10n_settings_screen_whoop_4_0_versus_5_0_a54c5504">WHOOP 4.0 versus 5.0: Was jeder lesen kann und warum</string>
     <string name="l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a">WHOOP 4.0 vs. 5.0/MG</string>
     <string name="l10n_settings_screen_whoop_5_mg_straps_hand_a_b8b239e6">WHOOP 5/MG Armbänder geben eine neue App nur Live-Herzfrequenz. Die offizielle App schaltet die tieferen Streams (high-rate HR + Motion + History) ein, indem sie eine Reihe von Feature-Flags schreibt, eine Sequenz, die zwei unabhängige Projekte dokumentiert haben. Wenn dies eingeschaltet ist, sendet der Button unten genau diese Sequenz an deinen Riemen. Im gegensatz zu allem anderen hier schreibt es auf das band, aber es ist reversibel (es ändert sich nur, welche daten das band aussendet) und ist das gleiche, was die offizielle app tut. Experimentell: Es kann nichts auf deiner Firmware tun.</string>
@@ -1581,7 +1581,7 @@
     <string name="settings_disclosure_collapsed">Reduziert</string>
     <string name="l10n_data_sources_screen_last_shared_6bf8389c">"Zuletzt geteilt "%1$s</string>
     <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Teilen pausiert – die Health-Connect-Berechtigung wurde entzogen. Zum erneuten Erteilen tippen.</string>
-    <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Letztes Teilen unvollständig – Opmax versucht es automatisch erneut.</string>
+    <string name="l10n_data_sources_screen_last_share_didn_t_finish_opmax_0d6c27f0">Letztes Teilen unvollständig – Opmax versucht es automatisch erneut.</string>
     <string name="settings_streak_title">Serie</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d Tag in Folge</item>
@@ -1615,7 +1615,7 @@
     <string name="battery_stale_title_device">%1$s zuletzt mit wenig Akku</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
-         connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
+         connected, and hardcoded English until now: com/opmax/ble is outside i18n_audit.py's scan roots,
          and a NotificationCompat builder chain matches none of its Compose patterns, so the gate could
          not see it. postNotification's dedupe key now includes the locale — without that, these would
          keep the previous language until the connection or battery state happened to change. -->
@@ -1777,7 +1777,7 @@
     <string name="l10n_devices_screen_forget_device_d6eb6209">Gerät vergessen…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Gerät vergessen</string>
     <string name="l10n_devices_screen_forget_this_device_8dbbc3f3">Dieses Gerät vergessen?</string>
-    <string name="l10n_devices_screen_noop_removes_this_device_503aff9e">Opmax entfernt dieses Gerät aus deiner Liste und löscht die hier aufgezeichneten Daten. Du kannst den Strap erneut koppeln, um den jüngsten Verlauf wieder abzurufen.</string>
+    <string name="l10n_devices_screen_opmax_removes_this_device_503aff9e">Opmax entfernt dieses Gerät aus deiner Liste und löscht die hier aufgezeichneten Daten. Du kannst den Strap erneut koppeln, um den jüngsten Verlauf wieder abzurufen.</string>
     <string name="l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e">Das automatische Backup lief seit einigen Tagen nicht. Prüfe, ob der Backup-Ordner noch verfügbar ist – ein verschobener oder getrennter Cloud-Ordner stoppt Backups stillschweigend.</string>
     <string name="cycle_tracker_title">Zyklustracker</string>
     <string name="cycle_tracker_current_estimate">Aktuelle Schätzung</string>
@@ -2362,7 +2362,7 @@
     <string name="l10n_health_screen_no_blood_oxygen_percentage_from_a_1d3d383e">Kein Sauerstoffsättigungswert von einem WHOOP 4.0</string>
     <string name="l10n_health_screen_your_strap_banks_the_raw_optical_b52a0f80">Dein Strap speichert die optischen Rohkanäle, aber Opmax rechnet sie nicht in einen Sauerstoffsättigungswert um - dies bleibt also leer, egal wie lange du ihn trägst. Importiere einen WHOOP-Export unter Datenquellen, um es aus deinem Kontoverlauf zu füllen.</string>
     <string name="l10n_settings_screen_ask_android_to_pair_experimental_250a81e9">Android um Kopplung bitten (experimentell)</string>
-    <string name="l10n_settings_screen_noop_has_always_hoped_that_writing_19967036">Opmax hat bisher darauf gesetzt, dass ein Schreibvorgang an dein 5.0/MG Android zur Kopplung veranlasst. Das passiert nie. Diese Option fragt Android direkt und kann einen System-Kopplungsdialog anzeigen. Die Live-Herzfrequenz funktioniert in beiden Fällen weiter; schalte sie aus, wenn der Dialog stört.</string>
+    <string name="l10n_settings_screen_opmax_has_always_hoped_that_writing_19967036">Opmax hat bisher darauf gesetzt, dass ein Schreibvorgang an dein 5.0/MG Android zur Kopplung veranlasst. Das passiert nie. Diese Option fragt Android direkt und kann einen System-Kopplungsdialog anzeigen. Die Live-Herzfrequenz funktioniert in beiden Fällen weiter; schalte sie aus, wenn der Dialog stört.</string>
     <string name="l10n_settings_screen_ask_android_to_pair_323fccbe">Android um Kopplung bitten</string>
     <string name="ground_truth_title">5/MG-Rohdaten-Collector</string>
     <string name="ground_truth_subtitle">Zeichnet eine begrenzte Bewegungssession mit 100 Hz auf, ergänzt Bluetooth-Lücken aus dem Strap-Verlauf und exportiert die vollständige Zeitachse.</string>
@@ -2442,8 +2442,8 @@
     <string name="l10n_settings_screen_send_hello_despite_bond_refusal_experimental_2f8de795">Hello trotz Kopplungsverweigerung senden (experimentell)</string>
     <string name="l10n_settings_screen_send_hello_despite_bond_refusal_65c9d9fd">Hello trotz Kopplungsverweigerung senden</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Automatisch prüfen</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Einmal täglich fragt Opmax bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in Updates ab, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert.</string>
-    <string name="l10n_updates_noop_1s_is_available_05d8ef55">Opmax %1$s ist verfügbar</string>
+    <string name="l10n_settings_screen_once_a_day_opmax_asks_github_5683aad3">Einmal täglich fragt Opmax bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in Updates ab, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert.</string>
+    <string name="l10n_updates_opmax_1s_is_available_05d8ef55">Opmax %1$s ist verfügbar</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">Du nutzt %1$s. Öffne die Einstellungen und tippe auf „Nach Updates suchen“, um die Neuerungen zu sehen und %2$s herunterzuladen.</string>
     <string name="crash_recovery_title">Opmax wurde unerwartet beendet</string>
     <string name="crash_recovery_body">Der letzte Absturz wird unten angezeigt. Du kannst ihn für einen Fehlerbericht kopieren und danach erneut versuchen, die App zu öffnen.</string>

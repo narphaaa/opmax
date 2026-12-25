@@ -21,7 +21,7 @@ def production_queries():
     # exercised by GravityWitnessTests through GRDB; this adapter only runs the SQL on Python's SQLite.
     names = iter([":deviceId", ":from", ":to", ":deviceId", ":from", ":to"])
     swift_sql = re.sub(r"\?", lambda _: next(names), sql)
-    kotlin = (ROOT / "android/app/src/main/java/com/noop/data/WhoopDao.kt").read_text()
+    kotlin = (ROOT / "android/app/src/main/java/com/opmax/data/WhoopDao.kt").read_text()
     query = kotlin.split("suspend fun gravityWitnessInWindow(", 1)[0].rsplit("@Query(", 1)[1]
     kotlin_sql = "".join(re.findall(r'"([^"\n]*)"', query))
     return {"Swift": swift_sql, "Kotlin": kotlin_sql}

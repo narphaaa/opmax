@@ -8,9 +8,9 @@ import WhoopStore
 
 // MARK: - Lab Book (Health Records pillar — v5)
 //
-// "Your own logbook." NOOP gives you a private place to KEEP the numbers you already
+// "Your own logbook." Opmax gives you a private place to KEEP the numbers you already
 // get from your doctor or pharmacy — bloods, blood pressure, body measurements — and
-// SEE them next to your wearable signals, entirely on this device. NOOP never tests
+// SEE them next to your wearable signals, entirely on this device. Opmax never tests
 // you, never reads a result for you, and never tells you what a number means medically.
 // (Spec: docs/superpowers/specs/2026-06-19-v5-health-records-design.md.)
 //
@@ -23,7 +23,7 @@ import WhoopStore
 // Pearson idiom + restrained copy as CompareView's pairCard.
 //
 // NON-CLINICAL (load-bearing, spec §"Non-clinical / legal framing"): no word here
-// asserts a clinical judgement — never "abnormal/high/low/normal" as NOOP's own
+// asserts a clinical judgement — never "abnormal/high/low/normal" as Opmax's own
 // statement; any reference range shown is EXACTLY what the user typed from their own
 // report; correlation copy says "association, not a medical finding". The full
 // disclaimer shows on the screen and (Wave 3) links to the consolidated About & Legal.
@@ -63,7 +63,7 @@ struct LabBookView: View {
             // Today and the other analysis screens.
             topBackground: liquidScaffoldSky()
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
                 headerCard
                 importCard
                 if !loaded {
@@ -109,7 +109,7 @@ struct LabBookView: View {
     // MARK: - Header (count + scope + actions)
 
     private var headerCard: some View {
-        NoopCard(tint: StrandPalette.metricCyan) {
+        OpmaxCard(tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Image(systemName: "books.vertical.fill")
@@ -134,7 +134,7 @@ struct LabBookView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("What Lab Book is (and isn't)")
                 }
-                Text("It's a notebook, not a lab. NOOP lines up the numbers you enter. It doesn't test, read, or judge them. Not medical advice.")
+                Text("It's a notebook, not a lab. Opmax lines up the numbers you enter. It doesn't test, read, or judge them. Not medical advice.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
@@ -142,7 +142,7 @@ struct LabBookView: View {
                 } label: {
                     Label("Add a reading", systemImage: "plus")
                 }
-                .buttonStyle(.noopPrimary)
+                .buttonStyle(.opmaxPrimary)
                 .accessibilityLabel("Add a marker reading")
             }
         }
@@ -168,7 +168,7 @@ struct LabBookView: View {
     // .fileImporter on macOS).
 
     private var importCard: some View {
-        NoopCard(padding: 18, tint: StrandPalette.metricAmber) {
+        OpmaxCard(padding: 18, tint: StrandPalette.metricAmber) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: "tray.and.arrow.down.fill")
@@ -190,7 +190,7 @@ struct LabBookView: View {
                     } label: {
                         Label(csvImporting ? "Importing…" : "Choose CSV…", systemImage: "tray.and.arrow.down")
                     }
-                    .buttonStyle(.noopPrimary)
+                    .buttonStyle(.opmaxPrimary)
                     .disabled(csvImporting)
                     .accessibilityLabel("Choose a markers CSV file to import")
                     if csvImporting { ProgressView().controlSize(.small) }
@@ -316,7 +316,7 @@ struct LabBookView: View {
     // MARK: - Empty state (honest)
 
     private var emptyState: some View {
-        NoopCard {
+        OpmaxCard {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "square.and.pencil")
                     .font(StrandFont.headline)
@@ -348,7 +348,7 @@ struct LabBookView: View {
     @ViewBuilder
     private func categorySection(_ category: LabMarkerCategory) -> some View {
         let keys = markerKeys(in: category)
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader(LocalizedStringKey(category.displayName),
                           overline: keys.count == 1 ? "1 marker" : "\(keys.count) markers")
             ForEach(keys, id: \.self) { key in
@@ -371,7 +371,7 @@ struct LabBookView: View {
         return Button {
             detailKey = key
         } label: {
-            NoopCard {
+            OpmaxCard {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(displayName(for: key))
@@ -411,7 +411,7 @@ struct LabBookView: View {
 
     private var disclaimerNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Lab Book is a private notebook, not a medical service. NOOP stores and lines up the numbers you enter. It doesn't test, read, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
+            Text("Lab Book is a private notebook, not a medical service. Opmax stores and lines up the numbers you enter. It doesn't test, read, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -603,11 +603,11 @@ private struct MarkerDetailView: View {
                        // rows on demand — byte-identical layout — so a marker with many readings doesn't
                        // materialise its whole list before the trend chart is on screen.
                        lazy: true) {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
                 trendSection
                 if !numericReadings.isEmpty { compareSection }
                 historySection
-                Text("These are your own numbers shown back to you. NOOP doesn't decide whether any value is normal, high or low.")
+                Text("These are your own numbers shown back to you. Opmax doesn't decide whether any value is normal, high or low.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -626,9 +626,9 @@ private struct MarkerDetailView: View {
     // MARK: - Trend (descriptive arithmetic, never interpretation)
 
     private var trendSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Trend", overline: "your readings over time")
-            NoopCard(tint: StrandPalette.metricCyan) {
+            OpmaxCard(tint: StrandPalette.metricCyan) {
                 VStack(alignment: .leading, spacing: 10) {
                     let nums = numericReadings.compactMap { $0.value }
                     if nums.count > 1 {
@@ -683,9 +683,9 @@ private struct MarkerDetailView: View {
     // MARK: - Compare with a signal (reuses the Pearson idiom + restrained copy)
 
     private var compareSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Compare with a signal", overline: "side by side · \(window.phrase) before each reading")
-            NoopCard {
+            OpmaxCard {
                 VStack(alignment: .leading, spacing: 12) {
                     // Signal picker + window control.
                     ViewThatFits(in: .horizontal) {
@@ -695,7 +695,7 @@ private struct MarkerDetailView: View {
                             SegmentedPillControl(LabWindow.allCases, selection: $window) { $0.label }
                                 .accessibilityLabel("Trailing window")
                         }
-                        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
                             signalMenu
                             SegmentedPillControl(LabWindow.allCases, selection: $window) { $0.label }
                                 .accessibilityLabel("Trailing window")
@@ -703,7 +703,7 @@ private struct MarkerDetailView: View {
                     }
 
                     if signal == nil {
-                        Text("Pick a wearable signal (resting HR, HRV, sleep, Charge, weight…) to line it up against this marker. NOOP averages the signal over the \(window.phrase) before each reading.")
+                        Text("Pick a wearable signal (resting HR, HRV, sleep, Charge, weight…) to line it up against this marker. Opmax averages the signal over the \(window.phrase) before each reading.")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -755,8 +755,8 @@ private struct MarkerDetailView: View {
             Text(n == 0
                  ? "No overlap yet between this marker and \(signal?.title.lowercased() ?? String(localized: "that signal")). Log a few more readings (and keep wearing your strap)."
                  : (n == 1
-                    ? "1 reading lines up so far, not enough to read a trend yet (NOOP waits for \(LabBookSignals.floor))."
-                    : "\(n) readings line up so far, not enough to read a trend yet (NOOP waits for \(LabBookSignals.floor))."))
+                    ? "1 reading lines up so far, not enough to read a trend yet (Opmax waits for \(LabBookSignals.floor))."
+                    : "\(n) readings line up so far, not enough to read a trend yet (Opmax waits for \(LabBookSignals.floor))."))
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -814,9 +814,9 @@ private struct MarkerDetailView: View {
     // MARK: - History table
 
     private var historySection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("History", overline: "every reading you've entered")
-            NoopCard {
+            OpmaxCard {
                 VStack(spacing: 0) {
                     ForEach(Array(readings.reversed().enumerated()), id: \.element.id) { idx, row in
                         historyRow(row)
@@ -984,14 +984,14 @@ private struct LabBookDisclaimerView: View {
 
     var body: some View {
         ScreenScaffold(title: "About Lab Book", subtitle: "A private notebook, not a medical service.") {
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                bullet(String(localized: "NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything."))
+            VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
+                bullet(String(localized: "Opmax stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything."))
                 bullet(String(localized: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
-                bullet(String(localized: "NOOP never decides whether a value is \"normal,\" \"high,\" or \"low.\" Any reference range shown is exactly what you typed from your own report."))
-                bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
+                bullet(String(localized: "Opmax never decides whether a value is \"normal,\" \"high,\" or \"low.\" Any reference range shown is exactly what you typed from your own report."))
+                bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no Opmax server. Because Opmax is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
                 bullet(String(localized: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
                 Button("Got it") { dismiss() }
-                    .buttonStyle(.noopPrimary)
+                    .buttonStyle(.opmaxPrimary)
                     .padding(.top, 4)
             }
         }

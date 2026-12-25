@@ -210,7 +210,7 @@ final class Whoop5EcgHistoricalStorageTests: XCTestCase {
     // MARK: - the layout claim is exactly one version wide
 
     func testOnlyRevisionSixteenTakesTheEcgRoute() {
-        // Revision 17 is the LIVE record (type 43), and a type-47 frame carrying 17 is not a layout NOOP
+        // Revision 17 is the LIVE record (type 43), and a type-47 frame carrying 17 is not a layout Opmax
         // maps: it must stay unmapped, and therefore archived, rather than fall into the ECG route.
         let wrongRevision = r16Frame(revision: 17)
         XCTAssertTrue(streams([wrongRevision]).ecgWaveform.isEmpty)

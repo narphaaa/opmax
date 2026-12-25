@@ -29,7 +29,7 @@ final class HistoricalLayoutSupportTests: XCTestCase {
     }
 
     /// v16, the flash-banked ECG record (#2847), is mapped and stored and must NOT draw the #1992 line.
-    /// That line asks the user to report the layout, and for one NOOP decodes, banks whole and reads
+    /// That line asks the user to report the layout, and for one Opmax decodes, banks whole and reads
     /// nothing from on purpose, the report would be about working software.
     func testTheEcgLayoutDecodesIntoItsOwnStreamRatherThanReportingAGap() {
         XCTAssertTrue(mappedWhoop5HistoricalVersions.contains(16))

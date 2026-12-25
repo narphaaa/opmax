@@ -23,12 +23,12 @@ class StandardHRPacketContractTests(unittest.TestCase):
         self.assertRegex(body, r"^\s*guard StandardHRMeasurement\.hasCompleteFields\(data\) else \{ return nil \}")
 
     def test_android_sensor_parser_starts_with_complete_field_verdict(self):
-        body = parser_body("android/app/src/main/java/com/noop/ble/StandardHeartRate.kt", "fun parse(")
+        body = parser_body("android/app/src/main/java/com/opmax/ble/StandardHeartRate.kt", "fun parse(")
         self.assertRegex(body, r"^\s*if \(!StandardHrMeasurement\.hasCompleteFields\(data\)\) return null")
 
     def test_android_whoop_parser_rejects_before_decoding_or_effects(self):
-        body = parser_body("android/app/src/main/java/com/noop/ble/WhoopBleClient.kt", "private fun parseStandardHr(")
-        self.assertRegex(body, r"^\s*if \(!com\.noop\.protocol\.StandardHrMeasurement\.hasCompleteFields\(data\)\) \{")
+        body = parser_body("android/app/src/main/java/com/opmax/ble/WhoopBleClient.kt", "private fun parseStandardHr(")
+        self.assertRegex(body, r"^\s*if \(!com\.opmax\.protocol\.StandardHrMeasurement\.hasCompleteFields\(data\)\) \{")
         verdict = body.split("}", 1)[0]
         self.assertIn('log("HR notify parse failed: incomplete measurement fields")', verdict)
         self.assertRegex(verdict, r"\breturn\s*$")

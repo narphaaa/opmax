@@ -21,7 +21,7 @@ struct NightDetailCard: View {
     let night: Night?
     @EnvironmentObject var repo: Repository
 
-    private let tileColumns = [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)]
+    private let tileColumns = [GridItem(.adaptive(minimum: 168), spacing: OpmaxMetrics.gap)]
 
     var body: some View {
         // Daily history for sparklines and typical means. Efficiency's value follows the displayed night.
@@ -35,7 +35,7 @@ struct NightDetailCard: View {
         let resp  = model.respiratory
         let debt  = model.sleepDebt
 
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Night detail", overline: "Metrics")
 
             #if os(iOS)
@@ -51,7 +51,7 @@ struct NightDetailCard: View {
                 .frame(maxWidth: .infinity)
             #endif
 
-            LazyVGrid(columns: tileColumns, alignment: .leading, spacing: NoopMetrics.gap) {
+            LazyVGrid(columns: tileColumns, alignment: .leading, spacing: OpmaxMetrics.gap) {
 
                 StatTile(
                     label: "Rest",

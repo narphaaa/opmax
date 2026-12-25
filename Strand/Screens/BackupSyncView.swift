@@ -3,7 +3,7 @@ import StrandDesign
 
 /// Backup & Sync (folder destination). The Apple mirror of the Android `BackupSyncScreen`: pick a
 /// folder, turn on daily auto-backup (an on-launch catch-up), back up now, or restore from a snapshot
-/// already in that folder. Snapshots are the existing `.noopbak` whole-DB format. Point the folder at
+/// already in that folder. Snapshots are the existing `.opmaxbak` whole-DB format. Point the folder at
 /// Google Drive / iCloud / Dropbox for off-device sync with no in-app cloud account.
 struct BackupSyncView: View {
     @EnvironmentObject var model: AppModel
@@ -31,7 +31,7 @@ struct BackupSyncView: View {
             title: "Backup & Sync",
             subtitle: "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
                 folderCard
                 autoCard
                 restoreCard
@@ -75,7 +75,7 @@ struct BackupSyncView: View {
                 Text("Tip: choose a folder in iCloud Drive and your backups sync to all your Apple devices automatically, no account setup needed.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
                     .fixedSize(horizontal: false, vertical: true)
-                // #644: these .noopbak snapshots are a plain, unencrypted ZIP — pointing this folder at
+                // #644: these .opmaxbak snapshots are a plain, unencrypted ZIP — pointing this folder at
                 // a cloud sync app (per the tip above) also uploads that readable file there. Say so
                 // plainly next to the folder picker, before anyone turns auto-backup on.
                 HStack(alignment: .top, spacing: 8) {
@@ -87,15 +87,15 @@ struct BackupSyncView: View {
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                NoopButton(folderLabel == nil ? "Choose folder" : "Change folder",
+                OpmaxButton(folderLabel == nil ? "Choose folder" : "Change folder",
                            systemImage: "folder", kind: .secondary) { chooseFolder() }
                     .disabled(busy)
                 #if os(iOS)
                 // #52: some iOS 26 users can't select a folder in the system picker (its "Open" button
-                // never fires). This backs up inside NOOP's own Files-visible folder instead — no picker.
+                // never fires). This backs up inside Opmax's own Files-visible folder instead — no picker.
                 if !FolderBackup.useInternalFolder {
-                    NoopButton("Use NOOP's own folder (browse in Files)",
-                               systemImage: "iphone", kind: .tertiary) { useNoopFolder() }
+                    OpmaxButton("Use Opmax's own folder (browse in Files)",
+                               systemImage: "iphone", kind: .tertiary) { useOpmaxFolder() }
                         .disabled(busy)
                 }
                 #endif
@@ -110,7 +110,7 @@ struct BackupSyncView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Daily auto-backup")
                             .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                        Text("Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open NOOP.")
+                        Text("Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open Opmax.")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -140,7 +140,7 @@ struct BackupSyncView: View {
                 Text(lastMs > 0 ? "Last backup: \(relativeTime(lastMs))" : "No backup yet.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 // Auto is ON but the last SUCCESSFUL backup is stale — the on-launch catch-up isn't landing
-                // (a moved/disconnected cloud folder stops backups silently, or NOOP hasn't been opened).
+                // (a moved/disconnected cloud folder stops backups silently, or Opmax hasn't been opened).
                 // Surface it so a silently-failing auto-backup is visible, not discovered only at restore.
                 // `lastMs > 0` excludes the never-backed-up state (the "No backup yet." line above owns that,
                 // and it would otherwise false-fire the moment auto is switched on, before the first backup).
@@ -157,7 +157,7 @@ struct BackupSyncView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                NoopButton(busy ? "Working…" : "Back up now",
+                OpmaxButton(busy ? "Working…" : "Back up now",
                            systemImage: "icloud.and.arrow.up", kind: .primary, fullWidth: true) { backupNow() }
                     .disabled(folderLabel == nil || busy)
             }
@@ -172,7 +172,7 @@ struct BackupSyncView: View {
                 Text("Replace this device's data with one of the backups in your folder. This overwrites current data, so back up first if you're unsure.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                NoopButton("Restore from a backup…", systemImage: "arrow.uturn.backward", kind: .secondary) {
+                OpmaxButton("Restore from a backup…", systemImage: "arrow.uturn.backward", kind: .secondary) {
                     openRestorePicker()
                 }
                 .disabled(folderLabel == nil || busy)
@@ -198,7 +198,7 @@ struct BackupSyncView: View {
         Task {
             // Clear in a `defer` so it clears on ANY exit. It matters more here than elsewhere: every
             // control on this screen is `.disabled(busy)`, so a pick that never returned wedged the whole
-            // screen — including the "Use NOOP's own folder" escape hatch. DocumentPicker now guarantees
+            // screen — including the "Use Opmax's own folder" escape hatch. DocumentPicker now guarantees
             // the continuation resumes, but the flag must not depend on that promise holding.
             defer { busy = false }
             let picked = await FolderBackup.pickFolder()
@@ -209,7 +209,7 @@ struct BackupSyncView: View {
                 // active, a cancelled picker changed nothing — and the button the message points at is
                 // hidden, so alerting here would send the user chasing a control that isn't shown.
                 alertTitle = String(localized: "No folder selected")
-                alertMessage = String(localized: "NOOP didn't get a folder back from the picker. If the Open button won't do anything, tap \"Use NOOP's own folder\" below to back up inside NOOP instead — you can read those backups from the Files app.")
+                alertMessage = String(localized: "Opmax didn't get a folder back from the picker. If the Open button won't do anything, tap \"Use Opmax's own folder\" below to back up inside Opmax instead — you can read those backups from the Files app.")
                 showAlert = true
             }
         }
@@ -217,13 +217,13 @@ struct BackupSyncView: View {
     }
 
     #if os(iOS)
-    // #52: picker-free fallback. Back up inside NOOP's own Files-visible folder (On My iPhone → NOOP →
+    // #52: picker-free fallback. Back up inside Opmax's own Files-visible folder (On My iPhone → Opmax →
     // Backups). No folder picker, no security-scoped bookmark — works even where the picker won't select.
-    private func useNoopFolder() {
-        FolderBackup.useNoopFolder()
+    private func useOpmaxFolder() {
+        FolderBackup.useOpmaxFolder()
         folderLabel = FolderBackup.folderLabel()
-        alertTitle = String(localized: "Using NOOP's folder")
-        alertMessage = String(localized: "Backups will be saved inside NOOP. Open the Files app → On My iPhone → NOOP → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder.")
+        alertTitle = String(localized: "Using Opmax's folder")
+        alertMessage = String(localized: "Backups will be saved inside Opmax. Open the Files app → On My iPhone → Opmax → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder.")
         showAlert = true
     }
     #endif
@@ -248,7 +248,7 @@ struct BackupSyncView: View {
         snapshots = FolderBackup.listSnapshots()
         if snapshots.isEmpty {
             alertTitle = String(localized: "No backups found")
-            alertMessage = String(localized: "There are no NOOP backups in your folder yet. Use Back up now first.")
+            alertMessage = String(localized: "There are no Opmax backups in your folder yet. Use Back up now first.")
             showAlert = true
         } else {
             showRestoreSheet = true
@@ -269,7 +269,7 @@ struct BackupSyncView: View {
                 switch result {
                 case .imported:
                     alertTitle = String(localized: "Restored")
-                    alertMessage = String(localized: "Fully quit and reopen NOOP to load it.")
+                    alertMessage = String(localized: "Fully quit and reopen Opmax to load it.")
                 case .failure(let m):
                     alertTitle = String(localized: "Restore problem"); alertMessage = m
                 case .restoreTooLarge(let name, let limit):
@@ -278,7 +278,7 @@ struct BackupSyncView: View {
                     // than leaving the user with a refusal and nowhere to go.
                     let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
                     alertTitle = String(localized: "Backup problem")
-                    alertMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm.")
+                    alertMessage = String(localized: "\(name) is larger than the \(cap) Opmax restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm.")
                 case .cancelled, .exported, .exportedOversize:
                     alertTitle = String(localized: "Restore problem"); alertMessage = String(localized: "Couldn't restore that backup.")
                 }

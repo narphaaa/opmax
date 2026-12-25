@@ -74,7 +74,7 @@ copies a whole night without saying it is done.
 back either, and did nothing about a strap that goes silent. The deadline is now 5 minutes without anything new, the
 retries come back once something is stored, and a silent strap is asked again and then reconnected.
 
-## Taken from noop_forge
+## Taken from opmax_forge
 
 DX23876's fork (linked in ATTRIBUTION.md) has the same licence as this app.
 

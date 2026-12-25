@@ -57,7 +57,7 @@ struct TestCentreView: View {
     // #polar-debug: the Polar strap-identity diagnostic toggle. Only rendered when a Polar strap is paired.
     @AppStorage(AppModel.polarDebugLoggingKey) private var polarDebugLogging = false
 
-    /// The model NOOP auto-detects for a PAIRED Polar strap, from its stored advertised name (no live
+    /// The model Opmax auto-detects for a PAIRED Polar strap, from its stored advertised name (no live
     /// connection needed) — e.g. "Polar H10 identified — PMD ecg,acc; HRV via standard R-R". `nil` when no
     /// Polar strap is paired, which hides the whole toggle so a non-Polar user never sees Polar debug.
     private var polarIdentity: String? {
@@ -67,7 +67,7 @@ struct TestCentreView: View {
 
     // #1284 residual 3: experimental Oura 0x49-onset keying, only offered when an Oura ring is paired.
     @AppStorage(AppModel.ouraOnsetKeyingKey) private var ouraOnsetKeying = false
-    // Packed-notification A/B: the official app's SetNotification mask `ff` vs NOOP's `3f`, next connect.
+    // Packed-notification A/B: the official app's SetNotification mask `ff` vs Opmax's `3f`, next connect.
     @AppStorage(AppModel.ouraNotifyMaskFullKey) private var ouraNotifyMaskFull = false
     private var ouraPaired: Bool { model.deviceRegistry?.devices.contains { $0.brand == "Oura" } ?? false }
 
@@ -109,7 +109,7 @@ struct TestCentreView: View {
         return cmd.bytes.map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Prefill from the NOOP profile when the field changes. Sex maps through the 0x5c gender code.
+    /// Prefill from the Opmax profile when the field changes. Sex maps through the 0x5c gender code.
     private func prefillUserInfoValue() {
         switch userInfoField {
         case .height: userInfoValueText = String(Int(profile.heightCm.rounded()))
@@ -163,7 +163,7 @@ struct TestCentreView: View {
     var body: some View {
         ScreenScaffold(title: "Test Centre",
                        subtitle: "Turn on a test for the thing that's wrong, wear the strap, then tap Report. All on \(Platform.deviceNounPhrase).") {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.sectionSpacing) {
                 domainModesCard.staggeredAppear(index: 0)
                 diagnosticToolsCard.staggeredAppear(index: 1)
                 if is5MG { rawDataCollectorCard.staggeredAppear(index: 2) }
@@ -193,7 +193,7 @@ struct TestCentreView: View {
             Button("Clear", role: .destructive) { clearScheduledExports() }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("This deletes every scheduled strap-log and raw-capture file NOOP has saved. This can't be undone.")
+            Text("This deletes every scheduled strap-log and raw-capture file Opmax has saved. This can't be undone.")
         }
         .alert(infoTitle, isPresented: $showInfo) {
             Button("OK", role: .cancel) { }
@@ -205,8 +205,8 @@ struct TestCentreView: View {
     // MARK: - Section 1: Domain test modes (rendered from the registry projection)
 
     @ViewBuilder private var domainModesCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("TEST MODES")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -225,8 +225,8 @@ struct TestCentreView: View {
     // MARK: - Section 2: Diagnostic tools (strap log + recalibrate + env dump)
 
     @ViewBuilder private var rawDataCollectorCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("5/MG RAW DATA COLLECTOR")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -238,7 +238,7 @@ struct TestCentreView: View {
                 } label: {
                     Label("Open raw-data collector", systemImage: "waveform.path.ecg")
                 }
-                .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                .buttonStyle(OpmaxButtonStyle(.primary, fullWidth: true))
                 Text(live.connected ? "WHOOP 5/MG connected." : "Connect your WHOOP 5/MG to start a raw-data session.")
                     .font(StrandFont.caption)
                     .foregroundStyle(live.connected ? StrandPalette.textSecondary : StrandPalette.statusWarning)
@@ -247,8 +247,8 @@ struct TestCentreView: View {
     }
 
     @ViewBuilder private var fiveMGProtocolDiagnosticsCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("5/MG PROTOCOL DIAGNOSTICS")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -271,15 +271,15 @@ struct TestCentreView: View {
                 Divider().overlay(StrandPalette.hairline)
                 Toggle("Legacy R22 feature-flag experiment", isOn: $deepDataEnabled)
                     .toggleStyle(.switch).tint(StrandPalette.accent)
-                Text("The strap accepts these writes, but NOOP has not observed them enabling a separate live stream. This is not the Raw Data Collector.")
+                Text("The strap accepts these writes, but Opmax has not observed them enabling a separate live stream. This is not the Raw Data Collector.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 if deepDataEnabled {
-                    NoopButton("Send legacy R22 enable sequence", systemImage: "bolt.badge.automatic", kind: .secondary) {
+                    OpmaxButton("Send legacy R22 enable sequence", systemImage: "bolt.badge.automatic", kind: .secondary) {
                         model.ble.enableWhoop5DeepData()
                     }
                     .disabled(!live.encryptedBond || !live.worn)
                 }
-                NoopButton("Clear legacy R22 flags on strap", systemImage: "bolt.slash", kind: .secondary) {
+                OpmaxButton("Clear legacy R22 flags on strap", systemImage: "bolt.slash", kind: .secondary) {
                     model.ble.disableWhoop5DeepData()
                 }
                 .disabled(!live.encryptedBond || live.r22DisableReport == BLEManager.deviceConfigProbeWaiting)
@@ -294,11 +294,11 @@ struct TestCentreView: View {
                 Text("MG-only protocol instrumentation, not a medical ECG feature.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 if ecgRawDataEnabled {
-                    HStack(spacing: NoopMetrics.space3) {
-                        NoopButton("Gate on", systemImage: "waveform.path.ecg", kind: .secondary) {
+                    HStack(spacing: OpmaxMetrics.space3) {
+                        OpmaxButton("Gate on", systemImage: "waveform.path.ecg", kind: .secondary) {
                             model.ble.setEcgRawDataGate(true)
                         }
-                        NoopButton("Gate off", systemImage: "arrow.uturn.backward", kind: .secondary) {
+                        OpmaxButton("Gate off", systemImage: "arrow.uturn.backward", kind: .secondary) {
                             model.ble.setEcgRawDataGate(false)
                         }
                     }
@@ -319,8 +319,8 @@ struct TestCentreView: View {
     }
 
     @ViewBuilder private var diagnosticToolsCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("DIAGNOSTIC TOOLS")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -336,7 +336,7 @@ struct TestCentreView: View {
                         Task {
                             let extra = await DebugDataDiagnostics.dynamicLines(repo: model.repo)
                             FileExport.exportText(live.exportableLogText(extraHeaderLines: extra),
-                                                  suggestedName: FileExport.timestampedName("noop-strap-log", ext: "txt"))
+                                                  suggestedName: FileExport.timestampedName("opmax-strap-log", ext: "txt"))
                         }
                     }
                     .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
@@ -349,7 +349,7 @@ struct TestCentreView: View {
 
                 // Recalibrate Charge baseline: the same Baselines.recalibrateRecoveryBaselines call the
                 // Settings Recovery card uses.
-                NoopButton("Recalibrate Charge baseline", systemImage: "arrow.triangle.2.circlepath", kind: .secondary) {
+                OpmaxButton("Recalibrate Charge baseline", systemImage: "arrow.triangle.2.circlepath", kind: .secondary) {
                     showRecalibrateConfirm = true
                 }
                 Text("Re-anchors every baseline that feeds Charge to your recent nights. No stored day is deleted.")
@@ -361,7 +361,7 @@ struct TestCentreView: View {
                 // #1853: skin-temp absolute backfill (on-demand, diagnostic-first). Fills `skinTempC`
                 // for nights outside the 21-night rescore window that never got an absolute. Fill-only:
                 // it can only fill a NULL, never overwrite a measured value or touch the deviation.
-                NoopButton("Backfill skin-temp absolutes", systemImage: "thermometer.medium",
+                OpmaxButton("Backfill skin-temp absolutes", systemImage: "thermometer.medium",
                            kind: .secondary) {
                     runSkinTempBackfill()
                 }
@@ -379,7 +379,7 @@ struct TestCentreView: View {
 
                 // Environment dump: the IOSDiagnostics-backed block exportableLogText already carries,
                 // surfaced as a copyable readout (spec section 3.4).
-                NoopButton("Copy environment dump", systemImage: "info.circle", kind: .secondary) {
+                OpmaxButton("Copy environment dump", systemImage: "info.circle", kind: .secondary) {
                     PlatformPasteboard.copy(live.exportableLogText())
                 }
 
@@ -390,7 +390,7 @@ struct TestCentreView: View {
                     Toggle(isOn: $polarDebugLogging) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Polar debug logging").font(StrandFont.body)
-                            Text("\(identity). Logs this to the strap log on each connect, so a Polar bug report shows the model NOOP resolved your strap to.")
+                            Text("\(identity). Logs this to the strap log on each connect, so a Polar bug report shows the model Opmax resolved your strap to.")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -404,8 +404,8 @@ struct TestCentreView: View {
     // MARK: - Section 2b: Oura (consolidated; only when an Oura ring is paired)
 
     @ViewBuilder private var ouraCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("OURA")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -426,7 +426,7 @@ struct TestCentreView: View {
                 Toggle(isOn: $ouraNotifyMaskFull) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Oura notification mask ff (experimental)").font(StrandFont.body)
-                        Text("Sends the official app\u{2019}s SetNotification mask (1c 01 ff) instead of NOOP\u{2019}s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for NOOP (9\u{00D7} slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for \u{201C}-> notify_all(ff)\u{201D} and compare notification sizes in the raw capture.")
+                        Text("Sends the official app\u{2019}s SetNotification mask (1c 01 ff) instead of Opmax\u{2019}s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for Opmax (9\u{00D7} slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for \u{201C}-> notify_all(ff)\u{201D} and compare notification sizes in the raw capture.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -444,7 +444,7 @@ struct TestCentreView: View {
 
     /// The 0x20 user-info WRITE experiment. EXPERIMENTAL, manual, one field at a time.
     ///
-    /// This is the only control in NOOP that writes user data to a ring. It exists to answer one
+    /// This is the only control in Opmax that writes user data to a ring. It exists to answer one
     /// question: does a 0x20 write change what tag 0x5c reports? Nothing calls it automatically, and
     /// deliberately NOT on connect: the value encoding is unverified, an automatic write would destroy
     /// the clean before-state the readout depends on, and the connect/bond window is the app's most
@@ -522,7 +522,7 @@ struct TestCentreView: View {
     private var ouraEnableFeatureBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Oura feature enable (experimental)").font(StrandFont.body)
-            Text("Enables or disables SpO2, real-steps, exercise HR, or the CVA PPG sampler directly via SetFeatureMode, then re-reads the feature's status. Unvalidated on NOOP's own hardware (OURA_PROTOCOL.md \u{00A7}7.5) — a third-party report is what these buttons exist to test. Daytime HR and resting HR are deliberately not offered here: daytime HR has its own dedicated live-HR path, and resting HR has no app-level toggle at all.")
+            Text("Enables or disables SpO2, real-steps, exercise HR, or the CVA PPG sampler directly via SetFeatureMode, then re-reads the feature's status. Unvalidated on Opmax's own hardware (OURA_PROTOCOL.md \u{00A7}7.5) — a third-party report is what these buttons exist to test. Daytime HR and resting HR are deliberately not offered here: daytime HR has its own dedicated live-HR path, and resting HR has no app-level toggle at all.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -544,7 +544,7 @@ struct TestCentreView: View {
                 }
             }
         } message: { pending in
-            Text("Sends \(pending.framePreview) to the ring. Unvalidated on NOOP's own hardware (OURA_PROTOCOL.md \u{00A7}7.5). Watch the strap log for the follow-up feature-status read.")
+            Text("Sends \(pending.framePreview) to the ring. Unvalidated on Opmax's own hardware (OURA_PROTOCOL.md \u{00A7}7.5). Watch the strap log for the follow-up feature-status read.")
         }
     }
 
@@ -615,13 +615,13 @@ struct TestCentreView: View {
     // MARK: - Section 3: Export and auto-export (manual Report + scheduled export)
 
     @ViewBuilder private var exportCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("EXPORT")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
 
-                NoopButton("Report a bug with my log", systemImage: "paperplane", kind: .primary) {
+                OpmaxButton("Report a bug with my log", systemImage: "paperplane", kind: .primary) {
                     // A generic "whole app" report: the master profile so the deep-link self-applies the
                     // test:all label. master is not in the registry (it is not a wear-and-capture mode), so
                     // build the lightweight mode inline.
@@ -684,7 +684,7 @@ struct TestCentreView: View {
                     Text("Older scheduled exports beyond this many are pruned automatically, oldest first.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                    NoopButton("Run now", systemImage: "square.and.arrow.down.on.square", kind: .secondary) {
+                    OpmaxButton("Run now", systemImage: "square.and.arrow.down.on.square", kind: .secondary) {
                         runScheduledExportNow()
                     }
                     Text("On iPhone this is best-effort (iOS decides when background tasks run). Everything stays on \(Platform.deviceNounPhrase).")
@@ -693,7 +693,7 @@ struct TestCentreView: View {
                 }
                 // Manual clear (#650): always available, even with the toggle off, since files written
                 // while it was on can outlive that toggle flip.
-                NoopButton("Clear scheduled exports", systemImage: "trash", kind: .destructive) {
+                OpmaxButton("Clear scheduled exports", systemImage: "trash", kind: .destructive) {
                     showClearExportsConfirm = true
                 }
             }
@@ -707,8 +707,8 @@ struct TestCentreView: View {
     /// Android twin reads. Hosts the HR-from-PPG sub-lag interpolation variant. Twin of the Android
     /// ExperimentalAlgorithmsCard.
     @ViewBuilder private var experimentalAlgorithmsCard: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+        OpmaxCard {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space3) {
                 Text("EXPERIMENTAL ALGORITHMS")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
@@ -721,7 +721,7 @@ struct TestCentreView: View {
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch).tint(StrandPalette.accent)
-                Text("When NOOP reconstructs heart rate from the WHOOP 5/MG v26 optical waveform (the seconds the strap stored no HR), refine the autocorrelation peak with a parabolic sub-lag fit so the estimate is not quantized to roughly 16 bpm steps near a high HR. It only fills seconds the strap never reported; it never overrides a stored HR. 5/MG only, off by default.")
+                Text("When Opmax reconstructs heart rate from the WHOOP 5/MG v26 optical waveform (the seconds the strap stored no HR), refine the autocorrelation peak with a parabolic sub-lag fit so the estimate is not quantized to roughly 16 bpm steps near a high HR. It only fills seconds the strap never reported; it never overrides a stored HR. 5/MG only, off by default.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -803,12 +803,12 @@ struct TestCentreView: View {
             await model.repo.refresh()
         }
         infoTitle = String(localized: "Charge baseline recalibrating")
-        infoMessage = String(localized: "NOOP will re-learn your baseline from tonight's data onward. Your history is kept, and it takes a few nights to settle.")
+        infoMessage = String(localized: "Opmax will re-learn your baseline from tonight's data onward. Your history is kept, and it takes a few nights to settle.")
         showInfo = true
     }
 
     /// The manual "Clear scheduled exports" action (#650): wipes every scheduled strap-log / raw-capture
-    /// file NOOP has dropped into Documents, regardless of the retention setting, then confirms via the
+    /// file Opmax has dropped into Documents, regardless of the retention setting, then confirms via the
     /// same info alert the other export actions use.
     private func clearScheduledExports() {
         let removed = ScheduledDebugExport.clearScheduledExports()
@@ -874,7 +874,7 @@ struct TestCentreView: View {
             if let url {
                 infoTitle = String(localized: "Strap log exported")
                 #if os(iOS)
-                infoMessage = String(localized: "Saved \(url.lastPathComponent) to NOOP's folder in the Files app.")
+                infoMessage = String(localized: "Saved \(url.lastPathComponent) to Opmax's folder in the Files app.")
                 #else
                 infoMessage = String(localized: "Saved \(url.lastPathComponent) to your Documents folder.")
                 #endif
@@ -1239,7 +1239,7 @@ private struct ReportReviewSheet: View {
         let preview = report.pending?.gate.previewText ?? ""
         return ScreenScaffold(title: "Review before sharing",
                               subtitle: "This is exactly what your report will contain. Nothing leaves \(Platform.deviceNounPhrase) until you tap Share.") {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.sectionSpacing) {
                 if report.pending?.modeInactive == true {
                     // #1002: the selected profile's test mode is not on, so this bundle carries no capture
                     // for the very thing being reported (the #812 capture_check only grades ACTIVE modes,
@@ -1250,7 +1250,7 @@ private struct ReportReviewSheet: View {
                         .foregroundStyle(StrandPalette.statusWarning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                NoopCard {
+                OpmaxCard {
                     ScrollView {
                         Text(preview.isEmpty ? String(localized: "(nothing to share yet)") : preview)
                             .font(StrandFont.mono)
@@ -1263,11 +1263,11 @@ private struct ReportReviewSheet: View {
                     #endif
                     .frame(maxHeight: 360)
                 }
-                HStack(spacing: NoopMetrics.space3) {
-                    NoopButton("Cancel", systemImage: "xmark", kind: .secondary) {
+                HStack(spacing: OpmaxMetrics.space3) {
+                    OpmaxButton("Cancel", systemImage: "xmark", kind: .secondary) {
                         report.cancel(); dismiss()
                     }
-                    NoopButton("Share", systemImage: "square.and.arrow.up", kind: .primary) {
+                    OpmaxButton("Share", systemImage: "square.and.arrow.up", kind: .primary) {
                         report.confirm(); dismiss()
                     }
                 }

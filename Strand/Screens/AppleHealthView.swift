@@ -188,7 +188,7 @@ struct AppleHealthView: View {
                 // No data yet, but iOS can grant live access right here — keep the Enable card above
                 // the (now live-aware) empty-state copy so the richer path isn't hidden behind a
                 // manual .zip export.
-                VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
                     liveSyncCard
                     // #348 — when the build can't carry the HealthKit entitlement there's no "Enable"
                     // button to tap, so the empty-state copy must point at the file/Shortcuts path
@@ -203,7 +203,7 @@ struct AppleHealthView: View {
             } else if !loaded {
                 loadingState
             } else {
-                VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
                     #if os(iOS)
                     liveSyncCard
                     #endif
@@ -332,7 +332,7 @@ struct AppleHealthView: View {
     }
 
     private var loadingState: some View {
-        NoopCard(tint: StrandPalette.metricCyan) {
+        OpmaxCard(tint: StrandPalette.metricCyan) {
             HStack(spacing: 10) {
                 ConnectionDot(tone: .accent, pulsing: true)
                 Text("Reading your Apple Health history…")
@@ -383,7 +383,7 @@ struct AppleHealthView: View {
                     // can never work and the app can never appear under Settings › Health › Data Access
                     // & Devices. Give the honest path instead of impossible Settings instructions: bring
                     // data in via a file import or the HealthKit-free Shortcuts export.
-                    Text("This install can't connect to Apple Health directly. It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP won't appear under Settings › Health.")
+                    Text("This install can't connect to Apple Health directly. It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and Opmax won't appear under Settings › Health.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -393,7 +393,7 @@ struct AppleHealthView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                 case .unknown, .denied:
-                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, and nightly vitals. Everything stays on \(Platform.deviceNounPhrase).")
+                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write Opmax's strap data back: sleep with full stages, continuous heart rate, workouts, and nightly vitals. Everything stays on \(Platform.deviceNounPhrase).")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -415,7 +415,7 @@ struct AppleHealthView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(StrandPalette.metricCyan)
                     if health.auth == .denied {
-                        Text("If you don't see the prompt, enable NOOP under Settings › Health › Data Access & Devices.")
+                        Text("If you don't see the prompt, enable Opmax under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -465,9 +465,9 @@ struct AppleHealthView: View {
 
     private var tileGrid: some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
+            columns: [GridItem(.adaptive(minimum: 168), spacing: OpmaxMetrics.gap)],
             alignment: .leading,
-            spacing: NoopMetrics.gap
+            spacing: OpmaxMetrics.gap
         ) {
             statTile(key: "steps", label: "Steps",
                      accent: StrandPalette.metricCyan, fmt: { intString($0) })
@@ -548,7 +548,7 @@ struct AppleHealthView: View {
     // MARK: - Chart sections (uniform ChartCard, same height per page)
 
     private var heartSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Heart & Vitals", overline: "Cardiac",
                           trailing: range.caption)
             chartCard(title: "Resting heart rate", key: "resting_hr",
@@ -567,7 +567,7 @@ struct AppleHealthView: View {
     }
 
     private var activitySection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Activity & Energy", overline: "Movement",
                           trailing: range.caption)
             chartCard(title: "Steps", key: "steps",
@@ -580,7 +580,7 @@ struct AppleHealthView: View {
     }
 
     private var bodySection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Body Composition", overline: "Slow threads",
                           trailing: range.caption)
             chartCard(title: "Weight", key: "weight",
@@ -599,7 +599,7 @@ struct AppleHealthView: View {
     }
 
     private var sleepSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Sleep", overline: "Rest",
                           trailing: range.caption)
             chartCard(title: "Asleep", key: "asleep_min",
@@ -637,7 +637,7 @@ struct AppleHealthView: View {
                         gradient: gradient,
                         valueRange: valueRange(pts, fallback: fallback),
                         showsArea: true,
-                        height: NoopMetrics.chartHeight,
+                        height: OpmaxMetrics.chartHeight,
                         valueFormat: fmt,
                         calendar: DayKey.calendar
                     )

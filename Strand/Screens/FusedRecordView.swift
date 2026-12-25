@@ -9,15 +9,15 @@ import StrandAnalytics
 // metric it shows the BEST-sourced value, a provenance pill naming the source, the plain published
 // reason from MetricArbitrationPolicy ("counts directly" / "best stager"), and the inline agreement
 // state from FusionResolver (agree / minor delta / conflict). When two sources disagree it offers a
-// conflict-compare sheet that lists EVERY source's value side by side and which one NOOP is using and
+// conflict-compare sheet that lists EVERY source's value side by side and which one Opmax is using and
 // why — it NEVER silently merges or averages.
 //
 // SELF-CONTAINED: the view takes a fully-resolved `FusedRecord` via init (the Repository adapter that
 // pulls today's per-source metrics and runs `FusionResolver.resolve` lives in Wave 3 — see
 // `wiringNeeded`). It does no I/O and never touches AppModel/Repository directly, so it compiles and
 // previews from a fixture. This file owns only PRESENTATION: a metric label, a value formatter, and
-// the row/sheet chrome — all built from the locked component set (NoopCard / StatePill / SourceBadge /
-// ScoreStatePill / SectionHeader) and tokens (StrandPalette / StrandFont / NoopMetrics).
+// the row/sheet chrome — all built from the locked component set (OpmaxCard / StatePill / SourceBadge /
+// ScoreStatePill / SectionHeader) and tokens (StrandPalette / StrandFont / OpmaxMetrics).
 //
 // Wellness framing only: a source is "higher-trust for this metric" with a plain reason; we never say
 // a number is accurate / correct / clinical, never flag a value as concerning. "Everything stays on
@@ -83,7 +83,7 @@ struct FusedRecordView: View {
             title: "Your Data, Fused",
             subtitle: subtitle
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
                 if isMultiSource { dayBadgeRow }
 
                 if record.rows.isEmpty {
@@ -93,7 +93,7 @@ struct FusedRecordView: View {
                         symbol: "square.stack.3d.up"
                     )
                 } else {
-                    NoopCard(padding: 0) {
+                    OpmaxCard(padding: 0) {
                         VStack(spacing: 0) {
                             ForEach(Array(record.rows.enumerated()), id: \.element.id) { index, row in
                                 FusedMetricRowView(
@@ -103,7 +103,7 @@ struct FusedRecordView: View {
                                 )
                                 if index < record.rows.count - 1 {
                                     Divider().overlay(StrandPalette.hairline)
-                                        .padding(.leading, NoopMetrics.cardPadding)
+                                        .padding(.leading, OpmaxMetrics.cardPadding)
                                 }
                             }
                         }
@@ -119,7 +119,7 @@ struct FusedRecordView: View {
         .sheet(item: $comparing) { row in
             ConflictCompareSheet(row: row)
                 #if os(iOS)
-                .noopSheetPresentation(largeFirst: false)
+                .opmaxSheetPresentation(largeFirst: false)
                 #else
                 .frame(width: 480, height: 600)
                 #endif
@@ -184,7 +184,7 @@ struct FusedRecordView: View {
 
     /// The pillar's standing non-clinical line (umbrella §4.1). Kept inline + plain — wellness only.
     private var disclaimerNote: some View {
-        Text("NOOP picks the best-sourced number and shows you where each came from. It's for wellness and curiosity. It doesn't diagnose or replace medical advice.")
+        Text("Opmax picks the best-sourced number and shows you where each came from. It's for wellness and curiosity. It doesn't diagnose or replace medical advice.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
@@ -252,7 +252,7 @@ private struct FusedMetricRowView: View {
                 agreementLine
             }
         }
-        .padding(.horizontal, NoopMetrics.cardPadding)
+        .padding(.horizontal, OpmaxMetrics.cardPadding)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
@@ -321,8 +321,8 @@ private struct FusedMetricRowView: View {
 
 // MARK: - Conflict-compare sheet
 
-/// A small read-only sheet: every source's value for the metric, side by side, with the one NOOP is
-/// using marked and its trust reason named. NOOP never adjudicates which is "correct" — it shows the
+/// A small read-only sheet: every source's value for the metric, side by side, with the one Opmax is
+/// using marked and its trust reason named. Opmax never adjudicates which is "correct" — it shows the
 /// spread and explains its best-signal pick. Transparency, not diagnosis.
 private struct ConflictCompareSheet: View {
     let row: FusedRow
@@ -331,9 +331,9 @@ private struct ConflictCompareSheet: View {
     private var point: FusedMetricPoint { row.point }
 
     var body: some View {
-        ScreenScaffold(title: LocalizedStringKey(row.label), subtitle: "Your bands report different numbers. Here's every source, and the one NOOP is using.") {
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                NoopCard {
+        ScreenScaffold(title: LocalizedStringKey(row.label), subtitle: "Your bands report different numbers. Here's every source, and the one Opmax is using.") {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
+                OpmaxCard {
                     VStack(spacing: 0) {
                         ForEach(Array(point.contributors.enumerated()), id: \.offset) { index, contrib in
                             ContributorRow(
@@ -355,7 +355,7 @@ private struct ConflictCompareSheet: View {
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
-                        Text("NOOP shows the \(winner.source.displayName) reading because it \(winner.reason) for this metric: a higher-trust source here, not a verdict that the others are wrong.")
+                        Text("Opmax shows the \(winner.source.displayName) reading because it \(winner.reason) for this metric: a higher-trust source here, not a verdict that the others are wrong.")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -364,7 +364,7 @@ private struct ConflictCompareSheet: View {
                 }
 
                 Button("Done") { dismiss() }
-                    .buttonStyle(.noopSecondary)
+                    .buttonStyle(.opmaxSecondary)
                     .padding(.top, 4)
             }
         }

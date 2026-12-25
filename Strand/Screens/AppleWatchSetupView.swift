@@ -3,7 +3,7 @@ import StrandDesign
 
 // MARK: - Apple Watch setup
 //
-// The honest onboarding flow for using NOOP with only an Apple Watch (M2 of the Watch-as-a-
+// The honest onboarding flow for using Opmax with only an Apple Watch (M2 of the Watch-as-a-
 // device project). Two short steps:
 //   1. What the watch is great at, and where it's lighter than a chest strap. Set expectations
 //      BEFORE asking for anything, so the permission ask is informed and the tone stays honest.
@@ -37,10 +37,10 @@ struct AppleWatchSetupView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-                .background(NoopChromeSurface())
+                .background(OpmaxChromeSurface())
             Divider().overlay(StrandPalette.hairline)
             ScrollView {
-                VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
                     switch step {
                     case .intro:      introBody
                     case .permission: permissionBody
@@ -59,7 +59,7 @@ struct AppleWatchSetupView: View {
         .frame(width: 560, height: 640)
         #else
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .noopSheetPresentation(largeFirst: true)
+        .opmaxSheetPresentation(largeFirst: true)
         #endif
         .background(StrandPalette.surfaceBase)
     }
@@ -72,7 +72,7 @@ struct AppleWatchSetupView: View {
                 Text("APPLE WATCH").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
-                Text("Use NOOP with your watch").font(StrandFont.rounded(26, weight: .bold))
+                Text("Use Opmax with your watch").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(step == .intro ? "What to expect" : "Connect Apple Health")
                     .font(StrandFont.caption)
@@ -142,8 +142,8 @@ struct AppleWatchSetupView: View {
     // MARK: - Step 1: what to expect
 
     private var introBody: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-            NoopCard(tint: StrandPalette.accent) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.sectionGap) {
+            OpmaxCard(tint: StrandPalette.accent) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
                         Image(systemName: "applewatch")
@@ -153,12 +153,12 @@ struct AppleWatchSetupView: View {
                             .background(StrandPalette.accent.opacity(0.14),
                                         in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityHidden(true)
-                        Text("Your watch, NOOP's brain")
+                        Text("Your watch, Opmax's brain")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                         Spacer(minLength: 0)
                     }
-                    Text("No chest strap? No problem. NOOP can run off only your Apple Watch. It reads your watch's data through Apple Health and works out your Charge, Rest, Effort and Fitness Age right here on your phone. Everything stays on the device.")
+                    Text("No chest strap? No problem. Opmax can run off only your Apple Watch. It reads your watch's data through Apple Health and works out your Charge, Rest, Effort and Fitness Age right here on your phone. Everything stays on the device.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -169,7 +169,7 @@ struct AppleWatchSetupView: View {
             goodAtCard
             lighterCard
 
-            Text("Want the full breakdown of every metric and how sure NOOP is about each one? The \u{201C}About Apple Watch data\u{201D} page in Settings has the honest table.")
+            Text("Want the full breakdown of every metric and how sure Opmax is about each one? The \u{201C}About Apple Watch data\u{201D} page in Settings has the honest table.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +178,7 @@ struct AppleWatchSetupView: View {
     }
 
     private var goodAtCard: some View {
-        NoopCard(tint: StrandPalette.statusPositive) {
+        OpmaxCard(tint: StrandPalette.statusPositive) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("WHAT IT'S GREAT AT").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
@@ -195,15 +195,15 @@ struct AppleWatchSetupView: View {
     }
 
     private var lighterCard: some View {
-        NoopCard(tint: StrandPalette.statusWarning) {
+        OpmaxCard(tint: StrandPalette.statusWarning) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("WHERE IT'S LIGHTER THAN A STRAP").font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.statusWarning)
                 bullet("heart.fill", String(localized: "Recovery takes about a week"),
-                       String(localized: "A watch samples your heart-rate variability rather than streaming it all night, so your Charge score needs roughly seven nights to calibrate. Until then NOOP shows \u{201C}needs more data\u{201D}, never a guessed number."))
+                       String(localized: "A watch samples your heart-rate variability rather than streaming it all night, so your Charge score needs roughly seven nights to calibrate. Until then Opmax shows \u{201C}needs more data\u{201D}, never a guessed number."))
                 bullet("drop.degreesign", String(localized: "A couple of metrics depend on your model"),
-                       String(localized: "Wrist temperature needs Series 8 or later, and the newest US units dropped the blood-oxygen sensor. Where a sensor isn't there, NOOP reads \u{201C}not available\u{201D} instead of zero."))
+                       String(localized: "Wrist temperature needs Series 8 or later, and the newest US units dropped the blood-oxygen sensor. Where a sensor isn't there, Opmax reads \u{201C}not available\u{201D} instead of zero."))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -235,7 +235,7 @@ struct AppleWatchSetupView: View {
 
     @ViewBuilder private var permissionBody: some View {
         #if os(iOS)
-        NoopCard(tint: StrandPalette.metricCyan) {
+        OpmaxCard(tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Image(systemName: "heart.text.square.fill")
@@ -277,7 +277,7 @@ struct AppleWatchSetupView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                 case .unknown, .denied:
-                    Text("NOOP reads your heart rate, HRV, resting heart rate, sleep, steps, energy and VO₂ max from Apple Health to compute your scores. It all stays on this iPhone, and you pick exactly what to share on the next screen.")
+                    Text("Opmax reads your heart rate, HRV, resting heart rate, sleep, steps, energy and VO₂ max from Apple Health to compute your scores. It all stays on this iPhone, and you pick exactly what to share on the next screen.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -288,17 +288,17 @@ struct AppleWatchSetupView: View {
                     } label: {
                         Label("Allow Apple Health access", systemImage: "heart.fill")
                     }
-                    .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                    .buttonStyle(OpmaxButtonStyle(.primary, fullWidth: true))
                     .accessibilityHint("Shows the Apple Health permission sheet")
                     if health.auth == .denied {
-                        Text("If you don't see the prompt, turn NOOP on under Settings › Health › Data Access & Devices.")
+                        Text("If you don't see the prompt, turn Opmax on under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                 case .authorized:
-                    Text("You're connected. NOOP is reading your Apple Watch data now. Your Charge score will spend its first week or so calibrating, then settle in.")
+                    Text("You're connected. Opmax is reading your Apple Watch data now. Your Charge score will spend its first week or so calibrating, then settle in.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -319,7 +319,7 @@ struct AppleWatchSetupView: View {
         }
         #else
         // macOS has no HealthKit at all. Be honest: the watch path is an iPhone feature.
-        NoopCard(tint: StrandPalette.metricCyan) {
+        OpmaxCard(tint: StrandPalette.metricCyan) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Image(systemName: "iphone")
@@ -330,7 +330,7 @@ struct AppleWatchSetupView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
-                Text("Apple Health lives on the iPhone, not the Mac, so connecting your Apple Watch happens there. Open NOOP on your iPhone, head to Settings, and run this same Apple Watch setup. Your scores then show up across your devices.")
+                Text("Apple Health lives on the iPhone, not the Mac, so connecting your Apple Watch happens there. Open Opmax on your iPhone, head to Settings, and run this same Apple Watch setup. Your scores then show up across your devices.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

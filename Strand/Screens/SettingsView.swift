@@ -101,7 +101,7 @@ struct SettingsView: View {
     /// #1841: shared with Android by name and meaning; each platform keeps its own store. Default FALSE
     /// on Apple (Android defaults true) because the system behaviour may not fire on our
     /// `NavigationStack(path:)` tabs — see RootTabView.
-    /// The Coach master switch, under the same `noop.` key Android writes. Default ON, so nothing changes
+    /// The Coach master switch, under the same `opmax.` key Android writes. Default ON, so nothing changes
     /// for an install that never opens this row. Read by `RootTabView` (the tab), Today (the launcher card)
     /// and `CoachBriefScheduler` (the daily background brief).
     @AppStorage("noop.coachEnabled") private var coachEnabled = true
@@ -113,7 +113,7 @@ struct SettingsView: View {
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     @AppStorage(UnitPrefs.skinTempDisplayKey) private var skinTempDisplayRaw = ""   // #1846
     // Effort display scale (#268). Display-only — Effort stays stored 0–100, this only chooses whether
-    // it's shown on NOOP's 0–100 axis or WHOOP's 0–21 Day Strain axis.
+    // it's shown on Opmax's 0–100 axis or WHOOP's 0–21 Day Strain axis.
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     @AppStorage(UnitPrefs.trendChartStyleKey) private var trendChartStyleRaw = TrendChartStyle.line.rawValue
     @AppStorage(UnitPrefs.hrvWindowKey) private var hrvWindowRaw = HrvWindow.whole.rawValue
@@ -129,7 +129,7 @@ struct SettingsView: View {
     // Light/Dark/System theme. Read by both app roots' .preferredColorScheme; default follows the OS.
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
     // App-owned copy language. Apple binds a bundle localization at process launch, so this writes the
-    // standard AppleLanguages override and takes effect after the user reopens NOOP.
+    // standard AppleLanguages override and takes effect after the user reopens Opmax.
     @AppStorage(AppLanguage.storageKey) private var appLanguageRaw = AppLanguage.system.rawValue
     // Chart colour style: Titanium (brand) or Classic (throwback red→green). Re-colours gauges + charts.
     @AppStorage(ChartStyle.storageKey) private var chartStyleRaw = ChartStyle.titanium.rawValue
@@ -142,11 +142,11 @@ struct SettingsView: View {
     // canvas. TodayView reads the same key to gate its SceneScreenBackground.
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
     // "Sky behind cards" (default ON): extend the day-cycle sky behind the whole Today scroll so
-    // Card transparency reveals it under every card. User-toggleable below. Mirrors Kotlin NoopPrefs.skyBehindCards.
+    // Card transparency reveals it under every card. User-toggleable below. Mirrors Kotlin OpmaxPrefs.skyBehindCards.
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = true
     // Card-surface opacity percent (100 = solid). Reactive — moving the slider live-updates every card.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
-    // "Reduce motion in NOOP" (default OFF): pose every looping animation still and stop the decorative
+    // "Reduce motion in Opmax" (default OFF): pose every looping animation still and stop the decorative
     // tilt sensor, without needing system Low Power Mode or system Reduce Motion. Apple-only so far —
     // Android has no such toggle yet and its gate reads two signals, not three (#941).
     @AppStorage(QuietMotionPrefs.enabledKey) private var quietMotion = false
@@ -156,11 +156,11 @@ struct SettingsView: View {
 
     /// Opt-in "Auto-detect workouts" (default OFF). When ON, Today scans the last day or two of HR for a
     /// sustained-elevated window and offers — via a single dismissible card — to save it as a workout.
-    /// Nothing is ever created automatically. Mirrors the Android `NoopPrefs.KEY_AUTO_DETECT_WORKOUTS`.
+    /// Nothing is ever created automatically. Mirrors the Android `OpmaxPrefs.KEY_AUTO_DETECT_WORKOUTS`.
     @AppStorage(PuffinExperiment.autoDetectWorkoutsKey) private var autoDetectWorkoutsEnabled = false
 
     /// "Journal reminder" (#627, default ON). When ON, Today shows the persistent journal widget
-    /// (last-7-days strip + tap-through). Mirrors the Android `NoopPrefs.KEY_JOURNAL_REMINDER_ENABLED`.
+    /// (last-7-days strip + tap-through). Mirrors the Android `OpmaxPrefs.KEY_JOURNAL_REMINDER_ENABLED`.
     @AppStorage(PuffinExperiment.journalReminderKey) private var journalReminderEnabled = true
 
     /// Opt-in "Keep screen on during a workout" (default OFF, #703). When ON, the live-workout view
@@ -219,10 +219,10 @@ struct SettingsView: View {
     /// "How your scores work" explainer sheet, reachable any time from About.
     @State private var showScoringGuide = false
 
-    /// "How NOOP works" primer sheet (the four-section explainability primer), reachable any
+    /// "How Opmax works" primer sheet (the four-section explainability primer), reachable any
     /// time from About — covers how sleep is sorted, how scores + calibration work, what
     /// recording means, and where the provenance badges come from.
-    @State private var showHowNoopWorks = false
+    @State private var showHowOpmaxWorks = false
 
     /// "Set up Apple Watch" sheet: the honest watch onboarding flow (what it's great at, where
     /// it's lighter, then the Health permission request). Presented from the About page's primary
@@ -254,12 +254,12 @@ struct SettingsView: View {
 
     var body: some View {
         ScreenScaffold(title: "Settings",
-                       subtitle: "Your numbers, your strap, and how NOOP works. All on \(Platform.deviceNounPhrase).",
+                       subtitle: "Your numbers, your strap, and how Opmax works. All on \(Platform.deviceNounPhrase).",
                        // The day-of-sky liquid backdrop, matching Today / Health / Sleep / Trends / Devices:
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.sectionSpacing) {
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
                 unitsCard.staggeredAppear(index: 1)
@@ -324,7 +324,7 @@ struct SettingsView: View {
             Button("Clear flags on strap") { model.ble.disableWhoop5DeepData() }
             Button("Just stop sending", role: .cancel) { }
         } message: {
-            Text("Turning this switch off only stops NOOP sending the unlock. The flags it already wrote stay on the strap until something clears them. NOOP can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.")
+            Text("Turning this switch off only stops Opmax sending the unlock. The flags it already wrote stay on the strap until something clears them. Opmax can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.")
         }
         .confirmationDialog("Mark optical experiment phase",
                             isPresented: $showOpticalPhasePicker, titleVisibility: .visible) {
@@ -341,8 +341,8 @@ struct SettingsView: View {
         .sheet(isPresented: $showScoringGuide) {
             ScoringGuideView(onClose: { showScoringGuide = false })
         }
-        .sheet(isPresented: $showHowNoopWorks) {
-            HowNoopWorksView(onClose: { showHowNoopWorks = false })
+        .sheet(isPresented: $showHowOpmaxWorks) {
+            HowOpmaxWorksView(onClose: { showHowOpmaxWorks = false })
         }
         .sheet(isPresented: $showAppleWatchSetup) {
             AppleWatchSetupView(onClose: { showAppleWatchSetup = false })
@@ -518,13 +518,13 @@ struct SettingsView: View {
                             .accessibilityLabel("Step calibration, \(String(format: "%.1f", profile.stepTicksPerStep)) counter ticks per step")
                     }
                 }
-                Text("Counter ticks per step. Leave at 1.0 unless your steps run high. On a WHOOP 5/MG they can run very high (10× or more), so this goes up to 30. Walk a known 1,000 steps and divide NOOP's count by the real count to get your value.")
+                Text("Counter ticks per step. Leave at 1.0 unless your steps run high. On a WHOOP 5/MG they can run very high (10× or more), so this goes up to 30. Walk a known 1,000 steps and divide Opmax's count by the real count to get your value.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 rowDivider
                 // Tap-through to the WHOOP 4.0 steps-ESTIMATE calibration (a SEPARATE thing from the
-                // 5/MG @57 counter divisor above): a 4.0 sends no step count, so NOOP estimates steps
+                // 5/MG @57 counter divisor above): a 4.0 sends no step count, so Opmax estimates steps
                 // from motion and calibrates that to the phone. The sheet explains it, shows the fit +
                 // a recent estimated-vs-phone comparison, and offers a manual coefficient.
                 Button {
@@ -545,7 +545,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("Steps estimate calibration. \(stepsCalibrationSummary). Opens the calibration screen.")
-                Text("For a WHOOP 4.0, which sends no step count: NOOP estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.")
+                Text("For a WHOOP 4.0, which sends no step count: Opmax estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -557,18 +557,18 @@ struct SettingsView: View {
     /// consume a second top-level settings section. PhotosUI works on both supported platforms.
     private var profilePhotoRow: some View {
         let hasAvatar = profile.hasAvatar
-        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            HStack(spacing: NoopMetrics.space3) {
+        return VStack(alignment: .leading, spacing: OpmaxMetrics.space2) {
+            HStack(spacing: OpmaxMetrics.space3) {
                 ProfileAvatarView(
                     imageData: profile.avatarImageData,
-                    size: NoopMetrics.profileAvatarDiameter
+                    size: OpmaxMetrics.profileAvatarDiameter
                 )
                     .accessibilityLabel(hasAvatar ? "Your profile photo" : "No profile photo set")
 
                 PhotosPicker(selection: $avatarPickerItem, matching: .images) {
                     Text(hasAvatar ? "Change photo" : "Choose photo")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .buttonStyle(OpmaxButtonStyle(.secondary, fullWidth: true))
 
                 if hasAvatar {
                     Button {
@@ -576,7 +576,7 @@ struct SettingsView: View {
                     } label: {
                         Image(systemName: "trash")
                     }
-                    .buttonStyle(NoopButtonStyle(.tertiary))
+                    .buttonStyle(OpmaxButtonStyle(.tertiary))
                     .accessibilityLabel("Remove photo")
                     .accessibilityHint("Reverts to the default profile icon")
                 }
@@ -626,25 +626,25 @@ struct SettingsView: View {
 
     /// Custom background image controls (#custom-background): pick from Photos or Browse the files,
     /// choose the fill mode, and (once set) enable / remove. The store downscales + persists a
-    /// device-local file — nothing here is uploaded (NOOP is offline), and it is left out of `.noopbak`.
+    /// device-local file — nothing here is uploaded (Opmax is offline), and it is left out of `.opmaxbak`.
     /// Wrapped in a layout-transparent `Group` so the picker `onChange` + the file importer can hang off
     /// the whole cluster while it still flows inside the appearance VStack.
     @ViewBuilder
     private var backgroundImageControls: some View {
         let hasImage = backgroundStore.hasImage
         Group {
-            HStack(spacing: NoopMetrics.space2) {
+            HStack(spacing: OpmaxMetrics.space2) {
                 PhotosPicker(selection: $backgroundPickerItem, matching: .images) {
                     Text(hasImage ? "Replace from Photos" : "Choose from Photos")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .buttonStyle(OpmaxButtonStyle(.secondary, fullWidth: true))
 
                 Button {
                     showBackgroundFileImporter = true
                 } label: {
                     Text("Browse files")
                 }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                .buttonStyle(OpmaxButtonStyle(.secondary, fullWidth: true))
             }
 
             if hasImage {
@@ -695,7 +695,7 @@ struct SettingsView: View {
                 } label: {
                     Text("Remove image")
                 }
-                .buttonStyle(NoopButtonStyle(.tertiary))
+                .buttonStyle(OpmaxButtonStyle(.tertiary))
                 .accessibilityHint("Removes the custom background and restores the day-cycle sky")
             }
 
@@ -741,12 +741,12 @@ struct SettingsView: View {
     private func measureField(value: Binding<Double>, unit: String,
                               range: ClosedRange<Double>, step: Double,
                               format: String, accessibility: String) -> some View {
-        HStack(spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+        HStack(spacing: OpmaxMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: OpmaxMetrics.space1) {
                 Text(String(format: format, value.wrappedValue))
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .frame(width: NoopMetrics.formValueColumnWidth, alignment: .center)
+                    .frame(width: OpmaxMetrics.formValueColumnWidth, alignment: .center)
                 Text(unit)
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -767,12 +767,12 @@ struct SettingsView: View {
             get: { UnitFormatter.kgToPounds(weightKg.wrappedValue) },
             set: { weightKg.wrappedValue = $0 / UnitFormatter.poundsPerKilogram }
         )
-        return HStack(spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+        return HStack(spacing: OpmaxMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: OpmaxMetrics.space1) {
                 Text(String(format: "%.0f", lb.wrappedValue))
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .frame(width: NoopMetrics.formValueColumnWidth, alignment: .center)
+                    .frame(width: OpmaxMetrics.formValueColumnWidth, alignment: .center)
                 Text("lb")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -794,11 +794,11 @@ struct SettingsView: View {
             set: { heightCm.wrappedValue = $0 * UnitFormatter.centimetersPerInch }
         )
         let parts = UnitFormatter.cmToFeetInches(heightCm.wrappedValue)
-        return HStack(spacing: NoopMetrics.space2) {
+        return HStack(spacing: OpmaxMetrics.space2) {
             Text("\(parts.feet)′ \(parts.inches)″")
                 .font(StrandFont.bodyNumber)
                 .foregroundStyle(StrandPalette.textPrimary)
-                .frame(width: NoopMetrics.formWideValueColumnWidth, alignment: .center)
+                .frame(width: OpmaxMetrics.formWideValueColumnWidth, alignment: .center)
             Stepper("Height in inches", value: inches, in: 47...91, step: 1)
                 .labelsHidden()
                 .accessibilityLabel("Height, \(parts.feet) feet \(parts.inches) inches")
@@ -811,12 +811,12 @@ struct SettingsView: View {
     /// crawl up from the range floor. Mirrors `measureField` but tolerant of the optional empty state.
     private func waistCentimetresField(waistCm: Binding<Double>) -> some View {
         let set = waistCm.wrappedValue > 0
-        return HStack(spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+        return HStack(spacing: OpmaxMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: OpmaxMetrics.space1) {
                 Text(set ? String(format: "%.0f", waistCm.wrappedValue) : String(localized: "Not set"))
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(set ? StrandPalette.textPrimary : StrandPalette.textTertiary)
-                    .frame(minWidth: NoopMetrics.formValueColumnWidth, alignment: .center)
+                    .frame(minWidth: OpmaxMetrics.formValueColumnWidth, alignment: .center)
                 if set {
                     Text("cm")
                         .font(StrandFont.caption)
@@ -844,12 +844,12 @@ struct SettingsView: View {
     private func waistInchesField(waistCm: Binding<Double>) -> some View {
         let set = waistCm.wrappedValue > 0
         let inches = set ? UnitFormatter.cmToInches(waistCm.wrappedValue).rounded() : 0
-        return HStack(spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+        return HStack(spacing: OpmaxMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: OpmaxMetrics.space1) {
                 Text(set ? "\(Int(inches))" : "Not set")
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(set ? StrandPalette.textPrimary : StrandPalette.textTertiary)
-                    .frame(minWidth: NoopMetrics.formValueColumnWidth, alignment: .center)
+                    .frame(minWidth: OpmaxMetrics.formValueColumnWidth, alignment: .center)
                 if set {
                     Text("in")
                         .font(StrandFont.caption)
@@ -874,14 +874,14 @@ struct SettingsView: View {
 
     /// HR-max override: 0 = auto. Shown as a compact tabular value with a stepper.
     private var hrMaxField: some View {
-        HStack(spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+        HStack(spacing: OpmaxMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: OpmaxMetrics.space1) {
                 Text(profile.hrMaxOverride > 0 ? "\(profile.hrMaxOverride)" : "Auto")
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(profile.hrMaxOverride > 0
                                      ? StrandPalette.textPrimary
                                      : StrandPalette.textTertiary)
-                    .frame(width: NoopMetrics.formValueColumnWidth, alignment: .center)
+                    .frame(width: OpmaxMetrics.formValueColumnWidth, alignment: .center)
                 Text("bpm")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -900,12 +900,12 @@ struct SettingsView: View {
     /// so the five bounds stay strictly increasing. Mirrors `hrMaxField`'s compact value + stepper layout.
     private func hrZoneThresholdField(index: Int) -> some View {
         let value = profile.hrZoneThresholds.indices.contains(index) ? profile.hrZoneThresholds[index] : 0
-        return HStack(spacing: NoopMetrics.space2) {
-            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+        return HStack(spacing: OpmaxMetrics.space2) {
+            HStack(alignment: .firstTextBaseline, spacing: OpmaxMetrics.space1) {
                 Text("\(value)")
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .frame(width: NoopMetrics.formValueColumnWidth, alignment: .center)
+                    .frame(width: OpmaxMetrics.formValueColumnWidth, alignment: .center)
                 Text("bpm")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -924,7 +924,7 @@ struct SettingsView: View {
     // MARK: - Units
 
     /// Independent body and exercise-distance unit choices plus temperature and Effort overrides.
-    /// Display-only — nothing stored changes; NOOP keeps everything in SI.
+    /// Display-only — nothing stored changes; Opmax keeps everything in SI.
     private var unitsCard: some View {
         SettingsSection(
             icon: "ruler",
@@ -981,7 +981,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Skin temperature display")
                 }
                 rowDivider
-                // Effort scale (#268) — show NOOP's native 0–100 Effort or WHOOP's 0–21 Day Strain axis.
+                // Effort scale (#268) — show Opmax's native 0–100 Effort or WHOOP's 0–21 Day Strain axis.
                 // Display-only; the stored value never changes, so a flip just re-labels every Effort read-out.
                 FormRow(label: "Effort scale") {
                     Picker("Effort scale", selection: $effortScaleRaw) {
@@ -1040,7 +1040,7 @@ struct SettingsView: View {
         let s = StreakCalculator.streaks(dayKeys: days.map { $0.day },
                                          qualified: days.map { $0.recovery != nil },
                                          today: today)
-        return NoopCard(tint: StrandPalette.accent) {
+        return OpmaxCard(tint: StrandPalette.accent) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Streak").strandOverline()
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1062,7 +1062,7 @@ struct SettingsView: View {
     private var customAccentBinding: Binding<Color> {
         Binding(
             get: { Color(hex: accentCustomHex) },
-            set: { accentCustomHex = $0.noopAccentHex ?? AccentColor.defaultCustomHex }
+            set: { accentCustomHex = $0.opmaxAccentHex ?? AccentColor.defaultCustomHex }
         )
     }
 
@@ -1095,7 +1095,7 @@ struct SettingsView: View {
         ) {
             VStack(spacing: 0) {
                 // App-owned copy language. Apple binds a bundle localization at process launch, so this
-                // takes effect after the user reopens NOOP (the note below says so). Sits above the theme
+                // takes effect after the user reopens Opmax (the note below says so). Sits above the theme
                 // controls because it re-words everything under it.
                 FormRow(label: "Language") {
                     Picker("Language", selection: $appLanguageRaw) {
@@ -1110,11 +1110,11 @@ struct SettingsView: View {
                     .accessibilityLabel("Language")
                     .onChangeCompat(of: appLanguageRaw) { AppLanguage.apply($0) }
                 }
-                Text("Language changes take effect after you reopen NOOP.")
+                Text("Language changes take effect after you reopen Opmax.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, NoopMetrics.space1)
+                    .padding(.top, OpmaxMetrics.space1)
                 rowDivider
                 // #1821: sits with Language rather than in Units because it is an app-owned display
                 // CONVENTION, not a unit of measurement — and like Language it offers "System default",
@@ -1197,7 +1197,7 @@ struct SettingsView: View {
                 }
                 rowDivider   // #79: the segmented rows sat flush against each other (missing separator)
                 FormRow(label: "Chart colours") {
-                    // Default = NOOP's clean metric ramps; Classic = the throwback red→amber→green
+                    // Default = Opmax's clean metric ramps; Classic = the throwback red→amber→green
                     // readiness scale (cool→hot zones, green→red stress). Both schemes.
                     Picker("Chart colours", selection: $chartStyleRaw) {
                         ForEach(ChartStyle.allCases) { style in
@@ -1276,11 +1276,11 @@ struct SettingsView: View {
                 #endif
 
                 rowDivider
-                // MARK: Reduce motion in NOOP — pose every looping animation still and stop the tilt
+                // MARK: Reduce motion in Opmax — pose every looping animation still and stop the tilt
                 // sensor, WITHOUT requiring system Low Power Mode. Off by default; system Reduce Motion
                 // and Low Power Mode already force the same behaviour, this is the third, in-app signal.
                 Toggle(isOn: $quietMotion) {
-                    Text("Reduce motion in NOOP")
+                    Text("Reduce motion in Opmax")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
@@ -1406,7 +1406,7 @@ struct SettingsView: View {
         SettingsSection(
             icon: "antenna.radiowaves.left.and.right",
             title: "Strap",
-            blurb: "NOOP pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud."
+            blurb: "Opmax pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud."
         ) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 12) {
@@ -1422,12 +1422,12 @@ struct SettingsView: View {
                 Text(strapStatusDetail)
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
-                HStack(spacing: NoopMetrics.space3) {
-                    NoopButton("Re-scan", systemImage: "arrow.clockwise", kind: .primary) {
+                HStack(spacing: OpmaxMetrics.space3) {
+                    OpmaxButton("Re-scan", systemImage: "arrow.clockwise", kind: .primary) {
                         model.scan()
                     }
 
-                    NoopButton("Disconnect", systemImage: "xmark.circle", kind: .secondary) {
+                    OpmaxButton("Disconnect", systemImage: "xmark.circle", kind: .secondary) {
                         model.disconnect()
                     }
                     .disabled(!live.connected && !live.bonded)
@@ -1446,7 +1446,7 @@ struct SettingsView: View {
                         Task {
                             let extra = await DebugDataDiagnostics.dynamicLines(repo: model.repo)
                             FileExport.exportText(live.exportableLogText(extraHeaderLines: extra),
-                                                  suggestedName: FileExport.timestampedName("noop-strap-log", ext: "txt"))
+                                                  suggestedName: FileExport.timestampedName("opmax-strap-log", ext: "txt"))
                         }
                     }
                     .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
@@ -1480,19 +1480,19 @@ struct SettingsView: View {
             Text("Current: \(live.advertisingName ?? "—")")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
-            HStack(spacing: NoopMetrics.space3) {
+            HStack(spacing: OpmaxMetrics.space3) {
                 TextField("New strap name", text: $strapNameDraft)
                     .textFieldStyle(.plain)
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .padding(.horizontal, NoopMetrics.space3)
+                    .padding(.horizontal, OpmaxMetrics.space3)
                     .padding(.vertical, 9)
                     .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(StrandPalette.hairline, lineWidth: 1))
                     .disableAutocorrection(true)
                     .accessibilityLabel("New strap name")
-                NoopButton("Rename", systemImage: "pencil", kind: .primary) {
+                OpmaxButton("Rename", systemImage: "pencil", kind: .primary) {
                     model.ble.renameStrap(strapNameDraft)
                 }
                 .disabled(strapNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -1559,7 +1559,7 @@ struct SettingsView: View {
     /// `noop.hrvBaselineEpoch` and `noop.recoveryBaselineEpoch` settings the recovery engine reads, then
     /// kicks a recompute the same way the sleep-edit path does (analyzeRecent → refresh). History stays.
     #if os(iOS)
-    /// NOOP's live notifications — its Live Activities, on the Lock Screen and in the Dynamic Island — one switch
+    /// Opmax's live notifications — its Live Activities, on the Lock Screen and in the Dynamic Island — one switch
     /// each: the live heart rate, a Lift Log session, a strap sync. These three are every Live Activity the app has.
     /// A switch only decides whether its notification is SHOWN: the heart rate is still measured, recorded and
     /// scored, a session still runs and buzzes, a sync still runs, with any of them off.
@@ -1567,9 +1567,9 @@ struct SettingsView: View {
         SettingsSection(
             icon: "bell.badge",
             title: "Live notifications",
-            blurb: "Shown on the Lock Screen and in the Dynamic Island. A switch only hides one: NOOP still measures and records everything."
+            blurb: "Shown on the Lock Screen and in the Dynamic Island. A switch only hides one: Opmax still measures and records everything."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 liveNotificationSwitch("Live heart rate", isOn: $liveActivityEnabled,
                                        detail: "While the strap is connected.")
                 rowDivider
@@ -1577,14 +1577,14 @@ struct SettingsView: View {
                                        detail: "Your set, rest and heart rate, and the Lock Screen light-up on a double-tap.")
                 rowDivider
                 liveNotificationSwitch("Strap sync", isOn: $syncLiveActivityEnabled,
-                                       detail: "Progress while NOOP pulls history from the strap.")
+                                       detail: "Progress while Opmax pulls history from the strap.")
             }
         }
     }
 
     private func liveNotificationSwitch(_ title: LocalizedStringKey, isOn: Binding<Bool>,
                                         detail: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.space1) {
             Toggle(isOn: isOn) {
                 Text(title)
                     .font(StrandFont.subhead)
@@ -1606,8 +1606,8 @@ struct SettingsView: View {
             title: "Recovery",
             blurb: "Your Charge score learns a personal baseline from your heart-rate variability, resting heart rate and more over time. If a bad first week set it off, you can re-learn it from tonight. Your history stays."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
-                NoopButton("Recalibrate Charge baseline", systemImage: "arrow.triangle.2.circlepath", kind: .secondary) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
+                OpmaxButton("Recalibrate Charge baseline", systemImage: "arrow.triangle.2.circlepath", kind: .secondary) {
                     showRecalibrateConfirm = true
                 }
 
@@ -1632,7 +1632,7 @@ struct SettingsView: View {
             await model.repo.refresh()
         }
         backupAlertTitle = String(localized: "Charge baseline recalibrating")
-        backupAlertMessage = String(localized: "NOOP will re-learn your baseline from tonight's data onward. Your history is kept, and it takes a few nights to settle.")
+        backupAlertMessage = String(localized: "Opmax will re-learn your baseline from tonight's data onward. Your history is kept, and it takes a few nights to settle.")
         showBackupAlert = true
     }
 
@@ -1674,7 +1674,7 @@ struct SettingsView: View {
             title: "Features",
             blurb: "Optional trackers, off by default. Turn them on to add their cards. Everything stays on \(Platform.deviceNounPhrase)."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space2 + 2) {
                 Toggle(isOn: $hydrationEnabled) {
                     Text("Hydration tracking")
                         .font(StrandFont.subhead)
@@ -1690,7 +1690,7 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 #if os(iOS)
-                Text("Also imports water from Apple Health when connected and allowed to read water data. Drinks logged in NOOP are not written to Apple Health.")
+                Text("Also imports water from Apple Health when connected and allowed to read water data. Drinks logged in Opmax are not written to Apple Health.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1707,7 +1707,7 @@ struct SettingsView: View {
                 .tint(StrandPalette.accent)
                 .accessibilityHint("Offers to save a workout when it spots sustained elevated heart rate")
 
-                Text("After a sync, NOOP looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions but keeps your existing workout history. Deliberately conservative, so the odd workout may be missed. On \(Platform.deviceNounPhrase) only.")
+                Text("After a sync, Opmax looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions but keeps your existing workout history. Deliberately conservative, so the odd workout may be missed. On \(Platform.deviceNounPhrase) only.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1761,9 +1761,9 @@ struct SettingsView: View {
         SettingsSection(
             icon: "arrow.triangle.2.circlepath",
             title: "Sync",
-            blurb: "How NOOP behaves while it pulls stored history from your strap."
+            blurb: "How Opmax behaves while it pulls stored history from your strap."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2 + 2) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space2 + 2) {
                 Toggle(isOn: $syncKeepScreenOn) {
                     Text("Keep screen on while syncing")
                         .font(StrandFont.subhead)
@@ -1773,7 +1773,7 @@ struct SettingsView: View {
                 .tint(StrandPalette.accent)
                 .accessibilityHint("Stops the screen locking while your strap's history syncs")
 
-                Text("Holds the screen awake while NOOP pulls stored history from your strap, so you can watch a long sync finish without the phone locking. Only applies while a sync is running and NOOP is open. The screen sleeps normally the rest of the time. It uses a bit more battery while the screen stays on.")
+                Text("Holds the screen awake while Opmax pulls stored history from your strap, so you can watch a long sync finish without the phone locking. Only applies while a sync is running and Opmax is open. The screen sleeps normally the rest of the time. It uses a bit more battery while the screen stays on.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1792,9 +1792,9 @@ struct SettingsView: View {
         SettingsSection(
             icon: "waveform.path.ecg",
             title: "HRV",
-            blurb: "Tune how NOOP captures and windows your heart-rate-variability reading."
+            blurb: "Tune how Opmax captures and windows your heart-rate-variability reading."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 // MARK: Continuous HRV capture — keep the dense beat-to-beat (R-R) stream armed 24/7.
                 Toggle(isOn: $continuousHrvEnabled) {
                     Text("Continuous HRV capture")
@@ -1804,7 +1804,7 @@ struct SettingsView: View {
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
                 .onChangeCompat(of: continuousHrvEnabled) { on in model.ble.setKeepRealtimeForData(on) }
-                Text("Keeps the detailed beat-to-beat heart-rate stream running all day and night, not just while a live screen is open, so NOOP captures much more for overnight HRV, recovery and sleep. Uses more battery: your strap streams heart rate continuously while connected.")
+                Text("Keeps the detailed beat-to-beat heart-rate stream running all day and night, not just while a live screen is open, so Opmax captures much more for overnight HRV, recovery and sleep. Uses more battery: your strap streams heart rate continuously while connected.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1827,7 +1827,7 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                // HRV window (#141) — Whole night (NOOP's long-standing value) or DEEP sleep only
+                // HRV window (#141) — Whole night (Opmax's long-standing value) or DEEP sleep only
                 // (WHOOP-style, reads lower). Unlike the Effort scale this CHANGES the number, so a switch
                 // re-scores + re-baselines (like a sleep edit).
                 FormRow(label: "HRV window") {
@@ -1848,7 +1848,7 @@ struct SettingsView: View {
                         Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() }
                     }
                 }
-                Text("Whole night is NOOP's default measure; Deep sleep pools HRV over slow-wave sleep only, reading lower and matching WHOOP. Switching re-scores your recent nights over the new window and takes effect right away once you have a few nights of data.")
+                Text("Whole night is Opmax's default measure; Deep sleep pools HRV over slow-wave sleep only, reading lower and matching WHOOP. Switching re-scores your recent nights over the new window and takes effect right away once you have a few nights of data.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1880,7 +1880,7 @@ struct SettingsView: View {
             title: "Experimental · Liquid Today",
             blurb: "A redesigned Today screen in the new liquid language: the scores as living liquid, a time-of-day sky, and a calmer layout. Same numbers, new look."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 Toggle(isOn: $liquidTodayEnabled) {
                     Text("Liquid Today (prototype)")
                         .font(StrandFont.subhead)
@@ -1906,7 +1906,7 @@ struct SettingsView: View {
             title: "Experimental · Live Sessions",
             blurb: "A one-tap guarded workout: the strap watches your heart rate against a band gated on today's Charge, and only ever buzzes to correct course. Silence means you're on track."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 Toggle(isOn: $liveSessionsBeta) {
                     Text("Live Sessions (beta)")
                         .font(StrandFont.subhead)
@@ -1930,9 +1930,9 @@ struct SettingsView: View {
         SettingsSection(
             icon: "bed.double.fill",
             title: "Sleep staging",
-            blurb: "How NOOP splits a night into light / deep / REM. The V2 recipe is the default; turn it off to fall back to the older V1 staging."
+            blurb: "How Opmax splits a night into light / deep / REM. The V2 recipe is the default; turn it off to fall back to the older V1 staging."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 Toggle(isOn: $experimentalSleepV2Enabled) {
                     Text("Sleep staging (V2)")
                         .font(StrandFont.subhead)
@@ -1978,7 +1978,7 @@ struct SettingsView: View {
             title: "Experimental · Blood Oxygen",
             blurb: "Surfaces a device-conditional, unverified SpO₂ estimate in the Blood Oxygen tile when no calibrated reading exists."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 Toggle(isOn: $spo2CandidateDisplayEnabled) {
                     Text("Blood Oxygen: strap estimate (WHOOP 5/MG, Oura)")
                         .font(StrandFont.subhead)
@@ -2011,7 +2011,7 @@ struct SettingsView: View {
             title: "Experimental · Oura ring all-day heart rate",
             blurb: "Oura ring only. Keeps your ring measuring heart rate through the day, standing it down only for your night. A WHOOP strap is not affected."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 Toggle(isOn: $ouraAllDayLiveHREnabled) {
                     Text("Oura ring: all-day heart rate & HRV")
                         .font(StrandFont.subhead)
@@ -2019,7 +2019,7 @@ struct SettingsView: View {
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
-                Text("Your Oura ring only measures daytime heart rate while NOOP keeps it in that mode, and NOOP stops asking whenever the screen has been off for five minutes — which protects the ring's own sleep tracking at night, but also leaves a pocketed phone's day blank on the Heart Rate and HRV charts. On, NOOP keeps asking through the day and stops only for your usual night, learned from your sleep history (an hour before your typical bedtime to an hour after your usual wake), so the night is unchanged. Costs ring battery: the ring runs its own optical sensor all day. Until enough nights are learned it behaves as if off. Off by default.")
+                Text("Your Oura ring only measures daytime heart rate while Opmax keeps it in that mode, and Opmax stops asking whenever the screen has been off for five minutes — which protects the ring's own sleep tracking at night, but also leaves a pocketed phone's day blank on the Heart Rate and HRV charts. On, Opmax keeps asking through the day and stops only for your usual night, learned from your sleep history (an hour before your typical bedtime to an hour after your usual wake), so the night is unchanged. Costs ring battery: the ring runs its own optical sensor all day. Until enough nights are learned it behaves as if off. Off by default.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2029,23 +2029,23 @@ struct SettingsView: View {
 
     // MARK: - Diagnostics (every model)
 
-    /// Raw-sensor CSV export — a read-only diagnostic over the decoded streams NOOP already stores
+    /// Raw-sensor CSV export — a read-only diagnostic over the decoded streams Opmax already stores
     /// (HR, R-R, motion, steps, PPG-HR, SpO₂, skin temp, resp, events). Split out of the 5/MG card so it
     /// stays visible on EVERY model (#22): a WHOOP 4.0 owner still needs this to share decoded data.
     private var rawSensorDiagnosticsCard: some View {
         SettingsSection(
             icon: "doc.text.magnifyingglass",
             title: "Diagnostics",
-            blurb: "A read-only export of the decoded sensor streams NOOP already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded."
+            blurb: "A read-only export of the decoded sensor streams Opmax already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.rowSpacing) {
                 // MARK: Export raw sensor data (CSV) — a read-only diagnostic over the decoded streams
-                // NOOP already stores (HR, R-R, motion, steps, PPG-HR, SpO₂, skin temp, resp, events).
+                // Opmax already stores (HR, R-R, motion, steps, PPG-HR, SpO₂, skin temp, resp, events).
                 Button {
                     exportRawSensorCSV()
                 } label: {
                     if rawCsvBusy {
-                        HStack(spacing: NoopMetrics.space1 + 2) {
+                        HStack(spacing: OpmaxMetrics.space1 + 2) {
                             ProgressView().controlSize(.small)
                             Text("Exporting…")
                         }
@@ -2053,12 +2053,12 @@ struct SettingsView: View {
                         Label("Export raw sensor data (CSV)", systemImage: "square.and.arrow.up")
                     }
                 }
-                .buttonStyle(NoopButtonStyle(.secondary))
+                .buttonStyle(OpmaxButtonStyle(.secondary))
                 .disabled(rawCsvBusy)
 
                 #if os(macOS)
                 if let url = lastRawCsvURL {
-                    NoopButton("Reveal in Finder", systemImage: "folder", kind: .secondary) {
+                    OpmaxButton("Reveal in Finder", systemImage: "folder", kind: .secondary) {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     }
                 }
@@ -2149,22 +2149,22 @@ struct SettingsView: View {
         SettingsSection(
             icon: "externaldrive.fill",
             title: "Backup & restore",
-            blurb: "Move all your NOOP data to another machine. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces \(Platform.deviceNounPhrase)'s data with a backup."
+            blurb: "Move all your Opmax data to another machine. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces \(Platform.deviceNounPhrase)'s data with a backup."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space4) {
                 // Three labelled buttons must share a narrow iPhone row without wrapping mid-word
                 // (the labels otherwise broke to one character per line). Equal width + shrink-to-fit
                 // keeps each on a single line. On iPhone the SF Symbol icons were the main space-thief
                 // (~90pt/button) and there's no room for them in a 3-up row, so we drop to icon-less
                 // text there; macOS is wide enough to keep the icons. No trailing Spacer/ProgressView
                 // inside this HStack — either would steal a share of the equal-width row. (#188)
-                HStack(spacing: NoopMetrics.space3) {
+                HStack(spacing: OpmaxMetrics.space3) {
                     Button {
                         runExport()
                     } label: {
                         backupButtonLabel(String(localized: "Export…"), systemImage: "square.and.arrow.up")
                     }
-                    .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                    .buttonStyle(OpmaxButtonStyle(.primary, fullWidth: true))
                     .disabled(backupBusy)
 
                     Button {
@@ -2172,7 +2172,7 @@ struct SettingsView: View {
                     } label: {
                         backupButtonLabel(String(localized: "Import…"), systemImage: "square.and.arrow.down")
                     }
-                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                    .buttonStyle(OpmaxButtonStyle(.secondary, fullWidth: true))
                     .disabled(backupBusy)
 
                     Button {
@@ -2180,12 +2180,12 @@ struct SettingsView: View {
                     } label: {
                         backupButtonLabel(String(localized: "Export CSV…"), systemImage: "tablecells")
                     }
-                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                    .buttonStyle(OpmaxButtonStyle(.secondary, fullWidth: true))
                     .disabled(backupBusy)
                 }
 
                 if backupBusy {
-                    HStack(spacing: NoopMetrics.space2) {
+                    HStack(spacing: OpmaxMetrics.space2) {
                         ProgressView().controlSize(.small)
                         Text("Working…")
                             .font(StrandFont.footnote)
@@ -2198,13 +2198,13 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .font(.system(size: 13))
                         .accessibilityHidden(true)
-                    Text("Importing overwrites everything currently on \(Platform.deviceNounPhrase). Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac, iPhone, or Android. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.")
+                    Text("Importing overwrites everything currently on \(Platform.deviceNounPhrase). Your old data is kept in a side file just in case. Opmax needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into Opmax on Mac, iPhone, or Android. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                // #644: .noopbak is a plain ZIP, not an encrypted container — anyone who gets the file
+                // #644: .opmaxbak is a plain ZIP, not an encrypted container — anyone who gets the file
                 // can open it in any archive tool. Say so plainly next to the Export button, rather than
                 // let people assume the file itself is protected once it leaves the device (e.g. dropped
                 // into a cloud-synced folder).
@@ -2247,7 +2247,7 @@ struct SettingsView: View {
     // an icon + text three-up, so it goes icon-less there; macOS keeps the SF Symbol. (#188)
     @ViewBuilder
     private func backupButtonLabel(_ title: String, systemImage: String) -> some View {
-        // The NoopButtonStyle (fullWidth) owns the width + padding; the label just supplies the
+        // The OpmaxButtonStyle (fullWidth) owns the width + padding; the label just supplies the
         // content and the single-line shrink-to-fit so the 3-up iPhone row never wraps mid-word (#188).
         #if os(macOS)
         Label(title, systemImage: systemImage)
@@ -2284,7 +2284,7 @@ struct SettingsView: View {
                 return
             case .exported(let url):
                 backupAlertTitle = String(localized: "CSV exported")
-                backupAlertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.")
+                backupAlertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into Opmax (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.")
                 showBackupAlert = true
             case .failure(let message):
                 backupAlertTitle = String(localized: "Export problem")
@@ -2311,15 +2311,15 @@ struct SettingsView: View {
             let size = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
             let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
             backupAlertTitle = String(localized: "Backup exported")
-            backupAlertMessage = String(localized: "Saved to \(url.lastPathComponent). Your database is \(size), over the \(cap) NOOP restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once.")
+            backupAlertMessage = String(localized: "Saved to \(url.lastPathComponent). Your database is \(size), over the \(cap) Opmax restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once.")
             showBackupAlert = true
         case .restoreTooLarge(let name, let limit):
             let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
-            oversizeRestoreMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
+            oversizeRestoreMessage = String(localized: "\(name) is larger than the \(cap) Opmax restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
             showOversizeRestoreConfirm = true
         case .imported:
             backupAlertTitle = String(localized: "Backup imported")
-            backupAlertMessage = String(localized: "Your data has been restored. Quit and reopen NOOP for it to take effect.")
+            backupAlertMessage = String(localized: "Your data has been restored. Quit and reopen Opmax for it to take effect.")
             showBackupAlert = true
         case .failure(let message):
             backupAlertTitle = String(localized: "Backup problem")
@@ -2340,32 +2340,32 @@ struct SettingsView: View {
         SettingsSection(
             icon: "info.circle.fill",
             title: "About",
-            blurb: "NOOP: all your data, none of the cloud."
+            blurb: "Opmax: all your data, none of the cloud."
         ) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 10) {
-                    Text("NOOP")
+                    Text("Opmax")
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
                     StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)
                     Spacer()
-                    NoopButton("What's new", systemImage: "sparkles", kind: .secondary) {
+                    OpmaxButton("What's new", systemImage: "sparkles", kind: .secondary) {
                         showWhatsNew = true
                     }
                 }
 
-                // How NOOP works — the plain-English primer: how sleep is sorted, how scores +
+                // How Opmax works — the plain-English primer: how sleep is sorted, how scores +
                 // calibration work, what recording means, and where the provenance badges come
                 // from. The "?" entry point to the four-section explainability primer.
                 Button {
-                    showHowNoopWorks = true
+                    showHowOpmaxWorks = true
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "questionmark.circle")
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("How NOOP works")
+                            Text("How Opmax works")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
                             Text("Sleep sorting, scores, recording, and where your numbers come from.")
@@ -2382,7 +2382,7 @@ struct SettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(LiquidPressStyle())
-                .accessibilityLabel("How NOOP works")
+                .accessibilityLabel("How Opmax works")
 
                 // How your scores work — the honest explainer for Charge / Effort / Rest and the
                 // confidence labels. Always reachable here, mirroring the "What's new" affordance.
@@ -2413,7 +2413,7 @@ struct SettingsView: View {
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("How your scores work")
 
-                // About Apple Watch data: the honest capability/confidence page for running NOOP off
+                // About Apple Watch data: the honest capability/confidence page for running Opmax off
                 // just an Apple Watch (what it's great at, where it's lighter than a strap, why recovery
                 // calibrates, the SpO₂ caveat). Its primary action opens the watch setup + Health
                 // permission flow. Renders the same on macOS and iOS (pure reference content); the setup
@@ -2429,7 +2429,7 @@ struct SettingsView: View {
                             Text("About Apple Watch data")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Use NOOP with just an Apple Watch. What it's great at, and where it's lighter than a strap.")
+                            Text("Use Opmax with just an Apple Watch. What it's great at, and where it's lighter than a strap.")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -2459,7 +2459,7 @@ struct SettingsView: View {
                             Text("Storage")
                                 .font(StrandFont.body)
                                 .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Where NOOP's on-device space is going, and a one-tap clean-up.")
+                            Text("Where Opmax's on-device space is going, and a one-tap clean-up.")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -2485,8 +2485,8 @@ struct SettingsView: View {
 
                 // Check for updates — a single, user-initiated read of GitHub's public releases API.
                 // No background polling, no auto-update; sends nothing about you, just reads the version.
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    HStack(spacing: NoopMetrics.space2 + 2) {
+                VStack(alignment: .leading, spacing: OpmaxMetrics.space2) {
+                    HStack(spacing: OpmaxMetrics.space2 + 2) {
                         Button {
                             // Compare the ACTUAL installed bundle version against GitHub's latest, not the
                             // hand-maintained AppChangelog.currentVersion (which drifts stale and told v7
@@ -2494,7 +2494,7 @@ struct SettingsView: View {
                             updateChecker.check(currentVersion: bundleVersionString)
                         } label: {
                             if updateChecker.state == .checking {
-                                HStack(spacing: NoopMetrics.space1 + 2) {
+                                HStack(spacing: OpmaxMetrics.space1 + 2) {
                                     ProgressView().controlSize(.small)
                                     Text("Checking…")
                                 }
@@ -2502,7 +2502,7 @@ struct SettingsView: View {
                                 Label("Check for updates", systemImage: "arrow.triangle.2.circlepath")
                             }
                         }
-                        .buttonStyle(NoopButtonStyle(.secondary))
+                        .buttonStyle(OpmaxButtonStyle(.secondary))
                         .disabled(updateChecker.state == .checking)
 
                         if case .upToDate(let v) = updateChecker.state {
@@ -2527,7 +2527,7 @@ struct SettingsView: View {
                             Text("Check automatically")
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Once a day, NOOP asks GitHub for the latest version number and puts a note in Updates if there's a newer one. Nothing about you is sent, and it never installs anything.")
+                            Text("Once a day, Opmax asks GitHub for the latest version number and puts a note in Updates if there's a newer one. Nothing about you is sent, and it never installs anything.")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textSecondary)
                         }
@@ -2542,7 +2542,7 @@ struct SettingsView: View {
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.textPrimary)
                                 Spacer()
-                                NoopButton("Download", systemImage: "arrow.down.circle.fill", kind: .primary) {
+                                OpmaxButton("Download", systemImage: "arrow.down.circle.fill", kind: .primary) {
                                     openURL(url)
                                 }
                             }
@@ -2575,8 +2575,8 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
 
-                // Project home — NOOP's code, releases, issues and wiki live on GitHub.
-                Link(destination: URL(string: "https://github.com/ryanbr/noop")!) {
+                // Project home — Opmax's code, releases, issues and wiki live on GitHub.
+                Link(destination: URL(string: "https://github.com/narphaaa/opmax")!) {
                     HStack(spacing: 10) {
                         Image(systemName: "chevron.left.forwardslash.chevron.right")
                             .foregroundStyle(StrandPalette.accent)
@@ -2600,7 +2600,7 @@ struct SettingsView: View {
                 }
                 .accessibilityLabel("Project home and source code on GitHub")
 
-                Text("A standalone companion for your WHOOP. Everything stays on this device: your history, your live stream, your numbers. Nothing is uploaded. NOOP is an independent, experimental project, not the WHOOP app.")
+                Text("A standalone companion for your WHOOP. Everything stays on this device: your history, your live stream, your numbers. Nothing is uploaded. Opmax is an independent, experimental project, not the WHOOP app.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2611,7 +2611,7 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.statusWarning)
                         .font(.system(size: 13))
                         .accessibilityHidden(true)
-                    Text("NOOP is not a medical device. It is for informational and personal-insight purposes only and is not intended to diagnose, treat, cure or prevent any condition. Talk to a clinician for medical advice.")
+                    Text("Opmax is not a medical device. It is for informational and personal-insight purposes only and is not intended to diagnose, treat, cure or prevent any condition. Talk to a clinician for medical advice.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2689,7 +2689,7 @@ struct SettingsView: View {
         .accessibilityLabel("Diagnostics")
     }
 
-    /// Calm, honest "what to expect running NOOP on iPhone" callout — sideloading reality, re-sign
+    /// Calm, honest "what to expect running Opmax on iPhone" callout — sideloading reality, re-sign
     /// cadence, the unlock-after-reboot (#222) note, background-BLE limits, and beta-iOS caveat. Surfaces
     /// the live sideload-cert expiry when we can read it, with a gentle warning under ~3 days.
     private var iphoneExpectations: some View {
@@ -2700,14 +2700,14 @@ struct SettingsView: View {
                 Image(systemName: "iphone.gen3")
                     .foregroundStyle(StrandPalette.accent)
                     .accessibilityHidden(true)
-                Text("Using NOOP on iPhone")
+                Text("Using Opmax on iPhone")
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
             }
 
             iphoneExpectationLine(String(localized: "This is a sideloaded build, installed outside the App Store. It needs re-signing periodically: roughly every 7 days on a free Apple ID, about a year on a paid developer account."))
-            iphoneExpectationLine(String(localized: "After your iPhone reboots, unlock it once. Until you do, iOS keeps NOOP's files locked (Data Protection), so new history can't be written or synced."))
-            iphoneExpectationLine(String(localized: "Background Bluetooth has OS limits: iOS may pause NOOP when it's not in the foreground, so keep it open while syncing a fresh strap."))
+            iphoneExpectationLine(String(localized: "After your iPhone reboots, unlock it once. Until you do, iOS keeps Opmax's files locked (Data Protection), so new history can't be written or synced."))
+            iphoneExpectationLine(String(localized: "Background Bluetooth has OS limits: iOS may pause Opmax when it's not in the foreground, so keep it open while syncing a fresh strap."))
             iphoneExpectationLine(String(localized: "On a beta version of iOS, things can break that work on the release build."))
 
             if let days = expiry {
@@ -2786,7 +2786,7 @@ enum SettingsDisclosureDefaults {
 /// section card itself (the cards it wraps keep their own `SettingsSection` chrome). It's just a
 /// header row + a default-collapsed reveal, modelled on the Test Centre "Advanced" group. Nothing is
 /// removed: collapsed simply means the wrapped sections aren't drawn until the row is tapped open.
-/// A custom header (not SwiftUI's `DisclosureGroup`) is used so it matches NOOP's near-black
+/// A custom header (not SwiftUI's `DisclosureGroup`) is used so it matches Opmax's near-black
 /// instrument look, which the system control's tint and inset don't.
 private struct SettingsDisclosureGroup<Content: View>: View {
     let title: LocalizedStringKey
@@ -2795,11 +2795,11 @@ private struct SettingsDisclosureGroup<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.sectionSpacing) {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
             } label: {
-                HStack(alignment: .center, spacing: NoopMetrics.space3) {
+                HStack(alignment: .center, spacing: OpmaxMetrics.space3) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
                             .font(StrandFont.title2)
@@ -2810,7 +2810,7 @@ private struct SettingsDisclosureGroup<Content: View>: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.leading)
                     }
-                    Spacer(minLength: NoopMetrics.space2)
+                    Spacer(minLength: OpmaxMetrics.space2)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -2843,11 +2843,11 @@ private struct SettingsSection<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        StrandCard(padding: NoopMetrics.space5) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+        StrandCard(padding: OpmaxMetrics.space5) {
+            VStack(alignment: .leading, spacing: OpmaxMetrics.space4) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Settings").strandOverline()
-                    HStack(spacing: NoopMetrics.space2 + 2) {
+                    HStack(spacing: OpmaxMetrics.space2 + 2) {
                         Image(systemName: icon)
                             .foregroundStyle(StrandPalette.accent)
                             .accessibilityHidden(true)
@@ -2937,7 +2937,7 @@ private struct DiagnosticsSheet: View {
                     Label("Copy", systemImage: "doc.on.doc")
                         .frame(minWidth: 120)
                 }
-                .buttonStyle(NoopButtonStyle(.primary))
+                .buttonStyle(OpmaxButtonStyle(.primary))
                 .disabled(lines.isEmpty)
             }
             .padding(16)
@@ -3023,7 +3023,7 @@ struct StepsCalibrationSheet: View {
             header
             Divider().overlay(StrandPalette.hairline)
             ScrollView {
-                VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+                VStack(alignment: .leading, spacing: OpmaxMetrics.sectionSpacing) {
                     explainerCard
                     if strapHasNoMotion { noMotionNote }
                     currentFitCard
@@ -3043,7 +3043,7 @@ struct StepsCalibrationSheet: View {
         .frame(width: 560, height: 680)
         #else
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .noopSheetPresentation(largeFirst: true)
+        .opmaxSheetPresentation(largeFirst: true)
         #endif
         .background(StrandPalette.surfaceBase)
         .task { await loadIfNeeded() }
@@ -3080,28 +3080,28 @@ struct StepsCalibrationSheet: View {
             Button(action: onClose) {
                 Text("Done").frame(minWidth: 120)
             }
-            .buttonStyle(NoopButtonStyle(.primary))
+            .buttonStyle(OpmaxButtonStyle(.primary))
             .keyboardShortcut(.defaultAction)
         }
-        .padding(NoopMetrics.space4)
+        .padding(OpmaxMetrics.space4)
     }
 
     // MARK: Cards
 
     /// The honest "it's an estimate, not a step counter" framing — reused verbatim from the engine doc.
     private var explainerCard: some View {
-        NoopCard {
+        OpmaxCard {
             VStack(alignment: .leading, spacing: 10) {
                 Label("How this works", systemImage: "figure.walk.motion")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(is5MG
-                     ? String(localized: "NOOP estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.")
-                     : String(localized: "NOOP estimates your steps from your WHOOP's motion, calibrated to your phone's step count. It's an estimate, not a step counter. A WHOOP 4.0 doesn't transmit steps."))
+                     ? String(localized: "Opmax estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.")
+                     : String(localized: "Opmax estimates your steps from your WHOOP's motion, calibrated to your phone's step count. It's an estimate, not a step counter. A WHOOP 4.0 doesn't transmit steps."))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("On the days your phone also counted steps, NOOP learns how much your motion maps to steps, then applies that to the strap-only days. The more matching days it has, the more it trusts the estimate.")
+                Text("On the days your phone also counted steps, Opmax learns how much your motion maps to steps, then applies that to the strap-only days. The more matching days it has, the more it trusts the estimate.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3117,7 +3117,7 @@ struct StepsCalibrationSheet: View {
     /// motion once the experimental deep-data unlock is ON — so on a 5/MG the honest advice is "turn that on
     /// and reconnect", not "wait for a sync" (which never comes). Imports don't supply strap motion either.
     private var noMotionNote: some View {
-        NoopCard(tint: StrandPalette.metricAmber) {
+        OpmaxCard(tint: StrandPalette.metricAmber) {
             VStack(alignment: .leading, spacing: 10) {
                 Label("No motion synced yet", systemImage: "antenna.radiowaves.left.and.right.slash")
                     .font(StrandFont.headline)
@@ -3137,26 +3137,26 @@ struct StepsCalibrationSheet: View {
     /// The "why it's empty" line — a 5/MG needs the deep-data unlock before it streams motion at all.
     private var noMotionLead: String {
         if is5MG {
-            return String(localized: "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep NOOP connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs.")
+            return String(localized: "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep Opmax connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs.")
         }
-        return String(localized: "We're not seeing any motion from your strap yet. Steps are estimated from your WHOOP's banked motion history, so your strap needs to sync that history before NOOP has anything to count.")
+        return String(localized: "We're not seeing any motion from your strap yet. Steps are estimated from your WHOOP's banked motion history, so your strap needs to sync that history before Opmax has anything to count.")
     }
 
     /// The "what to do" line — 5/MG points at the deep-data toggle (unless it's already on, then just sync).
     private var noMotionAction: String {
         if is5MG && !deepDataEnabled {
-            return String(localized: "Open NOOP near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required.")
+            return String(localized: "Open Opmax near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required.")
         }
         if is5MG {
-            return String(localized: "Deep data is on — open NOOP near your strap and let it sync its motion history (a full first-run sync can take a while). Once a day or two of motion lands, your step estimate and the calibration below fill in.")
+            return String(localized: "Deep data is on — open Opmax near your strap and let it sync its motion history (a full first-run sync can take a while). Once a day or two of motion lands, your step estimate and the calibration below fill in.")
         }
-        return String(localized: "Open NOOP near your strap and let it catch up (a full history sync can take a while on first run). Once a day or two of motion lands, your step estimate and the calibration below will start to fill in.")
+        return String(localized: "Open Opmax near your strap and let it catch up (a full history sync can take a while on first run). Once a day or two of motion lands, your step estimate and the calibration below will start to fill in.")
     }
 
     /// The current calibration read-out: coefficient, sample days, and a Low/Medium/High confidence —
     /// or, if nothing's fit yet and no manual value is set, an honest "what we still need" prompt.
     private var currentFitCard: some View {
-        NoopCard(tint: StrandPalette.accent) {
+        OpmaxCard(tint: StrandPalette.accent) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Current calibration").strandOverline()
                 if profile.stepsCalibrationCoefficient > 0 || profile.stepsManualCoefficient > 0 {
@@ -3208,7 +3208,7 @@ struct StepsCalibrationSheet: View {
                         .headline)
                         .font(StrandFont.bodyNumber)
                         .foregroundStyle(StrandPalette.accent)
-                    Text("These are the days where your phone also counted steps, so NOOP can learn how your motion maps to steps. Or set the coefficient manually below.")
+                    Text("These are the days where your phone also counted steps, so Opmax can learn how your motion maps to steps. Or set the coefficient manually below.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -3221,11 +3221,11 @@ struct StepsCalibrationSheet: View {
     /// The accuracy table: recent days that have BOTH an estimate and a phone count, side by side, so the
     /// user can SEE how close the estimate runs. Empty until enough both-have days exist.
     private var comparisonCard: some View {
-        NoopCard {
+        OpmaxCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Estimated vs your phone").strandOverline()
                 if comparison.isEmpty {
-                    Text("No days yet where both NOOP and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
+                    Text("No days yet where both Opmax and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -3274,7 +3274,7 @@ struct StepsCalibrationSheet: View {
     /// Manual override: a slider bound to a draft, committed on release, with a live preview of what a
     /// typical recent day would estimate at the chosen coefficient. 0 returns to auto-fit.
     private var manualAdjustCard: some View {
-        NoopCard {
+        OpmaxCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Adjust manually").strandOverline()
                 Text("Override the automatic fit with your own steps-per-motion value. Useful if your phone has no step history to learn from, or the estimate runs consistently high or low. Set it back to auto by dragging to the far left.")
@@ -3423,7 +3423,7 @@ private struct FormRow<Control: View>: View {
     @ViewBuilder var control: () -> Control
 
     var body: some View {
-        HStack(alignment: .center, spacing: NoopMetrics.space4) {
+        HStack(alignment: .center, spacing: OpmaxMetrics.space4) {
             Text(label)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -3460,7 +3460,7 @@ private struct FormRow<Control: View>: View {
 private extension Color {
     /// sRGB hex (`#RRGGBB`) for persisting a `ColorPicker` selection into `AccentColor.customHexKey`.
     /// Falls back to nil if the colour can't resolve to sRGB (the caller then keeps the default).
-    var noopAccentHex: String? {
+    var opmaxAccentHex: String? {
         #if os(iOS)
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         guard UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a) else { return nil }

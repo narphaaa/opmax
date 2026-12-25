@@ -15,8 +15,8 @@ final class SkinTempSourceTests: XCTestCase {
     func testAbsoluteSourceFollowsTheColumnUsedForEachDay() {
         let rows = [
             row("2026-09-27", source: .whoopImport, deviation: 34.37),
-            row("2026-09-27", source: .noopComputed, absolute: 35.65),
-            row("2026-09-28", source: .noopComputed, absolute: 35.69),
+            row("2026-09-27", source: .opmaxComputed, absolute: 35.65),
+            row("2026-09-28", source: .opmaxComputed, absolute: 35.69),
             row("2026-09-29", source: .whoopImport, deviation: 34.12),
         ]
         let sources = skinTempSourceByDay(rows, leadsAbsolute: true)
@@ -30,7 +30,7 @@ final class SkinTempSourceTests: XCTestCase {
     func testDeviationSourceDoesNotInheritAnAbsoluteOrAppleRow() {
         let rows = [
             row("2026-09-27", source: .whoopImport, deviation: 34.37),
-            row("2026-09-27", source: .noopComputed, deviation: 0.32),
+            row("2026-09-27", source: .opmaxComputed, deviation: 0.32),
             row("2026-09-28", source: .appleHealth, deviation: 0.14),
             row("2026-09-29", source: .localCache, deviation: -0.21),
         ]

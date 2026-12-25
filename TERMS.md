@@ -16,7 +16,7 @@ remove it.
 
 ## 1. What Opmax is — and who provides it
 
-Opmax is a free, independent, **non-commercial** application for Android, built on NOOP, that pairs directly
+Opmax is a free, independent, **non-commercial** application for Android, built on Opmax, that pairs directly
 with a WHOOP® strap you own over Bluetooth and stores your data **only on your own device**. There is
 no Opmax server, no Opmax account, and no telemetry — the maintainers cannot see your data and never
 receive it.
@@ -114,7 +114,7 @@ statements **individually** before you can continue. By ticking each box you con
   subscription, device, or warranty, and that it may breach WHOOP's Terms of Service;
 - **you understand Opmax is unofficial and experimental, provided free and "as is" with no warranty,
   and is not a medical device or medical advice;** and
-- **to the fullest extent the law allows, you will not hold the maintainers or contributors, or those of NOOP, liable**
+- **to the fullest extent the law allows, you will not hold the maintainers or contributors, or those of Opmax, liable**
   for any loss or damage arising from your use of it, beyond what §6 preserves.
 
 You also confirm that you have read and accept §1–§6. Opmax records, on your device, the version you

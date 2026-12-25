@@ -2,7 +2,7 @@ import XCTest
 @testable import StrandDesign
 
 /// Pins the custom-background pref contract (#custom-background): the three pref-key strings and the
-/// four `BackgroundFillMode` rawValues must stay byte-identical to the Kotlin `NoopPrefs` /
+/// four `BackgroundFillMode` rawValues must stay byte-identical to the Kotlin `OpmaxPrefs` /
 /// `BackgroundFillMode` twins (`BackgroundImagePrefsParityTest`) — a drift on either platform would
 /// read a different value out of the same UserDefaults/SharedPreferences key.
 final class BackgroundImagePrefsTests: XCTestCase {

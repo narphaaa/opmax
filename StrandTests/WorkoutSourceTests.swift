@@ -17,7 +17,7 @@ final class WorkoutSourceTests: XCTestCase {
 
     // MARK: - classify
 
-    func testClassifyOrdersNoopBeforeWhoop() {
+    func testClassifyOrdersOpmaxBeforeWhoop() {
         // "my-whoop-noop" contains "whoop" — the -noop suffix MUST win, else a detected bout
         // would be classified as an imported WHOOP row and become un-dismissable.
         XCTAssertEqual(WorkoutSource.classify("my-whoop-noop"), .detected)

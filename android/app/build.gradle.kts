@@ -19,7 +19,7 @@ val requestedReleaseBuild = gradle.startParameter.taskNames.any {
 }
 
 android {
-    namespace = "com.noop"
+    namespace = "com.opmax"
     compileSdk = 35
 
     defaultConfig {
@@ -63,7 +63,7 @@ android {
         }
         release {
             // Shipped UNMINIFIED for reliability. R8 minification crashes this app at runtime: full-mode
-            // over-strips reflective paths, and even with full-mode OFF + broad keeps (com.noop.** +
+            // over-strips reflective paths, and even with full-mode OFF + broad keeps (com.opmax.** +
             // Tink/Worker/ViewModel) a minified build STILL died right after the terms gate on a real
             // device — a library reflective path we couldn't pin without a device to trace. Offline app,
             // a ~18 MB APK is fine. Re-enabling minify needs the exact crash trace + device verification.

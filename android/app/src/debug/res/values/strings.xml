@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Fork-only (noop-staging): debug builds are the testing/staging app. The package is already
+  Fork-only (opmax-staging): debug builds are the testing/staging app. The package is already
   app.opmax.debug (debug applicationIdSuffix), so it installs ALONGSIDE the real Opmax
   (app.opmax) with its own data. This override gives it a distinct launcher name so the two
   are tellable apart on the home screen. Build-type source set wins over main/flavor, so

@@ -200,7 +200,7 @@ final class MetricsCacheTests: XCTestCase {
         XCTAssertTrue(rows[0].userEdited, "session is now flagged user-edited")
     }
 
-    func testSetSleepWakeTimeNoopWhenSessionMissing() async throws {
+    func testSetSleepWakeTimeOpmaxWhenSessionMissing() async throws {
         let store = try await WhoopStore.inMemory()
         let changed = try await store.applySleepEdit(deviceId: "devA", detectedStartTs: 9999, newStartTs: 9999, newEndTs: 4200)
         XCTAssertEqual(changed, 0, "no matching session → no rows changed")
@@ -290,7 +290,7 @@ final class MetricsCacheTests: XCTestCase {
     /// Guard: the self-heal must NEVER rewrite an un-edited night (those are already freely re-derivable on
     /// every recompute — touching them is out of scope and would risk clobbering a good import). Scoped to
     /// `userEdited = 1`, so an un-edited row is a no-op.
-    func testUpdateSleepStagesIsNoopOnUneditedRow() async throws {
+    func testUpdateSleepStagesIsOpmaxOnUneditedRow() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertSleepSessions(
             [CachedSleepSession(startTs: 1000, endTs: 5000, efficiency: 0.9,
@@ -399,7 +399,7 @@ final class MetricsCacheTests: XCTestCase {
 
     /// `insertManualSleepSession` is purely additive: a conflicting onset is a no-op, so it can never
     /// clobber an existing detected/edited session that happens to share that exact onset second.
-    func testInsertManualNapIsNoopOnConflictingOnset() async throws {
+    func testInsertManualNapIsOpmaxOnConflictingOnset() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertSleepSessions(
             [CachedSleepSession(startTs: 9000, endTs: 12_000, efficiency: 0.9,

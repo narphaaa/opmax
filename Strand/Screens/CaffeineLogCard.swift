@@ -4,7 +4,7 @@ import StrandDesign
 /// Caffeine window (#526) — log a caffeine intake (time + OPTIONAL mg) and see a plain on-device
 /// "still active" hint. OPT-IN, manual-first: nothing shows until the user logs an intake, and the
 /// estimate is clearly framed as a rough guide from a ~5–6 h half-life decay, never a measurement or a
-/// health claim. Reuses the journal logging patterns (UserDefaults-backed store, pill controls, NoopCard).
+/// health claim. Reuses the journal logging patterns (UserDefaults-backed store, pill controls, OpmaxCard).
 ///
 /// Honesty is enforced in the model (`CaffeineDecay` / `CaffeineLogStore`): an unknown amount stays
 /// unknown (we never invent mg), the active hint covers the dose-unknown case in words, and the copy
@@ -23,7 +23,7 @@ struct CaffeineLogCard: View {
     private let quickHoursAgo: [Int] = [0, 1, 2, 3]
 
     // PR#566 (mvanhorn) — caffeine cutoff window + late-intake nudge. OPT-IN (default OFF, manual-first):
-    // when enabled, NOOP works back from the user's bedtime by the dose's decay lead and flags any logged
+    // when enabled, Opmax works back from the user's bedtime by the dose's decay lead and flags any logged
     // intake that lands past that cutoff, with a calm inline nudge. Keys MIRROR the Android prefs
     // (KEY_CAFFEINE_CUTOFF / KEY_CAFFEINE_BEDTIME_MIN, default 23:00) so a layout reads the same on both.
     @AppStorage(Self.cutoffEnabledKey) private var cutoffEnabled = false
@@ -32,11 +32,11 @@ struct CaffeineLogCard: View {
     static let bedtimeMinutesKey = "noop.caffeine.bedtimeMinutes"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: OpmaxMetrics.gap) {
             SectionHeader("Caffeine", overline: "Log")
-            NoopCard(tint: StrandPalette.accent) {
+            OpmaxCard(tint: StrandPalette.accent) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Log a coffee, tea, or energy drink and NOOP shows a rough estimate of how much may still be active. It's a guide based on a typical 5 to 6 hour half-life, not a measurement.")
+                    Text("Log a coffee, tea, or energy drink and Opmax shows a rough estimate of how much may still be active. It's a guide based on a typical 5 to 6 hour half-life, not a measurement.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -278,7 +278,7 @@ struct CaffeineLogCard: View {
                 Spacer()
                 // No remove control on an imported intake (#949): the next sync re-reads the same window
                 // from Apple Health and would bring it straight back, so offering the button would be
-                // offering something NOOP cannot honour. Remove it where it was logged.
+                // offering something Opmax cannot honour. Remove it where it was logged.
                 if intake.isImported {
                     Text("Apple Health")
                         .font(StrandFont.caption)
