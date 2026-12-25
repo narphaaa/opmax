@@ -521,6 +521,70 @@
       "identity_sha256": "830b6bc80675669e24137d5e1b49fd4a44882936bb4d5542885adb5bb595a8aa",
       "platform": "kotlin",
       "rationale": "Compares the strap's own window with uncorrected time. Not ported yet: Swift compares it with corrected time."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/CarryOver.kt",
+      "identity_sha256": "d5206878b267332fe56323743d7df94c86f62c5689d231586683d10ce0f9726a",
+      "platform": "kotlin",
+      "rationale": "Keeps readings synced after a backup was made when that backup is restored. Not ported yet: the Swift restore still replaces the whole database."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/CarryOver.kt::into/2#1",
+      "identity_sha256": "dade0c5bec9c5fd5cb246c6fde21bff39163886ad5501a11ba49daf90e9115de",
+      "platform": "kotlin",
+      "rationale": "Copies the newer rows from the old database into the restored one. Not ported yet: the Swift restore still replaces the whole database."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/CarryOver.kt::copy/4#1",
+      "identity_sha256": "cb8fbfdb53e2f4edda05ac442827a6ec0801036ec901fe654a2bed85f6bdac0c",
+      "platform": "kotlin",
+      "rationale": "Copies one table's missing rows for CarryOver. Not ported yet: the Swift restore still replaces the whole database."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/CarryOver.kt::tables/2#1",
+      "identity_sha256": "e922350d2d3a55d7d8c94ea69e6be168357b8ca5e11d7934f24e85242365f1ae",
+      "platform": "kotlin",
+      "rationale": "Lists the tables CarryOver copies. Not ported yet: the Swift restore still replaces the whole database."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/CarryOver.kt::columns/3#1",
+      "identity_sha256": "b79debff715436e91eb99c639ebe8be25c7404e53694f36721f51a7bb7615ddb",
+      "platform": "kotlin",
+      "rationale": "Lists the columns both databases have, for CarryOver. Not ported yet: the Swift restore still replaces the whole database."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/CarryOver.kt::strings/3#1",
+      "identity_sha256": "1c71a786526748535b86570170aee18cec14363473271e157e28e474314d6e10",
+      "platform": "kotlin",
+      "rationale": "Reads one text column from a query, for CarryOver. Not ported yet: the Swift restore still replaces the whole database."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::isBackup/2#1",
+      "identity_sha256": "2cd6a9de8081dcf0655ebd2d67e3a79aaedfcfd6a19b305910d2e11ea0862561",
+      "platform": "kotlin",
+      "rationale": "Lets the Android setup page tell a backup from a WHOOP export. The iPhone app has no such page."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::schemaVersion/1#1",
+      "identity_sha256": "0c2d6fd3c18f52f500821e9f6d7b3d49961f307d22c1e7d8808c4917c9c30fc9",
+      "platform": "kotlin",
+      "rationale": "Reads Room's database version so a backup from a newer app is refused. GRDB doesn't use that number."
     }
   ]
 }
