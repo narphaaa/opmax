@@ -28,13 +28,13 @@ class CrashCaptureTest {
             threadName = "DefaultDispatcher-worker-6",
             appVersion = "10.6.1-staging",
             versionCode = 388,
-            packageName = "com.opmax.whoop.staging",
+            packageName = "app.opmax.staging",
             androidRelease = "16",
             sdk = 36,
             manufacturer = "Google",
             model = "Pixel 9",
         )
-        assertTrue(header.contains("app:    10.6.1-staging (388) · com.opmax.whoop.staging"))
+        assertTrue(header.contains("app:    10.6.1-staging (388) · app.opmax.staging"))
         assertTrue(header.contains("os:     Android 16 (API 36)"))
         assertTrue(header.contains("device: Google Pixel 9"))
         assertTrue(header.contains("thread: DefaultDispatcher-worker-6"))

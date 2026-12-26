@@ -453,6 +453,14 @@
       "r = %+.2f"
     ],
     [
+      "android/app/src/main/java/com/opmax/ui/NotificationsSettingsScreen.kt",
+      "Buzzes your wrist"
+    ],
+    [
+      "android/app/src/main/java/com/opmax/ui/NotificationsSettingsScreen.kt",
+      "Off"
+    ],
+    [
       "android/app/src/main/java/com/opmax/ui/OpmaxLimitationsScreen.kt",
       "${row.feature}: WHOOP 4.0 ${row.whoop4.spoken}, 5.0/MG ${row.whoop5.spoken}"
     ],
@@ -463,18 +471,6 @@
     [
       "android/app/src/main/java/com/opmax/ui/OpmaxLimitationsScreen.kt",
       "Feature"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/NotificationsSettingsScreen.kt",
-      "Buzzes your wrist"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/NotificationsSettingsScreen.kt",
-      "Off"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/OpmaxReleases.kt",
-      "Opmax"
     ],
     [
       "android/app/src/main/java/com/opmax/ui/Pictures.kt",
@@ -535,10 +531,6 @@
     [
       "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
       "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Opmax first (a live-HR-only link can't carry the unlock)."
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
-      "Opmax"
     ],
     [
       "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
@@ -1096,11 +1088,11 @@
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
-      "Opmax didn't get a folder back from the picker. If the Open button won't do anything, tap \\\"Use Opmax's own folder\\\" below to back up inside Opmax instead — you can read those backups from the Files app."
+      "No folder selected"
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
-      "No folder selected"
+      "Opmax didn't get a folder back from the picker. If the Open button won't do anything, tap \\\"Use Opmax's own folder\\\" below to back up inside Opmax instead — you can read those backups from the Files app."
     ],
     [
       "Strand/Screens/BackupSyncView.swift",

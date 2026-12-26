@@ -5,6 +5,15 @@ Opmax's own source code and documentation are licensed under the PolyForm
 Noncommercial License 1.0.0 (see LICENSE). That license covers Opmax's original
 work only. The components and prior work below keep their own terms.
 
+The app Opmax is built on
+-------------------------
+
+Noop — https://github.com/ryanbr/noop
+  License: PolyForm Noncommercial License 1.0.0
+  Required Notice: Copyright 2026 NoopApp
+  Used for: most of the app. Opmax changes its design, syncing and name. Noop's
+  makers did not make or approve Opmax.
+
 Bundled dependencies
 --------------------
 

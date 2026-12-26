@@ -131,7 +131,7 @@ xcodegen generate && xcodebuild -project Strand.xcodeproj -scheme Strand \
 | `tools-python.yml` | `unittest discover` over `Tools/` and `Tools/linux-capture` | ubuntu | **active**, NO path filter. The core `Tools/` suites assert on product source (`test_home_i18n.py` reads `TodayScreen.kt`, `AppModel.swift`, the xcstrings catalogues), so no path list describes its inputs. Runs on every PR and every push to `main`. |
 | `tools-python-windows.yml` | The `Tools/linux-capture` tests a second time, under legacy Windows console encodings | windows | **active**, path-filtered to `Tools/linux-capture/**`. Those tests read nothing outside their own package, and the runner bills at twice a Linux minute. |
 | `prune-stale-branches.yml` | Deletes branches whose PR merged or closed unmerged | ubuntu | **active**, weekly + dispatch |
-| `fork-testing-build.yml` / `fork-release.yml` | Staging / release builds (apk + mac + ios) | — | on dispatch |
+| `testing-build.yml` | Testing builds (apk + mac + ios). Releases are made by hand, see `docs/BUILD.md` | — | on dispatch |
 
 **The trap:** `swift-packages` does **NOT** compile the app targets. App-target Swift under
 `Strand/`, `StrandiOS/`, `StrandiOSShared/`, `StrandiOSWidgets/` and the watch targets is validated by
@@ -281,23 +281,8 @@ The workflow has no push trigger; a direct non-release commit to `main` needs an
   `android/app/build.gradle.kts` together; build numbers increment independently. The parts are
   counters, not decimals (`2.0.10` follows `2.0.9`).
 - **Voice:** docs/comments are neutral, third-person, project-voice. Keep upstream credits intact.
-- **Release-note credits use GitHub handles (#736).** In a release's contributor section, credit
-  **third-party** work by `@handle`, not by display name — a plain name is invisible to GitHub, so it
-  neither notifies the contributor nor links to their profile. A display name may accompany the handle,
-  but the handle is what makes the credit real: `Thanks to @tigercraft4 (Sleep/Health refactors),
-  @digitalerdude (workout backfill), …`.
-  - Credit both **merged PR authors** and the **issue reporters** whose reports drove a fix — a good bug
-    report with a strap log is often the harder half.
-  - **Only third-party contributors.** The maintainer's own handles (`@ryanbr` / `@Fanboynz`) are left
-    out: self-credit adds noise and self-mentions notify nobody.
-  - Collect the handles with **`Tools/release-contributors.sh <since-date|since-tag>`**, which lists every
-    third-party merged PR and every issue *closed as completed* in the range, plus a ready credit line,
-    with the maintainer's own handles and bot accounts filtered out. A tag argument is bounded at that
-    tag's exact instant, so the previous release's work is not re-credited. Writing *what* each person
-    contributed is still by hand — that's the judgement part; hunting logins is not. Its output is a work
-    list to prune, not a finished line: a reporter whose issue is not worth calling out in the notes can
-    be left to the closing "everyone who filed the reports behind these fixes". `Tools/release.sh` warns
-    when the notes it is about to publish credit no `@handle`.
+- **Credit people by their GitHub handle** in release notes, both whoever wrote the change and whoever
+  reported the bug. A plain name notifies nobody.
 
 When in doubt, open an issue to coordinate first, and prefer the smallest change that's correct and
 covered by a test that runs without a strap.

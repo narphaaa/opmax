@@ -103,7 +103,8 @@ class BackupSyncTest {
         assertTrue(BackupSync.isBackupFile("opmax-backup-2026-06-30.opmaxbak"))       // date-only manual name
         assertTrue(BackupSync.isBackupFile(BackupSync.snapshotName(1_782_000_000_000L)))
         assertTrue(BackupSync.isBackupFile("whatever-i-named-it.opmaxbak"))          // arbitrary name
-        assertTrue(BackupSync.isBackupFile("BACKUP.OpmaxBAK"))                       // case-insensitive
+        assertTrue(BackupSync.isBackupFile("noop-backup-20260630-010000.noopbak"))    // from the app Opmax is built on
+        assertTrue(BackupSync.isBackupFile("BACKUP.OPMAXBAK"))                       // case-insensitive
         assertFalse(BackupSync.isBackupFile("opmax-backup-20260630-120000.zip"))     // wrong extension
         assertFalse(BackupSync.isBackupFile("photo.jpg"))
     }
@@ -126,6 +127,14 @@ class BackupSyncTest {
         // Canonical keeps its embedded stamp; date-only takes the supplied file date.
         assertEquals(1_782_000_600_000L, out.first { it.name == canonical }.timeMs)
         assertEquals(1_782_000_600_000L + 60_000L, out.first { it.name == dateOnly }.timeMs)
+    }
+
+    /** 1.0.0 and 1.0.1 wrote the old ending. Those count towards "keep last", but another app's never do. */
+    @Test fun oldEndingsOfOurOwnAreStillOurs() {
+        val ours = "opmax-backup-20261224-010000.noopbak"
+        assertEquals(BackupSync.snapshotTimeMs("opmax-backup-20261224-010000.opmaxbak"), BackupSync.snapshotTimeMs(ours))
+        val theirs = "noop-backup-20261201-010000.noopbak"
+        assertEquals(listOf(ours), BackupSync.snapshotsToPrune(listOf(ours, theirs, "opmax-backup-20261225-010000.opmaxbak"), keep = 1))
     }
 
     @Test fun restorablesDoNotWidenPrune() {
@@ -171,8 +180,8 @@ class BackupSyncTest {
     }
 
     @Test
-    fun opmaxsSnapshotsRestoreButAreNeverCleared() {
-        val theirs = "opmax-backup-20261201-010000.opmaxbak"
+    fun anotherAppsSnapshotsRestoreButAreNeverCleared() {
+        val theirs = "noop-backup-20261201-010000.noopbak"
         assertTrue(BackupSync.isBackupFile(theirs))
         assertEquals(
             listOf("opmax-backup-20261202-010000.opmaxbak"),

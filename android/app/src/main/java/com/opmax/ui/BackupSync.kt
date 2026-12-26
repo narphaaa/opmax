@@ -42,6 +42,9 @@ object BackupSync {
     private const val PREFIX = "opmax-backup-"
     private const val SUFFIX = ".opmaxbak"
 
+    /** What backups ended in up to 1.0.1, and still do in the app Opmax is built on. Same file inside. */
+    private const val OLD_SUFFIX = ".noopbak"
+
     /** Generic binary MIME for the SAF createDocument call (the bytes are a ZIP container). */
     const val MIME = "application/octet-stream"
 
@@ -84,20 +87,21 @@ object BackupSync {
 
     /** The UTC instant (ms) encoded in a snapshot filename, or null if [name] is not one of ours. */
     fun snapshotTimeMs(name: String): Long? {
-        if (!name.startsWith(PREFIX) || !name.endsWith(SUFFIX)) return null
-        val stamp = name.substring(PREFIX.length, name.length - SUFFIX.length)
+        if (!name.startsWith(PREFIX)) return null
+        val suffix = listOf(SUFFIX, OLD_SUFFIX).firstOrNull(name::endsWith) ?: return null
+        val stamp = name.substring(PREFIX.length, name.length - suffix.length)
         return runCatching { fmt().parse(stamp)?.time }.getOrNull()
     }
 
     fun isSnapshot(name: String): Boolean = snapshotTimeMs(name) != null
 
     /**
-     * Any `.opmaxbak` file, whatever it's named. The RESTORE list uses this (not [isSnapshot]) so a
+     * Any `.opmaxbak` or `.noopbak` file, whatever it's named. The RESTORE list uses this (not [isSnapshot]) so a
      * hand-named backup like `opmax-backup-2026-06-30.opmaxbak` still shows (#852). Case-insensitive on
      * the extension. Prune/latest stay strict on [isSnapshot], so a non-canonical name is listed for
      * restore but never auto-deleted.
      */
-    fun isBackupFile(name: String): Boolean = name.lowercase().endsWith(SUFFIX)
+    fun isBackupFile(name: String): Boolean = name.lowercase().let { it.endsWith(SUFFIX) || it.endsWith(OLD_SUFFIX) }
 
     /** Newest snapshot by encoded time among [names] (non-snapshots ignored), or null if none. */
     fun latestSnapshot(names: List<String>): String? =

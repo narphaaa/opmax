@@ -114,7 +114,7 @@ object DataRange {
      *
      * On a WHOOP 4.0 an EVENT has its number where a reply has its opcode, and 34 is also "live heart rate
      * off". That was read as "the newest record is from right now", so a strap with a night waiting looked
-     * empty. Found by DX23876 in opmax_forge.
+     * empty. Found by DX23876 in their own fork.
      */
     fun acceptsReply(frame: ByteArray, cmdOff: Int, opcode: Int, verdictOk: () -> Boolean): Boolean {
         if (cmdOff < 0 || cmdOff >= frame.size) return false

@@ -23,6 +23,8 @@ enum BackupSync {
 
     static let prefix = "opmax-backup-"
     static let suffix = ".opmaxbak"
+    /// What backups ended in up to 1.0.1, and still do in the app Opmax is built on. Same file inside.
+    static let oldSuffix = ".noopbak"
 
     // MARK: - Pure helpers (unit-tested; mirror Android BackupSync)
 
@@ -58,20 +60,20 @@ enum BackupSync {
 
     /// The UTC instant (ms) encoded in a snapshot filename, or nil if `name` is not one of ours.
     static func snapshotTimeMs(_ name: String) -> Int? {
-        guard name.hasPrefix(prefix), name.hasSuffix(suffix) else { return nil }
-        let stamp = String(name.dropFirst(prefix.count).dropLast(suffix.count))
+        guard name.hasPrefix(prefix), let ending = [suffix, oldSuffix].first(where: name.hasSuffix) else { return nil }
+        let stamp = String(name.dropFirst(prefix.count).dropLast(ending.count))
         guard let d = stampFormatter().date(from: stamp) else { return nil }
         return Int((d.timeIntervalSince1970 * 1000.0).rounded())
     }
 
     static func isSnapshot(_ name: String) -> Bool { snapshotTimeMs(name) != nil }
 
-    /// Any `.opmaxbak` file, whatever it's named. The RESTORE list uses this (not `isSnapshot`) so a
+    /// Any `.opmaxbak` or `.noopbak` file, whatever it's named. The RESTORE list uses this (not `isSnapshot`) so a
     /// hand-named backup like `opmax-backup-2026-06-30.opmaxbak` still shows (#852). Case-insensitive on
-    /// the extension so `.OpmaxBAK` copied off another device still counts. Prune/latest stay strict on
+    /// the extension so `.OPMAXBAK` copied off another device still counts. Prune/latest stay strict on
     /// `isSnapshot`, so a non-canonical name is listed for restore but never auto-deleted.
     static func isBackupFile(_ name: String) -> Bool {
-        name.lowercased().hasSuffix(suffix)
+        [suffix, oldSuffix].contains(where: name.lowercased().hasSuffix)
     }
 
     /// A `.opmaxbak` sitting in an iCloud Drive folder that hasn't been downloaded to THIS Mac/iPhone

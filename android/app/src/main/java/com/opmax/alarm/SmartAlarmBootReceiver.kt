@@ -5,18 +5,20 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Re-arms the guaranteed wake alarm after a device reboot (#207).
+ * Re-arms the guaranteed wake alarm after a device reboot (#207) or an app update.
  *
  * AlarmManager schedules are cleared by a restart, so without this a phone that reboots overnight
  * would silently drop the alarm — exactly the failure the safety guarantee exists to prevent. On
  * BOOT_COMPLETED (and the OEM "quick boot" variant) we re-schedule the SAME persisted hard deadline
  * via [SmartAlarmScheduler.rearmPersisted], which no-ops if the alarm is disabled or already past.
+ * An update counts too: a waiting alarm names the class it wakes, and 1.0.2 renamed that class.
  */
 class SmartAlarmBootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         when (intent?.action) {
             Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON",
             "com.htc.intent.action.QUICKBOOT_POWERON" -> {
                 runCatching {

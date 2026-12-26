@@ -1,11 +1,11 @@
-# Fork-only: ONE on-demand testing build that publishes ALL platforms into ONE release.
+# ONE on-demand testing build that publishes ALL platforms into ONE release.
 #
 # A `meta` job creates a single dated prerelease, then the android / macOS / iOS jobs each attach
-# their artifact to that SAME tag — so every release has Opmax-android + Opmax-android-debug (Android)
-# + Opmax-macos.zip + Opmax-ios-unsigned.ipa together, each stamped with the base app version.
-# Replaces the older split fork-testing-apk.yml + fork-testing-apple.yml.
-# Unsigned/debug-keyed, no secrets. Trigger from the Actions tab. (Built from opmax-staging via --ref.)
-name: Testing build (fork)
+# their artifact to that SAME tag, each stamped with the app version. Unsigned or debug-keyed, no
+# secrets. Trigger from the Actions tab.
+#
+# Real releases are built by hand with the private key: see "Making a release" in docs/BUILD.md.
+name: Testing build
 
 on:
   workflow_dispatch:
@@ -88,15 +88,15 @@ jobs:
             fi
           fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --target "${{ github.sha }}" \
-            --title "Opmax Staging — base ${VER} · ${DATE} · ${SHA}" \
-            --notes "Rolling **latest** testing build — refreshed in place, so this tag is always the newest. Opmax main + ryanbr's open PRs + vetted community PRs, built with the **Opmax Staging** identity. Android and macOS install **beside** the official app; the iOS ipa carries the **production** bundle id, so it **replaces** an installed official app and uses its data. Filenames carry the base app version (\`v${VER}\`).
+            --title "Opmax testing build ${VER} · ${DATE} · ${SHA}" \
+            --notes "The newest testing build. This tag is replaced each time.
 
-          - **Android (release)** — \`Opmax-android-v${VER}.apk\` — optimized, non-debuggable build; installs beside the official app. \`com.opmax.whoop.staging\`.
-          - **Android (debug)** — \`Opmax-android-debug-v${VER}.apk\` — debuggable build. \`com.opmax.whoop.debug\`.
-          - **macOS** — \`Opmax-macos-v${VER}.zip\` — unzip, then **right-click → Open** (ad-hoc signed, not notarized; Gatekeeper warns once). If it says *\"damaged\"*, run \`xattr -dr com.apple.quarantine /Applications/Opmax.app\`.
-          - **iOS** — \`Opmax-ios-unsigned-v${VER}.ipa\` — sideload via **AltStore / Sideloadly** (re-signs on-device). **Replaces** an installed official app (production bundle id, shared data), so back up first if you have one. Embedded watch app stripped, widget extension retained for Home/Lock-Screen widgets and Live Activities.
+          - **Android (release)** — \`Opmax-android-v${VER}.apk\` — \`app.opmax.staging\`, installs beside the real app.
+          - **Android (debug)** — \`Opmax-android-debug-v${VER}.apk\` — \`app.opmax.debug\`.
+          - **macOS** — \`Opmax-macos-v${VER}.zip\` — unzip, then right-click → Open. If it says *\"damaged\"*, run \`xattr -dr com.apple.quarantine /Applications/Opmax.app\`.
+          - **iOS** — \`Opmax-ios-unsigned-v${VER}.ipa\` — sideload with AltStore, SideStore or Sideloadly. It **replaces** an installed Opmax and uses its data, so back up first.
 
-          Base app version ${VER} · built ${DATE} · \`${SHA}\`."
+          Version ${VER} · built ${DATE} · \`${SHA}\`."
           # Belt-and-braces: a rolling tag is deleted with --cleanup-tag and recreated seconds later, and
           # that recreate has come back as a DRAFT — the 9.2.1 staging build did, and a draft release does
           # not create its tag, so the assets were unreachable and the `testing-latest` URL 404'd until
@@ -121,11 +121,11 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v5
       - uses: gradle/actions/setup-gradle@v5
       # NOTE: both APKs are signed with the committed android/fork-debug.keystore via an explicit
-      # storeFile in the debug signingConfig (build.gradle.kts, injected by rebuild-staging.sh) — the
+      # storeFile in the debug signingConfig (build.gradle.kts) — the
       # release build falls back to the debug key when no keystore.properties is present. We do NOT
       # copy it to ~/.android/debug.keystore — the runner ignores that path (ANDROID_USER_HOME points off
       # $HOME) and would sign with a fresh random key, breaking sideloaded updates ("App not installed").
-      # -PstagingRelease gives the release APK a .staging app id so it installs beside the official app.
+      # -PstagingRelease gives the release APK a .staging app id so it installs beside the real app.
       - name: Build debug + staging-release APKs
         run: ./gradlew assembleFullDebug assembleFullRelease -PstagingRelease
       - name: Version the filenames + attach
@@ -151,10 +151,8 @@ jobs:
         run: xcodegen generate
       - name: Build Opmax.app (macOS, unsigned, universal)
         # #51: force a true universal (x86_64 + arm64) build — 'platform=macOS' on an Apple-Silicon runner
-        # thins to arm64-only. Mirrors the release workflow so testing builds match what ships.
-        # #2393: Release, for the reasons spelled out in fork-release.yml. A testing build that is not
-        # built the way the release is cannot be used to judge how the release performs, which is the one
-        # thing a testing build is for.
+        # thins to arm64-only. 
+        # #2393: Release, not Debug. An unoptimised build costs a third to half a CPU core at idle.
         run: >-
           xcodebuild -scheme Strand -configuration Release
           -destination 'generic/platform=macOS' ARCHS="x86_64 arm64" ONLY_ACTIVE_ARCH=NO
@@ -226,18 +224,3 @@ jobs:
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
           zip -qr "Opmax-ios-unsigned-v${VER}.ipa" Payload
           gh release upload "${{ needs.meta.outputs.tag }}" "Opmax-ios-unsigned-v${VER}.ipa" --repo "$GITHUB_REPOSITORY" --clobber
-
-  # Fork-only housekeeping: the disposable `opmax-staging` branch exists ONLY to feed this build. Once every
-  # platform job has finished (pass OR fail — always()), delete it so GitHub's "Compare & pull request"
-  # banner doesn't linger after each run. The rolling release tag (testing-latest) pins the built sha, so
-  # deleting the branch orphans nothing. Guarded to the disposable branch name — a run dispatched from main
-  # (or any other ref) is left alone.
-  cleanup:
-    needs: [meta, android, macos, ios]
-    if: ${{ always() && github.ref_type == 'branch' && github.ref_name == 'opmax-staging' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Delete the disposable staging branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/opmax-staging" || true

@@ -1,5 +1,6 @@
 package com.opmax.ui
 
+import androidx.annotation.StringRes
 import com.opmax.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty
@@ -27,16 +28,18 @@ object AppChangelog {
 
     data class Release(
         val version: String,
-        val title: String,
+        @StringRes val titleRes: Int,
         val date: String,
         val items: List<String>,
-    )
+    ) {
+        val title: String get() = uiString(titleRes)
+    }
 
     /** Newest first. */
     val releases: List<Release> = listOf(
         Release(
             version = "1.0.2",
-            title = "Opmax, all the way through",
+            titleRes = R.string.l10n_app_changelog_opmax_all_the_way_through_ba9259d5,
             date = "December 2026",
             items = listOf(
                 "The new name is now everywhere, down to the code and the files the app saves.",
@@ -46,7 +49,7 @@ object AppChangelog {
         ),
         Release(
             version = "1.0.1",
-            title = "Bring your history",
+            titleRes = R.string.l10n_onboarding_screen_bring_your_history_5b8775c9,
             date = "December 2026",
             items = listOf(
                 "Setup now takes a backup as well as a WHOOP export.",
@@ -57,7 +60,7 @@ object AppChangelog {
         ),
         Release(
             version = "1.0.0",
-            title = "Opmax",
+            titleRes = R.string.app_name,
             date = "December 2026",
             items = listOf(
                 "A new name, a new look and a simpler Today.",
@@ -79,7 +82,7 @@ object AppChangelog {
         val body: String,
     )
 
-    val expectations: List<Expectation> = listOf(
+    val expectations: List<Expectation> get() = listOf(
         Expectation(
             icon = Icons.Outlined.Science,
             title = uiString(R.string.l10n_app_changelog_independent_and_experimental_f9b65317),

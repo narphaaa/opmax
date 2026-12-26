@@ -1,27 +1,22 @@
 # iOS — Install & Build
 
-> **iOS is now a direct download (v1.96).** Grab **`Opmax-v<version>-ios.ipa`** from the
-> [Releases](https://github.com/narphaaa/opmax/releases) page and install it with **AltStore** or **SideStore** — see
-> **[Install (sideload)](#install-sideload)** below. No Mac, no Xcode, no App Store, and no Apple
-> Developer account needed — **and Opmax stays anonymous**, because the `.ipa` has no Apple developer
-> signature and **you** sign it on your own iPhone with your own free Apple ID. It carries only a
-> replaceable ad-hoc capability template so the sideloader can provision HealthKit and the App Group
-> shared with the widget. The app target (`OpmaxiOS` +
-> `OpmaxiOSWidgets`) also still builds from source in Xcode if you'd rather (**[Build from source](#build-from-source)**).
-> A CI job ([`app-build.yml`](../.github/workflows/app-build.yml)) compiles both the macOS and iOS
-> targets on every change so iOS can't silently break.
+> **There is no iPhone release yet.** Android comes first. Until then you can build the app yourself in Xcode
+> (**[Build from source](#build-from-source)**), or sideload an `.ipa` from a testing build with **AltStore** or
+> **SideStore** (**[Install (sideload)](#install-sideload)**). Neither needs the App Store or a paid Apple
+> Developer account: the `.ipa` has no Apple developer signature and **you** sign it with your own free Apple ID.
+> [`app-build.yml`](../.github/workflows/app-build.yml) compiles both the macOS and iOS targets so iOS can't
+> silently break.
 
 ## Install (sideload)
 
-The `.ipa` is **not signed by an Apple developer identity** — that's what keeps the project
-anonymous. Its replaceable ad-hoc signature only describes the capabilities AltStore/SideStore must
+The `.ipa` is **not signed by an Apple developer identity**. Its replaceable ad-hoc signature only describes the capabilities AltStore/SideStore must
 provision; iOS won't run it until the sideloader signs it **on your device, with your own free Apple
 ID**. Nothing about this touches Opmax's identity or Apple's servers on our side.
 
 1. **Install a sideloader on your computer** — [AltStore](https://altstore.io) or
    [SideStore](https://sidestore.io) (both free). Follow their one-time setup (it installs a helper +
    AltStore/SideStore onto your iPhone using your own Apple ID).
-2. **Download `Opmax-v<version>-ios.ipa`** from [Releases](https://github.com/narphaaa/opmax/releases) to your iPhone (or your
+2. **Download `Opmax-ios-unsigned-v<version>.ipa`** from a testing build in [Releases](https://github.com/narphaaa/opmax/releases) to your iPhone (or your
    computer, then AirDrop/transfer it).
 3. **Open the `.ipa` with AltStore/SideStore** (Share → AltStore, or the app's "+" button). It signs
    and installs Opmax. First launch may need **Settings → General → VPN & Device Management → trust
@@ -69,10 +64,8 @@ hex" line beneath it is the same failure reported by the older-style parser, not
 **What actually works today:**
 
 - **Use [SideStore](https://sidestore.io) instead.** It is a separate implementation that does not go
-  through AltServer's Apple ID sign-in, and Opmax's source works there identically — the same URL, the same
-  auto-updates. This is the practical answer while the upstream bug is open.
-- **Install the `.ipa` directly** with any sideloader that signs on-device, if you prefer not to add a
-  source at all.
+  through AltServer's Apple ID sign-in, and Opmax installs there the same way. This is the practical answer while the upstream bug is open.
+- **Use any other sideloader** that signs on-device.
 - **Watch the issues above** if you would rather wait for AltStore itself.
 
 Local network filtering — a DNS blocker, a VPN, a captive portal — can produce an identical-looking error
@@ -81,25 +74,6 @@ and the two reports that prompted this note were both the upstream bug.
 
 This is AltStore's own setup rather than anything Opmax controls, but it is the first step of the install,
 so it is written down here rather than left as a dead end.
-
-### Add Opmax as a source (recommended — auto-updates)
-
-So you never have to manually re-download, add Opmax's **source** to AltStore/SideStore once — new
-releases then show up (and re-sign) automatically:
-
-**Source URL:** `https://raw.githubusercontent.com/narphaaa/opmax/main/altstore-source.json`
-
-> Make sure you copy the **raw** URL above exactly. If a sideloader says **"given data not valid
-> JSON"** when you add the source, you've pasted a normal web page URL (which returns HTML) instead of
-> the raw file — use the `raw.githubusercontent.com` URL above.
-
-- **AltStore:** open AltStore → **Browse** tab → tap **＋** (top-left) → paste the URL → **Add Source**.
-  Opmax appears under the source; tap **Free** / **Get** to install. From then on it updates itself on
-  AltStore's background refresh (you can also pull-to-refresh **My Apps**).
-- **SideStore:** open SideStore → **Browse** / **Sources** → **＋ Add Source** → paste the same URL → add.
-
-The source always tracks the latest release, so you're one tap from the newest build instead of
-hunting for the `.ipa` each time.
 
 > ### Two honest limitations of free-Apple-ID sideloading
 > - **7-day expiry.** Apps signed with a *free* Apple ID stop launching after 7 days and need
@@ -609,7 +583,7 @@ targets:
 
 ---
 
-## Port checklist — done in the v1.94 fold-in
+## Port checklist — done
 
 - [x] `StrandiOS` + `OpmaxiOSWidgets` app targets depending on the five existing packages (no package changes).
 - [x] `CBCentralManager` built with `CBCentralManagerOptionRestoreIdentifierKey` (in `AppModel+iOS`).
@@ -622,7 +596,7 @@ targets:
 
 ---
 
-## Lessons from the fold-in (v1.94)
+## Lessons from the fold-in
 
 How PR #42's port was brought onto current `main` — useful the next time a screen has to span platforms.
 

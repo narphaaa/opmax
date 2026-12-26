@@ -24,7 +24,7 @@ otherwise breaks the offline-by-default or one-way-export guarantees the app mak
 
 ## Reporting a vulnerability
 
-Opmax is maintained anonymously and has no security contact email. **Report
+There is no security contact email. **Report
 security issues through GitHub's Private Vulnerability Reporting** — Security →
 Report a vulnerability. That keeps proof-of-concept details out of public view
 until a fix ships, and needs no email address on either side.

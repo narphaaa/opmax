@@ -66,7 +66,8 @@ final class BackupSyncTests: XCTestCase {
         XCTAssertTrue(BackupSync.isBackupFile("opmax-backup-2026-06-30.opmaxbak"))       // date-only manual name
         XCTAssertTrue(BackupSync.isBackupFile(BackupSync.snapshotName(1_782_000_000_000)))
         XCTAssertTrue(BackupSync.isBackupFile("whatever-i-named-it.opmaxbak"))          // arbitrary name
-        XCTAssertTrue(BackupSync.isBackupFile("BACKUP.OpmaxBAK"))                        // case-insensitive
+        XCTAssertTrue(BackupSync.isBackupFile("noop-backup-20260630-010000.noopbak"))    // from the app Opmax is built on
+        XCTAssertTrue(BackupSync.isBackupFile("BACKUP.OPMAXBAK"))                        // case-insensitive
         XCTAssertFalse(BackupSync.isBackupFile("opmax-backup-20260630-120000.zip"))     // wrong extension
         XCTAssertFalse(BackupSync.isBackupFile("photo.jpg"))
     }

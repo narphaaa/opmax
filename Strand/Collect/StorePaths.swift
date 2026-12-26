@@ -38,10 +38,10 @@ enum StorePaths {
             migrateLegacyStoreIfNeeded(from: appSupport.appendingPathComponent("OpenWhoop", isDirectory: true),
                                        to: base, dbURL: dbURL)
         } else {
-            // Fork ".staging" build: it installs BESIDE the official app, so its store lives at the plain
-            // ~/Library/Application Support/OpenWhoop, NOT the official app's sandbox container. The first
-            // launch (our store still empty) COPIES the official app.opmax container store in, so a
-            // user coming from official Opmax keeps their history (#39). (Prod/sandboxed builds took the
+            // ".staging" build: it installs BESIDE the real app, so its store lives at the plain
+            // ~/Library/Application Support/OpenWhoop, NOT the real app's sandbox container. The first
+            // launch (our store still empty) COPIES the real app.opmax container store in, so a
+            // user coming from the real Opmax keeps their history (#39). (Prod/sandboxed builds took the
             // branch above and never reach here.)
             importOfficialContainerStoreIfNeeded(into: base, dbURL: dbURL)
         }
@@ -135,10 +135,10 @@ enum StorePaths {
         }
     }
 
-    /// Fork ".staging" builds keep their store outside the official app's sandbox container, so a user
-    /// moving from official Opmax would otherwise see an empty database (#39). The first time (our store
+    /// ".staging" builds keep their store outside the real app's sandbox container, so a user
+    /// moving from the real Opmax would otherwise see an empty database (#39). The first time (our store
     /// still empty), COPY the official `app.opmax` container store in. COPY — never move — because
-    /// the official app may still be installed and using it. The distributed build is unsigned (so it isn't
+    /// the real app may still be installed and using it. The distributed build is unsigned (so it isn't
     /// sandboxed and CAN read the sibling container); if a sandbox is unexpectedly engaged,
     /// `homeDirectoryForCurrentUser` points inside OUR container and the official store is unreachable, so
     /// we bail rather than guess a path.

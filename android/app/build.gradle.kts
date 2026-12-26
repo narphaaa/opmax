@@ -80,14 +80,14 @@ android {
                 )
             }
             // Real release key when keystore.properties is present. The debug-key fallback is allowed
-            // only for explicit fork/staging artifacts that install under their own application id.
+            // only for explicit staging artifacts that install under their own application id.
             signingConfig = if (keystorePropsFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
             }
-            // Fork staging release: built with -PstagingRelease (the fork testing-build CI only), the
-            // release APK gets its own id/name so it installs BESIDE both the official app and the
+            // Staging release: built with -PstagingRelease (the testing-build CI only), the
+            // release APK gets its own id/name so it installs BESIDE both the real app and the
             // .debug staging build. A real release (no property) keeps the true app.opmax id.
             if (isStagingRelease) {
                 applicationIdSuffix = ".staging"

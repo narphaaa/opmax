@@ -4,7 +4,7 @@ A sun over two hills, the same picture as on Today. One per theme, light and dar
 
 | | Green | Plum | Blue | Black and gold |
 |---|---|---|---|---|
-| Light | `IconDefault` | `IconPlum` | `IconNavy` | `IconGold` |
+| Light | `IconDefault` | `IconPlum` | `IconBlue` | `IconGold` |
 | Dark | `IconGreenDark` | `IconPlumDark` | `IconBlueDark` | `IconGoldDark` |
 
 Settings, Look, App icon. It matches the theme until one is picked by hand. On Automatic it stays light
@@ -18,7 +18,7 @@ Edit the colours or shapes in `Tools/make_hill_icons.py` and run it. It writes e
 ## Things that bite
 
 - **Never rename an alias.** Phones remember which icon was on by name. Rename that one and the app
-  disappears from the home screen. Blue is still called `IconNavy` for this reason.
+  disappears from the home screen.
 - **Android closes the open screen when the icon changes.** So it changes two seconds after leaving the
   app, not if you come straight back, and not while a file or photo picker is open. The strap connection
   is not touched.

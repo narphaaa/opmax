@@ -612,7 +612,7 @@ enum DataBackup {
     /// generic ZIP, and legacy `.sqlite` / `.database` types so older backups keep working.
     private static func backupContentTypes() -> [UTType] {
         var types: [UTType] = []
-        if let opmaxbak = UTType(filenameExtension: "opmaxbak") { types.append(opmaxbak) }
+        types += ["opmaxbak", "noopbak"].compactMap { UTType(filenameExtension: $0) }
         types.append(.zip)
         if let sqlite = UTType(filenameExtension: "sqlite") { types.append(sqlite) }
         types.append(.database)

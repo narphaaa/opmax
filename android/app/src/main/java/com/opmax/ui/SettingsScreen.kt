@@ -4080,7 +4080,7 @@ fun SettingsScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Overline("Built on")
-                    SettingsAttributionRow(repo = "opmax", note = "by ryanbr and contributors")
+                    SettingsAttributionRow(repo = "noop", note = "by ryanbr and contributors")
                     SettingsAttributionRow(repo = "my-whoop", note = "WHOOP 4.0 protocol")
                     SettingsAttributionRow(repo = "goose", note = "WHOOP 5.0 protocol")
                 }

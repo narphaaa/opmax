@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Draws the Android launcher icons: a sun over two hills, once per theme in light and dark.
+"""Draws the app icons: a sun over two hills, once per theme in light and dark.
 
-    python3 Tools/make_hill_icons.py
+    python3 Tools/make_hill_icons.py            Android
+    python3 Tools/make_hill_icons.py --apple    iPhone, Mac and Watch, and the logo. Needs rsvg-convert
 
 Sun, back hill and (in light) sky are the theme's own colours from Look.kt; AppIconTest checks they
 stay that way. Android masks the 108 unit canvas down to its middle 72, so the picture is drawn on a
@@ -9,6 +10,8 @@ stay that way. Android masks the 108 unit canvas down to its middle 72, so the p
 to slide about.
 """
 import os
+import subprocess
+import sys
 
 RES = os.path.join(os.path.dirname(__file__), "..", "android", "app", "src", "main", "res")
 
@@ -47,7 +50,43 @@ def write(folder, name, text):
         f.write(NOTE + text)
 
 
+def svg(name, size=1024, margin=0, radius=0):
+    """The same picture for Apple, whose icons are one square with no layers. The Mac wants its own rounded tile."""
+    sky, sun, back, front = ICONS[name]
+    tile = size - 2 * margin
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
+            f'<clipPath id="t"><rect x="{margin}" y="{margin}" width="{tile}" height="{tile}" rx="{radius}"/></clipPath>'
+            f'<g clip-path="url(#t)"><rect width="{size}" height="{size}" fill="{sky}"/>'
+            f'<g transform="translate({margin} {margin}) scale({tile / 108:.5f})">'
+            f'<path fill="{sun}" d="{SUN}"/><path fill="{back}" d="{BACK}"/><path fill="{front}" d="{FRONT}"/></g></g></svg>\n')
+
+
+def apple():
+    root = os.path.join(os.path.dirname(__file__), "..")
+
+    def png(path, size, text, opaque=True):
+        extra = ["--background-color", "#000"] if opaque else []
+        subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), *extra, "-o", os.path.join(root, path)],
+                       input=text.encode(), check=True)
+
+    ios = "StrandiOS/Resources/"
+    png(ios + "Assets.xcassets/AppIcon.appiconset/icon_1024.png", 1024, svg("green"))
+    png(ios + "Assets.xcassets/AppIcon-Navy.appiconset/icon_1024.png", 1024, svg("blue_dark"))
+    for scale in (2, 3):
+        png(f"{ios}AltIcons/NavyTitanium@{scale}x.png", 60 * scale, svg("blue_dark"))
+    png("OpmaxWatch/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png", 1024, svg("green"))
+    mac = svg("green", margin=100, radius=185)
+    for points in (16, 32, 128, 256, 512):
+        for scale, end in ((1, ""), (2, "@2x")):
+            png(f"Strand/Resources/Assets.xcassets/AppIcon.appiconset/icon_{points}x{points}{end}.png",
+                points * scale, mac, opaque=False)
+    with open(os.path.join(root, "docs/assets/logo.svg"), "w") as f:
+        f.write(svg("green", size=512, radius=112))
+
+
 def main():
+    if "--apple" in sys.argv:
+        return apple()
     for name, (sky, sun, back, front) in ICONS.items():
         write("drawable", f"ic_hill_{name}", CANVAS % (shape(SUN, sun) + shape(BACK, back) + shape(FRONT, front)))
         launcher = "ic_launcher" if name == "green" else f"ic_launcher_{name}"

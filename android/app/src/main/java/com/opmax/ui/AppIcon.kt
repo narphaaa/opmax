@@ -13,8 +13,7 @@ import com.opmax.R
 /**
  * The home-screen icons. Each is an `<activity-alias>` in the manifest, and the one that is switched on
  * is the one Android shows. Alias names can never change: a phone remembers which were on and off by
- * name across updates, so renaming the chosen one would leave the app with no icon at all. That is why
- * blue still answers to the old "IconNavy".
+ * name across updates, so renaming the chosen one would take the app off the home screen.
  */
 enum class AppIcon(
     val storageValue: String,
@@ -26,7 +25,7 @@ enum class AppIcon(
 ) {
     GREEN("green", "com.opmax.IconDefault", Look.GREEN, false, R.drawable.ic_hill_green, R.color.ic_hill_sky_green),
     PLUM("plum", "com.opmax.IconPlum", Look.PLUM, false, R.drawable.ic_hill_plum, R.color.ic_hill_sky_plum),
-    BLUE("blue", "com.opmax.IconNavy", Look.BLUE, false, R.drawable.ic_hill_blue, R.color.ic_hill_sky_blue),
+    BLUE("blue", "com.opmax.IconBlue", Look.BLUE, false, R.drawable.ic_hill_blue, R.color.ic_hill_sky_blue),
     GOLD("gold", "com.opmax.IconGold", Look.GOLD, false, R.drawable.ic_hill_gold, R.color.ic_hill_sky_gold),
     GREEN_DARK("green_dark", "com.opmax.IconGreenDark", Look.GREEN, true, R.drawable.ic_hill_green_dark, R.color.ic_hill_sky_green_dark),
     PLUM_DARK("plum_dark", "com.opmax.IconPlumDark", Look.PLUM, true, R.drawable.ic_hill_plum_dark, R.color.ic_hill_sky_plum_dark),

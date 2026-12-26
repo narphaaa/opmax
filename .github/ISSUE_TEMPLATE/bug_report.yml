@@ -1,35 +1,20 @@
-name: 🐞 Bug report
-description: Report something in Opmax that doesn't work the way it should
+name: Bug report
+description: Something in Opmax doesn't work the way it should
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        ### 💬 Just have a question, or "how do I…"?
-        **Stop — this form is only for confirmed bugs.** If you want help, want to know how something works, or you're not sure it's a bug, you'll get a faster answer here:
-        - **[Discussions](https://github.com/narphaaa/opmax/discussions)** — questions, ideas, "is this normal?", feature requests.
-        - **[Discord](https://discord.com/invite/nHK9FHczu)** — the quickest place for a quick question or setup help.
+        Opmax runs on your phone only, so nobody can look your problem up. The strap log is what shows what went wrong.
+        The quickest way is **Settings → Test Centre → Report**. It saves a log with the private parts taken out and opens this form.
 
-        Please use those instead of opening an issue. A question filed as a bug just gets pointed back here, so you'll get sorted faster by starting in the right place. 🙏
-
-        ### ⛔ Next — is this already answered?
-        Many "bugs" are expected behaviour or a known limit. **Please check these before filing — it's the fastest way to an answer:**
-        - **[FAQ](https://github.com/narphaaa/opmax/blob/main/docs/FAQ.md)** — live HR, recovery/sleep, steps, importing, privacy, updates.
-        - **[WHOOP 5.0 / MG status](https://github.com/narphaaa/opmax/wiki/WHOOP-5.0-and-MG-Status)** — SpO₂, steps, recovery/sleep on the newer straps (the most common topic).
-        - **[Oura ring support](https://github.com/narphaaa/opmax/blob/main/README.md#oura-ring-support)** — experimental; what a ring can and cannot give Opmax (Sleep and Strain but no Recovery on a ring-only day, no HRV or respiratory rate, live HR is partial).
-        - **[Troubleshooting](https://github.com/narphaaa/opmax/wiki/Troubleshooting)** — pairing, "syncs but no data", generic HR straps.
-
-        ---
-
-        Opmax runs **entirely on your device** — there are no servers or accounts for us to check, so a bug is almost always diagnosed from your **strap log**. A report without one (and without an obvious repro) usually can't be investigated and may be closed asking for the log.
-
-        **Please don't strip out the fields below.** "Live HR works but no data" alone has half a dozen different causes — the version, platform, strap model and log are how we tell which one you've actually hit. A few seconds filling this in saves a day of back-and-forth. 🙏
+        The [FAQ](https://github.com/narphaaa/opmax/blob/main/docs/FAQ.md) covers what the app can't do on each strap.
   - type: input
     id: version
     attributes:
       label: Opmax version
-      description: Settings → What's New, or the release tag (e.g. 2.0).
-      placeholder: "2.0"
+      description: Settings → What's New
+      placeholder: "1.0.2"
     validations:
       required: true
   - type: dropdown
@@ -46,14 +31,14 @@ body:
     id: os_version
     attributes:
       label: OS version
-      description: e.g. macOS 14.5 · Android 15 · iOS 18.5
+      description: e.g. Android 15, iOS 18.5, macOS 14.5
     validations:
       required: true
   - type: dropdown
     id: strap
     attributes:
       label: WHOOP strap / Oura ring model
-      description: The model Opmax shows on the Devices screen for the device this report is about.
+      description: The model Opmax shows on the Devices screen.
       options:
         - WHOOP 4.0
         - WHOOP 5.0
@@ -88,9 +73,7 @@ body:
     id: test_profile
     attributes:
       label: Test Centre profile
-      description: >-
-        If you captured this with a Test Centre mode on, pick it here. The in-app Report button
-        fills this in for you. Leave it as "Not a test-mode bug" otherwise.
+      description: The Report button fills this in for you.
       options:
         - Not a test-mode bug
         - Sleep & Rest
@@ -113,7 +96,6 @@ body:
     id: what_happens
     attributes:
       label: What happens
-      description: A clear description of the bug — what you actually saw.
     validations:
       required: true
   - type: textarea
@@ -137,23 +119,13 @@ body:
     attributes:
       label: Strap log
       description: >-
-        Attach your exported .zip (drag it onto this box). Do NOT paste the whole log inline.
-        Use the in-app Report button: Settings, Test Centre, Report, which saves a redacted
-        opmax-<profile>-<platform>-v<version>.zip and opens this form for you.
-        If you can't attach, paste only the last ~50 lines in a <details> block.
+        Drag the exported .zip onto this box. If you can't attach it, paste the last 50 lines.
+        Not needed for something you can see on screen, like a typo.
       render: text
   - type: checkboxes
     id: checks
     attributes:
       label: Before you submit
       options:
-        - label: I attached my exported Opmax .zip (not a screenshot of the Live screen). If my bug is a clearly reproducible UI issue I described exactly how to see it instead.
-          required: true
-        - label: I attached or pasted a strap log above — **or** my bug is a clearly reproducible UI issue that doesn't need one (e.g. a typo, a button that does nothing) and I've described exactly how to see it.
-          required: true
-        - label: I checked the [Troubleshooting guide](https://github.com/narphaaa/opmax/wiki/Troubleshooting) — especially "history syncs but no data" (most often the strap isn't banking history to flash; charge it to 100% and reconnect).
-          required: true
-        - label: I checked the [FAQ](https://github.com/narphaaa/opmax/blob/main/docs/FAQ.md) and — if I'm on a WHOOP 5.0 / MG — the [5.0/MG status page](https://github.com/narphaaa/opmax/wiki/WHOOP-5.0-and-MG-Status), or — if I'm on an Oura ring — the [Oura ring support](https://github.com/narphaaa/opmax/blob/main/README.md#oura-ring-support) table, and this isn't an already-known limit (e.g. SpO₂, recovery/sleep on the 5/MG, or no Recovery / HRV on a ring-only day).
-          required: true
         - label: I've left out anything personal (strap serial, account email, raw export).
           required: true

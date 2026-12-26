@@ -29,7 +29,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::computeHabitualSleep/7#1",
-      "identity_sha256": "0f4c9098de75c40d0ed87c6ad6111d259d664e632fe4b34ea7c77fef57fe8484",
+      "identity_sha256": "6eadae1ed20bd799884087aebf1f380b3428563d3f52cdd2cc8bf4c41f557898",
       "platform": "kotlin",
       "rationale": "Swift IntelligenceEngine.computeHabitualSleep(finishedBefore:) has the same role in the excluded app layer; this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -38,7 +38,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::finishedSessions/2#1",
-      "identity_sha256": "8f5d3811a0bc62b7a45c7faadd3a96ba6cd93609fdd023d540b41d19fff6a5d7",
+      "identity_sha256": "9f729beacb72555614c46b2d5b29a95a7014e599f7c7a42d8229fd24e532fe1e",
       "platform": "kotlin",
       "rationale": "The Swift finished-nights filter is inline in the excluded app layer; the Kotlin function is a separate test seam, so this records a role twin only.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -47,7 +47,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/PhysiologicalStepCycleEngine.kt::loadCacheKey/7#1",
-      "identity_sha256": "d975e64811f395077839f35c6797284bac55e6ad3e3b5e049bf826d69d5a2131",
+      "identity_sha256": "d6333bda17df38dd6f22f1cc3a0f82dd95174a37a68b0db9e071041e8ec05b62",
       "platform": "kotlin",
       "rationale": "The Swift cycle load cache key is built inline in the excluded app layer; this points to its role twin without claiming byte identity.",
       "twin_path": "Strand/Data/DayCycleIntelligenceIntegration.swift"
@@ -56,7 +56,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::hrUnionFingerprint/3#1",
-      "identity_sha256": "c6879bd0c72d81c059254b85d6826258e1cf3cd97bf81e26bf013559678f415b",
+      "identity_sha256": "1f8f8277e13b1e2dedee7dd763a23f6f19915e588a7c584ebbbcaa49ac90c597",
       "platform": "kotlin",
       "rationale": "Swift Repository.hrFingerprintUnion computes the same repository witness role, but the implementations encode the facts differently and have no byte-identity contract.",
       "twin_path": "Strand/Data/Repository.swift"
@@ -65,7 +65,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-property",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/AnalyticsModels.kt::cacheKey@property#1",
-      "identity_sha256": "44346ba83a628dc53e4f7eb6757d3ece1d98c77c612653df659182d5aceeecf0",
+      "identity_sha256": "446a0c98248c928aed1e8308847fbe0ad81a19dcfa51ee12c710c6e01ebd7676",
       "platform": "kotlin",
       "rationale": "Twin of the Swift UserProfile.cacheKey, which lives with the Swift UserProfile in Packages/StrandAnalytics/Sources/StrandAnalytics/WorkoutDetector.swift; the two types sit in differently named files, so the ledger cannot pair them."
     },
@@ -89,7 +89,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::whoop4RrIntervals/4#1",
-      "identity_sha256": "da665b8f8238c9cabc98bb7e25167413ecad0f21f798a04f2097186f9d708a45",
+      "identity_sha256": "de72173d068c1a064ccb2a41c3eee576ccfd1ce0e846e8afc9e836d5f3d749b8",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method. The Swift store issues the equivalent SQL inline in WhoopStore Reads.swift / StreamStore.swift rather than through a DAO, so there is no Swift function to pair with; its WHOOP 5 siblings whoop5RrIntervals, hasWhoop5RrSource and promoteWhoop5RrSource are one-sided for the same architectural reason."
     },
@@ -97,7 +97,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::hasWhoop4HistoricalRrSource/1#1",
-      "identity_sha256": "32e0dc3afb5c5dd2f583841b87897e5ab0d5a8803a3ca1a9f5b9950920573d72",
+      "identity_sha256": "fce531a1e6a553cab76096c8734c635d0c42a6c38ff12468799baa0fcc83c25e",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method. The Swift store issues the equivalent SQL inline in WhoopStore Reads.swift / StreamStore.swift rather than through a DAO, so there is no Swift function to pair with; its WHOOP 5 siblings whoop5RrIntervals, hasWhoop5RrSource and promoteWhoop5RrSource are one-sided for the same architectural reason."
     },
@@ -105,7 +105,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::promoteWhoop4HistoricalRr/5#1",
-      "identity_sha256": "2269e39a758e4a86bd7f600117d4327370ad9e9fdd894a4e59ec77210419aa1e",
+      "identity_sha256": "5d97d8286ec0dbca27956b65f8728f4b2c9574701f30390b72a07c37badaa1dc",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method. The Swift store issues the equivalent SQL inline in WhoopStore Reads.swift / StreamStore.swift rather than through a DAO, so there is no Swift function to pair with; its WHOOP 5 siblings whoop5RrIntervals, hasWhoop5RrSource and promoteWhoop5RrSource are one-sided for the same architectural reason."
     },
@@ -113,7 +113,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::flagWhoop5RrFill/3#1",
-      "identity_sha256": "3714e95a3d89ac54d74060d037e14dc39a0c6d2219ecb01065471573d7db12bc",
+      "identity_sha256": "ceaa207f2ea00640dcb2e64714d580da2c2ce325badd8904a088d9441e94004b",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method (#2371). The Swift store runs the same statement inline in WhoopStore StreamStore.swift rather than through a DAO, so there is no Swift function to pair with; the SQL itself is paired, WHOOP5_RR_FILL_FLAG_SQL with WhoopStore.whoop5RrFillFlagSQL, and pinned by the same literal on both platforms."
     },
@@ -121,7 +121,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDatabase.kt::migrate/1#39",
-      "identity_sha256": "81b9152e7189625064e51189ec7be31e1d1f57662438fe54df4c1f779a6bbe48",
+      "identity_sha256": "1df264df556e8110586192e2b9c41c257786230ca236382b51de72d555a8528d",
       "platform": "kotlin",
       "rationale": "Room Migration.migrate override of MIGRATION_40_41 (#2371). GRDB registers each migration as a closure (`v47-rr-whoop5-fill`), so there is no Swift function to pair with; the two are paired by the migration identifiers pinned in schema_oracle.json and by the SQL constant pair WHOOP5_RR_FILL_MIGRATION_SQL / WhoopStore.whoop5RrFillMigrationSQL."
     },
@@ -129,7 +129,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-constant",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::WHOOP4_RR_INTERVALS_SQL",
-      "identity_sha256": "f513da8ff8ce9b2a9c8b30b042e82d92821c81bc42612acae1992fe4055f6ddc",
+      "identity_sha256": "0f0e773232a52b765ddd251517b649a9dbfce2f1fdb50ac1d62f847565db16c7",
       "platform": "kotlin",
       "rationale": "SQL text for a Room @Query, which must be a compile-time constant string and so cannot be inlined at the DAO method. The Swift store writes the same statement inline in WhoopStore Reads.swift / StreamStore.swift, so there is no Swift constant to pair with, exactly as for the existing WHOOP5_RR_INTERVALS_SQL and PROMOTE_WHOOP5_RR_SOURCE_SQL siblings."
     },
@@ -137,7 +137,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-constant",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::PROMOTE_WHOOP4_HISTORY_SQL",
-      "identity_sha256": "21eb9deea3ff8019c9eff121cf7aa39aee01ee6d390292d65bb02aa667d3a534",
+      "identity_sha256": "2a8c1065e28e12436baecb803b66f0c58a47fb2ae3f50364ed3516dbcf22b551",
       "platform": "kotlin",
       "rationale": "SQL text for a Room @Query, which must be a compile-time constant string and so cannot be inlined at the DAO method. The Swift store writes the same statement inline in WhoopStore Reads.swift / StreamStore.swift, so there is no Swift constant to pair with, exactly as for the existing WHOOP5_RR_INTERVALS_SQL and PROMOTE_WHOOP5_RR_SOURCE_SQL siblings."
     },
@@ -209,7 +209,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::analyzeRecent/27#1",
-      "identity_sha256": "3280203fe24402b51232335222f1d77bae103a6528be46084bf03b20f28f0213",
+      "identity_sha256": "5cffadc691b7267752821c3e05f808185853c0bb2fe4dd08e3a0286c284d9fa7",
       "platform": "kotlin",
       "rationale": "The added preserveUnscoredHistory argument matches the role of analyzeRecent in the excluded Swift app layer. This records the new Kotlin orchestration signature, not a byte-identity claim.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -218,7 +218,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::readDaySkinAndWristOff/12#1",
-      "identity_sha256": "165f046d3448f32d70497da9edc0fe6e9f34d683db81cc2c391e08fbe8212ddb",
+      "identity_sha256": "e81ed91885abc8ef9ecce0b3b1c408bde77de443fd067fc8977e7c60a39fa497",
       "platform": "kotlin",
       "rationale": "The additional HR input feeds offWristIntervals during Android stream preparation; Swift performs the corresponding read and wear reconciliation inline in the excluded app-layer analyzeRecent.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -227,7 +227,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::runEffortRescoreIfNeeded/9#1",
-      "identity_sha256": "0e028f551fdbdfa6a818412f13a977aec4f256e21dedc0db9980aba90285a38d",
+      "identity_sha256": "4f4d0a7162be07b8157809f937f256e12441049ee6e6a372b79fa8a3cdbb7fdd",
       "platform": "kotlin",
       "rationale": "The shared repair delegates to the scorer with cached-only preservation. Swift runEffortRescoreIfNeeded/runHistoryRepairIfNeeded perform that role in the excluded app layer; signatures differ by platform dependencies.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -236,7 +236,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligencePersistence.kt::byScoredDay/1#1",
-      "identity_sha256": "d82c9c2042de9c77810f6150fbb89b34cd36c4f4d7fae92cb7ee154b70bbe61a",
+      "identity_sha256": "93ebdd2e416d85ad81824bfd85c68047b3bf21df1403ed06beb582f2e884a2cc",
       "platform": "kotlin",
       "rationale": "Swift groups daily metrics, metric points and provenance by day inline in app-layer analyzeRecent. Kotlin extracts that persistence preparation as a test seam; this is a role twin, not a function parity claim.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -245,7 +245,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligencePersistence.kt::historyRepairIsPending/2#1",
-      "identity_sha256": "b553cdaa03042d3839107a0526e2b89a6af987e0bd38e01cb883d961d004b3fd",
+      "identity_sha256": "5901f91330e2edaa77e1337608a96b7d11c72d2fce27c059064d83e4338d2896",
       "platform": "kotlin",
       "rationale": "Swift IntelligenceEngine.historyRepairIsPending has the same repair-flag gate in the excluded app layer; both have direct truth-table coverage.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -254,7 +254,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligencePersistence.kt::persistComputedWindow/3#1",
-      "identity_sha256": "2985c2276b70812d00a4f21b31ecc7cc0f96091445a64d26e26a85bdef5bf600",
+      "identity_sha256": "5fcf10c25c6381fd657eebaaff722512a741fbcb67e6deb9757cd44c1160acc1",
       "platform": "kotlin",
       "rationale": "Swift app-layer analyzeRecent performs the conditional per-day persistence loop inline. Kotlin extracts it to keep the instrumented scoring coroutine below the bytecode budget.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -263,7 +263,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligencePersistence.kt::persistInto/1#1",
-      "identity_sha256": "58d500dc560ff882ce71c532bdc52c92e2652ea6b08e1351e678f9b8b1c52b08",
+      "identity_sha256": "2b079d2506f9f47b1ae4cabede8caf3c37c10e375870647ff59b4f9560726b9f",
       "platform": "kotlin",
       "rationale": "This Kotlin extension dispatches a computed window to repository persistence. The corresponding persistComputedScores dispatch is inline in the excluded Swift app-layer analyzeRecent; this records its architectural role.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -272,7 +272,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-file",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/ProfileWeightSync.kt",
-      "identity_sha256": "66dd123a53a3c929025a41accf93278dad5acc505c0a731791e09818421ff838",
+      "identity_sha256": "bdcc35b8c1490ae092c1732d7fd4daddfc64f41b82e6bda36757f8e18567fa2e",
       "platform": "kotlin",
       "rationale": "Resolver file for the Android-only 'Use weight from Health Connect' profile sync. Apple platforms have no Health Connect, so the opt-in 'Use weight from Health Connect' profile sync exists only on Android and there is no Swift counterpart to pair with, now or later."
     },
@@ -280,7 +280,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/ProfileWeightSync.kt::newest/1#1",
-      "identity_sha256": "64f21dac4e072f7dbe397260765ac71a0b9998556eede445c6ae7284b0363088",
+      "identity_sha256": "6fe745bdb8d59e24f55ba67cbdfbc77450eeb6bca9d5ca3c987e10b5931a43ac",
       "platform": "kotlin",
       "rationale": "Picks the newest imported Health Connect weight for both the profile sync and the Today Weight tile. Apple platforms have no Health Connect, so the opt-in 'Use weight from Health Connect' profile sync exists only on Android and there is no Swift counterpart to pair with, now or later."
     },
@@ -288,7 +288,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/ProfileWeightSync.kt::captionDate/2#1",
-      "identity_sha256": "28fa51ec52e1a418a0c8bd500cceb13c529cf8dc7e8bbe290003fe97602e6dff",
+      "identity_sha256": "19f8f63420d54783eec7da54ccafff9b89f09804ad8c961f055f09bd306bd8a0",
       "platform": "kotlin",
       "rationale": "Formats the reading's day for the Settings caption of the Health Connect weight sync. Apple platforms have no Health Connect, so the opt-in 'Use weight from Health Connect' profile sync exists only on Android and there is no Swift counterpart to pair with, now or later."
     },
@@ -296,7 +296,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::importedDailyUnionFlow/3#1",
-      "identity_sha256": "a1b8ac6c0842e6925e91e66bfb292e599945dff1dcb8e5eb3080e17951c16e21",
+      "identity_sha256": "4f19da3b1614d946816c22208ed034d1928eba7ef1090061075fed36323ca1cf",
       "platform": "kotlin",
       "rationale": "Swift Repository.refresh reads the same imported daily union (unionDailyMetrics) in the excluded app layer and hands it, still apart from the computed union, to ChargeBaselines.resolve (#2525); this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/Repository.swift"
@@ -321,7 +321,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/DeviceRegistryDao.kt::deleteEcgWaveformFor/1#1",
-      "identity_sha256": "a7d1d6f31890320cbfa92564ba2cf2babce25be9a3ab45636c9b9fabd7053f8c",
+      "identity_sha256": "73bfd0c3650ca408214d372c5a4ea7f2ba392b4e00672d5ac9f5eeddfe2ff3c0",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method clearing one device's banked ECG records (#2847). The Swift store names the table in DeviceRegistryStore.deviceScopedTables and loops over that list, so there is no Swift function to pair with; every sibling delete*For method is one-sided for the same reason."
     },
@@ -329,7 +329,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/DeviceRegistryDao.kt::reKeyEcgWaveform/2#1",
-      "identity_sha256": "176903841b0db4ab63a0a1fe7ac8d1c94e3f65a836727e0a878afc62c6e27382",
+      "identity_sha256": "1ce8aae2e1543a3e5502b7916ff2558f4cd2c01bb4c90f42e72ef6e107e3eafe",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method re-keying banked ECG records onto an adopted serial identity (#2847). The Swift store drives the same re-key from its own table list rather than through a DAO, so there is no Swift function to pair with; every sibling reKey* method is one-sided for the same reason."
     },
@@ -337,7 +337,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/Entities.kt::equals/1#3",
-      "identity_sha256": "292175a2bc7495579c0f38118e9d6737c27f42bb15950c27bf1b9b78bcb6b394",
+      "identity_sha256": "b8b350e724b14355b7e4eb9a2d9133ea113e48d9407dc33dbb16227b31964bf7",
       "platform": "kotlin",
       "rationale": "Structural equals on EcgWaveformSampleEntity (#2847). A Kotlin data class holding a ByteArray needs hand-written equals/hashCode, because the generated ones compare array identity and break every round-trip assertion. Swift's EcgWaveformSample holds [UInt8], which is Equatable by value, so there is no Swift declaration to pair with; PpgWaveformSampleEntity carries the same pair."
     },
@@ -345,7 +345,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/Entities.kt::hashCode/0#3",
-      "identity_sha256": "71668ed9e85158b3476cca80c927596f6dec021e807f5a3fd1b3ac94284eb5f7",
+      "identity_sha256": "e36ea1a5ba982d655392be1c592e2b64297e7b5b5ba5feb0be1ebe71c517788c",
       "platform": "kotlin",
       "rationale": "Structural hashCode on EcgWaveformSampleEntity (#2847), written for the same reason as its equals: a ByteArray member makes the generated hashCode identity-based. Swift's [UInt8] hashes by value, so there is no Swift declaration to pair with."
     },
@@ -353,7 +353,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::countEcgWaveform/0#1",
-      "identity_sha256": "21847ca62e4ae9edb308c9e4c3bf17a01f0c43a7c9910af3ae8c4329783b246d",
+      "identity_sha256": "3d15da6df675cd361bd304ca76b649e748edab3ae0ffe19032c4c0da4676e987",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method counting banked ECG records for the storage footprint (#2847). The Swift store issues the same COUNT inline from its rawTableKeys list in Reads.swift rather than through a DAO, so there is no Swift function to pair with, exactly as for countPpgWaveform."
     },
@@ -361,7 +361,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::ecgWaveformSamples/4#1",
-      "identity_sha256": "35dad8261ef53ee00264a21bb0da77d30d138b8ce3465a60dc241c03c5ae23f4",
+      "identity_sha256": "1fec64c340453263c275af07f91f23abe90a5886f1af4fda0380a559f2dff3d6",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method reading the banked MG ECG records (#2847). The Swift store has no equivalent method at all: nothing in production would call one, and the ledger's call-graph rule records an in-scope Swift declaration reached only from tests as new debt its disposition schema has no kind for, so the Apple reader lands with its first real caller and its tests read the table through the store's own writer until then. ppgWaveformSamples is one-sided for the neighbouring reason, that the ledger does not pair WhoopDao.kt with StreamStore.swift."
     },
@@ -369,7 +369,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::insertEcgWaveform/1#1",
-      "identity_sha256": "a80967b5978f9f49c595a15ce89aff01637dba5d7e1b4f9630dc23080dba7ac4",
+      "identity_sha256": "701a99ef4efac5ae3130091e090e5e49db92e05ca85b1f1dc561e04bb28458a3",
       "platform": "kotlin",
       "rationale": "Room @Insert DAO method banking ECG records (#2847). The Swift store prepares the same INSERT inline in StreamStore.insert rather than through a DAO, so there is no Swift function to pair with, exactly as for insertPpgWaveform and insertV18Aux."
     },
@@ -377,7 +377,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::pruneEcgWaveform/2#1",
-      "identity_sha256": "bd52aff33865f34268d130800101d1ea42c8dcb72b2c34a522af59ae2f5cf459",
+      "identity_sha256": "9edea9187170bd5c06a595ecdc69590f6a456fc1b710f5e532703327732fd843",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method applying the newest-N ECG retention cap (#2847). The Swift store runs the same DELETE inline at the end of StreamStore.insert rather than through a DAO, so there is no Swift function to pair with; the two statements are deliberately identical text modulo parameter syntax."
     },
@@ -385,7 +385,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::pruneEcgWaveformByTs/2#1",
-      "identity_sha256": "ef124caca20a4f9dbfc716101e5d54ebe4a9b3700ea5273a65885f7d06116e94",
+      "identity_sha256": "4d8392e5326ac8982ac9d64af798e93303889fc693bcbb78fe9f9a7062c33f9c",
       "platform": "kotlin",
       "rationale": "Room @Query DAO method deleting implausibly-dated ECG rows for the timestamp heal (#2847). The Swift heal runs the same DELETE inline over its shared rawTableKeys list in TimestampHeal.swift rather than through a DAO, so there is no Swift function to pair with, exactly as for prunePpgWaveformByTs."
     },
@@ -393,7 +393,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDatabase.kt::migrate/1#40",
-      "identity_sha256": "f2fcc9a538bee8eaef0fa7a5ada1eb2eb27a1d63ddcd443355b4086ca78cbc0c",
+      "identity_sha256": "21fd48b82a361e06b04adb90fcbb8873c2fae72916b6144a252ae71105979bd9",
       "platform": "kotlin",
       "rationale": "Room Migration.migrate override of MIGRATION_41_42, the ecgWaveformSample table (#2847). GRDB registers each migration as a closure (`v48-ecg-waveform`), so there is no Swift function to pair with; the two are paired by the migration identifiers pinned in schema_oracle.json and by the resulting table shape, which both suites compare against that oracle."
     },
@@ -401,7 +401,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::equals/1#1",
-      "identity_sha256": "f9252ca90c84703c36280e281fe97e66813a7f897729c6bdd8ed56d321e1a05a",
+      "identity_sha256": "8d0d7bdc7ea1d7810e389194c20f4d911351f5c718776758bc7a576b714d06dc",
       "platform": "kotlin",
       "rationale": "Structural equals on EcgWaveformRow (#2847), the decoded row the insert path carries. Hand-written for the same reason as the entity's: a ByteArray member makes the generated one identity-based. Swift's EcgWaveformSample holds [UInt8] and is Equatable by value, so nothing pairs with it."
     },
@@ -409,7 +409,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::hashCode/0#1",
-      "identity_sha256": "1fb07637a627ae3df91037553b9bf14aded27fe6e8f9cf290e699a2150721d87",
+      "identity_sha256": "fdf64c7d833ed49d7ade015b0f177b3ac15b53017be8ed5dcc6254c599558285",
       "platform": "kotlin",
       "rationale": "Structural hashCode on EcgWaveformRow (#2847), written for the same reason as its equals: a ByteArray member makes the generated hashCode identity-based. Swift's [UInt8] hashes by value, so there is no Swift declaration to pair with."
     },
@@ -417,7 +417,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::insert/8#1",
-      "identity_sha256": "1d1d74fb211823ab22be440dd6efa01bf2bb08fd277e98bc8c02b4a9dd520893",
+      "identity_sha256": "a23703f61b61cca764f95832bec18f9b3609873d32cb9298eb6eb107328973bd",
       "platform": "kotlin",
       "rationale": "The repository insert gained the two #2847 ECG retention caps as parameters, moving its arity from 6 to 8. Swift's StreamStore.insert gained the same two in the same change, so the arity moved in lockstep, but the ledger does not pair WhoopRepository.kt with StreamStore.swift and no arity of this function has ever formed a pair."
     },
@@ -425,7 +425,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::insertWithinTransaction/8#1",
-      "identity_sha256": "48ab6d3d1bb23d1561b27282167a6ab09f4a4c151695ccc5ce165a72b7b51df4",
+      "identity_sha256": "565cffc1c24200535b3ea47a15f271e46f632e228bdfb61f918891cd7afac25f",
       "platform": "kotlin",
       "rationale": "Private helper that performs every DAO write for one decoded chunk inside the Room transaction insert opens; it gained the two #2847 ECG retention caps with its caller. Room transactions are opened by a suspending withTransaction block on this platform, where GRDB's syncWrite takes a closure inside StreamStore.insert itself, so there is no Swift function to pair with."
     },
@@ -441,7 +441,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::sameStrapArchivedIds/0#1",
-      "identity_sha256": "0cf3d6dcc38ba31b43ce987be722a37d6d0e72e3c62371fc576af36c63eae235",
+      "identity_sha256": "c23ae4e7347ff700ed56373910f18ed79770bf0f2ec8d5221ace536005477f2d",
       "platform": "kotlin",
       "rationale": "Swift IntelligenceEngine.resolveDayOwner finds the archived rows sharing the active row's peripheralId inline in the excluded app layer, from the registry devices it is already handed (#2880); this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -450,7 +450,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/RegistryDayOwnerSource.kt::sameStrapArchivedIds/0#1",
-      "identity_sha256": "626c2434e6281c5981b86f283fe24eaeae697b63499de061d683b990866d7408",
+      "identity_sha256": "cb6db64f0f5159af8e1be27bfc19a6646413e2487b339de3f87e571bd408c041",
       "platform": "kotlin",
       "rationale": "Swift IntelligenceEngine.resolveDayOwner finds the archived rows sharing the active row's peripheralId inline in the excluded app layer, from the registry devices it is already handed (#2880); this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -459,7 +459,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/DataBackup.kt::writeBackupZip/4#1",
-      "identity_sha256": "c6f74cc3acf36fb9f2695fb06f73513dbd9465c66543c5da266fbc7d6178fd94",
+      "identity_sha256": "18e6ab324b682ea367e0d991c97c8aa6788812add9c84ac3c057c867220cd933",
       "platform": "kotlin",
       "rationale": "Android backup ZIP writer, split out so a test can run it without a Context (#2708). Swift DataBackup writes the same archive inline with ZIPFoundation in the excluded app layer; this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/DataBackup.swift"
@@ -468,7 +468,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/protocol/DataRange.kt::isWhoop4Event/2#1",
-      "identity_sha256": "82e584201563b78678b05939fd5a59cee6cbbfc2fab43e11d102842c4ea1c034",
+      "identity_sha256": "ec60dca1d7e18a2eccb733245354abac1bc8edc185ada44c6426a359f92eda96",
       "platform": "kotlin",
       "rationale": "Keeps event 34 from being read as a data range reply. Not ported yet: Swift DataRange.acceptsReply still has the same mix-up."
     },
@@ -476,7 +476,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::resolveDayOwner/8#1",
-      "identity_sha256": "2cbb3c5a57b651fbeff811900a63d33c804a0ae274a23dac6ee7a3466c12a498",
+      "identity_sha256": "3fc6c423c9adfa6a153650136b961de0c0a8a81543c3dafbdcfb3fe5762241b9",
       "platform": "kotlin",
       "rationale": "Compares a re-added strap's rows over one night instead of the whole read window. Swift resolveDayOwner is in the excluded app layer and still uses the whole window; this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -485,7 +485,7 @@
       "type": "out_of_scope_twin",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/analytics/IntelligenceEngine.kt::sameStrapNight/2#1",
-      "identity_sha256": "14951b85e739645778593698387e9f49565f0553a90b05f5d827c0e7c5c84600",
+      "identity_sha256": "070d96e12218ac34e624a1ebe118f816bfe3d279c79427c4184c39df7be4779a",
       "platform": "kotlin",
       "rationale": "The night resolveDayOwner compares. Not ported yet: Swift resolveDayOwner, in the excluded app layer, uses the whole read window; this disposition does not assert behavioral parity.",
       "twin_path": "Strand/Data/IntelligenceEngine.swift"
@@ -494,7 +494,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDao.kt::newestSavedReading/2#1",
-      "identity_sha256": "4107bf07c15b069d77cac28c131ad693773cc6fb029f3ebb791569af10d9fcd8",
+      "identity_sha256": "75aa59b1609cb6e462d6dcd94be954b3f9d06d652efecd15ab3fd1da6c593aa0",
       "platform": "kotlin",
       "rationale": "Feeds the Android notice about missing nights, which the iPhone app doesn't have."
     },
@@ -502,7 +502,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopRepository.kt::lastSavedReadingAt/2#1",
-      "identity_sha256": "6a1d2441a5137e7b855eafc8707a8d5c895be562f9c5403687bf76c15ed774eb",
+      "identity_sha256": "69bf100275ddbdd5d102313362f45f5e9aaed0965b2a7a15165f903c2d56e39d",
       "platform": "kotlin",
       "rationale": "Feeds the Android notice about missing nights, which the iPhone app doesn't have."
     },
@@ -510,7 +510,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/ingest/WearableExportImporter.kt::isFitbitSleep/1#1",
-      "identity_sha256": "e909c0dd44329f055130cb7f57888c03a6aca009409fe766dea7d9acda0907f1",
+      "identity_sha256": "f2dc62aab2e5af685f209c04ce54824634a5e31470cdc90c26599cd76dc16134",
       "platform": "kotlin",
       "rationale": "Recognises Fitbit sleep files that are named by date. Not ported yet: the Swift importer still skips them."
     },
@@ -518,7 +518,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/protocol/HistoricalStreams.kt::plausible/2#1",
-      "identity_sha256": "830b6bc80675669e24137d5e1b49fd4a44882936bb4d5542885adb5bb595a8aa",
+      "identity_sha256": "d8c249c03994bc30db2b5c03f3884f24b0f0b784992f9c41800cd0e44f764959",
       "platform": "kotlin",
       "rationale": "Compares the strap's own window with uncorrected time. Not ported yet: Swift compares it with corrected time."
     },
@@ -526,7 +526,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-file",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/CarryOver.kt",
-      "identity_sha256": "d5206878b267332fe56323743d7df94c86f62c5689d231586683d10ce0f9726a",
+      "identity_sha256": "7aca79b5b67fe1a54be4311688b56a79ef2f2c0c4672f9383ef8abd7e0e89d04",
       "platform": "kotlin",
       "rationale": "Keeps readings synced after a backup was made when that backup is restored. Not ported yet: the Swift restore still replaces the whole database."
     },
@@ -534,7 +534,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/CarryOver.kt::into/2#1",
-      "identity_sha256": "dade0c5bec9c5fd5cb246c6fde21bff39163886ad5501a11ba49daf90e9115de",
+      "identity_sha256": "7188c70f0fa0fa441baefc7907408372d5ef88233db435774a356f2a6b6d968d",
       "platform": "kotlin",
       "rationale": "Copies the newer rows from the old database into the restored one. Not ported yet: the Swift restore still replaces the whole database."
     },
@@ -542,7 +542,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/CarryOver.kt::copy/4#1",
-      "identity_sha256": "cb8fbfdb53e2f4edda05ac442827a6ec0801036ec901fe654a2bed85f6bdac0c",
+      "identity_sha256": "3a36c4f21c61d5752ef65cd27a814857cb210b74fc0ec184df915b1ad8797eac",
       "platform": "kotlin",
       "rationale": "Copies one table's missing rows for CarryOver. Not ported yet: the Swift restore still replaces the whole database."
     },
@@ -550,7 +550,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/CarryOver.kt::tables/2#1",
-      "identity_sha256": "e922350d2d3a55d7d8c94ea69e6be168357b8ca5e11d7934f24e85242365f1ae",
+      "identity_sha256": "8b8cf7dc1fb6fd9245f69749950d81069921d333127edc3155f154a10597c7e0",
       "platform": "kotlin",
       "rationale": "Lists the tables CarryOver copies. Not ported yet: the Swift restore still replaces the whole database."
     },
@@ -558,7 +558,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/CarryOver.kt::columns/3#1",
-      "identity_sha256": "b79debff715436e91eb99c639ebe8be25c7404e53694f36721f51a7bb7615ddb",
+      "identity_sha256": "75f04904b85779e223626ca1fd382bc8580b6292cd3be656a24032e30e2cc319",
       "platform": "kotlin",
       "rationale": "Lists the columns both databases have, for CarryOver. Not ported yet: the Swift restore still replaces the whole database."
     },
@@ -566,7 +566,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/CarryOver.kt::strings/3#1",
-      "identity_sha256": "1c71a786526748535b86570170aee18cec14363473271e157e28e474314d6e10",
+      "identity_sha256": "7a304bb2625cb8e4d33e5b139ad8aa33b69fc755fa75ffb26f5b4100c7072c23",
       "platform": "kotlin",
       "rationale": "Reads one text column from a query, for CarryOver. Not ported yet: the Swift restore still replaces the whole database."
     },
@@ -574,7 +574,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/DataBackup.kt::isBackup/2#1",
-      "identity_sha256": "2cd6a9de8081dcf0655ebd2d67e3a79aaedfcfd6a19b305910d2e11ea0862561",
+      "identity_sha256": "a13e97b3333da83f5231fdbc19608a9a0e54aec2a734a1d53e201a12b53b6b80",
       "platform": "kotlin",
       "rationale": "Lets the Android setup page tell a backup from a WHOOP export. The iPhone app has no such page."
     },
@@ -582,7 +582,7 @@
       "type": "platform_specific",
       "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/DataBackup.kt::schemaVersion/1#1",
-      "identity_sha256": "0c2d6fd3c18f52f500821e9f6d7b3d49961f307d22c1e7d8808c4917c9c30fc9",
+      "identity_sha256": "25be9f7f8824313239e9e2260aa30e2a728682c77b7f6e7cc776969ea9ae322c",
       "platform": "kotlin",
       "rationale": "Reads Room's database version so a backup from a newer app is refused. GRDB doesn't use that number."
     }

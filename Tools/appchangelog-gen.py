@@ -2,7 +2,7 @@
 """Generate the in-app "What's New" entry (AppChangelog) for BOTH platforms from a release file's
 front-matter, so the Kotlin and Swift entries stay byte-identical and the version bump is automatic.
 
-A per-version notes file docs/releases/v<VER>.md may carry a YAML front-matter block:
+A notes file named v<VER>.md, kept anywhere, may carry a YAML front-matter block:
 
     ---
     whatsnew:
@@ -21,7 +21,7 @@ A per-version notes file docs/releases/v<VER>.md may carry a YAML front-matter b
     # Opmax v<VER>
     <the full release notes — the GitHub release body; the front-matter is stripped there>
 
-Running `Tools/appchangelog-gen.py docs/releases/v8.2.2.md` prepends the generated Release entry to
+Running `Tools/appchangelog-gen.py path/to/v8.2.2.md` prepends the generated Release entry to
 `releases` in AppChangelog.kt AND AppChangelog.swift and bumps CURRENT_VERSION/currentVersion to that
 version. Idempotent: if the version is already the newest entry it only re-checks the constant. The
 version comes from the filename (v8.2.2.md -> 8.2.2).
@@ -31,7 +31,7 @@ is a hardcoded literal: the i18n gate fails on it, and because that gate audits 
 failure red-checks every open PR on a line none of them touched. Apple is unaffected (SwiftUI
 auto-extracts into the catalog), so the Swift entry keeps its literal title.
 
-This script therefore emits `title = uiString(R.string.<key>)` for Kotlin and writes the string
+This script therefore emits `titleRes = R.string.<key>` for Kotlin and writes the string
 itself, using the repo's key scheme: `l10n_app_changelog_<first 6 alnum words, lowercased>_<sha1 of
 the exact title>[:8]` — verified to reproduce the existing 9.2.0 and 9.2.1 keys.
 
@@ -135,7 +135,7 @@ def kt_block(ver, wn):
     return (
         "        Release(\n"
         f'            version = "{ver}",\n'
-        f'            title = uiString(R.string.{title_key(wn["title"])}),\n'
+        f'            titleRes = R.string.{title_key(wn["title"])},\n'
         f'            date = "{esc_kt(wn["date"])}",\n'
         "            items = listOf(\n"
         f"{items}\n"
@@ -161,7 +161,7 @@ def sw_block(ver, wn):
 def apply(path, anchor, block, ver, const_re, const_new, title_line=None):
     """Insert `block` at `anchor`, or refresh an existing entry for `ver`, then bump the constant.
 
-    `title_line` is the platform's rendered title assignment (Kotlin's `title = uiString(...)`, Swift's
+    `title_line` is the platform's rendered title assignment (Kotlin's `titleRes = R.string...`, Swift's
     `title: "..."`). It is re-applied to an entry that already exists, because re-running after editing
     the headline is a normal thing to do during a release — and without this the two halves disagree:
     `write_title_strings` would mint and write the NEW key while the entry kept referencing the old one,
@@ -174,7 +174,7 @@ def apply(path, anchor, block, ver, const_re, const_new, title_line=None):
     if already:
         if title_line:
             pat = re.compile(rf'((?:version = "{re.escape(ver)}",|version: "{re.escape(ver)}",)\s*\n\s*)'
-                             r'(title[ =:][^\n]*)')
+                             r'(title(?:Res)?[ =:][^\n]*)')
             m = pat.search(text, idx)
             if not m:
                 sys.exit(f"appchangelog-gen: found a v{ver} entry in {path.name} but not its title line")
@@ -197,7 +197,7 @@ def apply(path, anchor, block, ver, const_re, const_new, title_line=None):
 
 def main():
     if len(sys.argv) != 2:
-        sys.exit("usage: appchangelog-gen.py docs/releases/v<VER>.md")
+        sys.exit("usage: appchangelog-gen.py path/to/v<VER>.md")
     md = pathlib.Path(sys.argv[1])
     ver = md.stem.lstrip("vV")
     wn = frontmatter(md)
@@ -205,7 +205,7 @@ def main():
     write_title_strings(title_key(wn["title"]), wn["title"], wn.get("title_locales") or {})
     apply(KT, "val releases: List<Release> = listOf(\n", kt_block(ver, wn), ver,
           r'(const val CURRENT_VERSION = ")[^"]*(")', rf'\g<1>{ver}\g<2>',
-          title_line=f'title = uiString(R.string.{title_key(wn["title"])}),')
+          title_line=f'titleRes = R.string.{title_key(wn["title"])},')
     apply(SW, "static let releases: [Release] = [\n", sw_block(ver, wn), ver,
           r'(static let currentVersion = ")[^"]*(")', rf'\g<1>{ver}\g<2>',
           title_line=f'title: "{esc_sw(wn["title"])}",')

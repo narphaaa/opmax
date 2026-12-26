@@ -104,7 +104,7 @@ still the best way to avoid wasted work — it's just not an enforced gate.
 
 The codebase is split into reusable, cross-platform Swift packages plus a thin platform-specific app
 layer. The **macOS app is the reference implementation**; **Android ships as a full app** under
-`android/`, and **iOS was folded into `main` in v1.94** and is a **build-from-source-only target**
+`android/`, and **iOS** is a **build-from-source-only target**
 (`OpmaxiOS` / `OpmaxiOSWidgets`) — no App Store/TestFlight, to keep the project anonymous (see
 [`IOS.md`](IOS.md)). All reuse the same packages where they can.
 
@@ -704,7 +704,7 @@ Schema lives in `Packages/WhoopStore/Sources/WhoopStore/Database.swift` as a **v
 
 ## Versioning
 
-Opmax follows [Semantic Versioning](https://semver.org) — `MAJOR.MINOR.PATCH`:
+Opmax counts its own versions from 1.0.0 and follows [Semantic Versioning](https://semver.org) — `MAJOR.MINOR.PATCH`:
 
 - **PATCH** (e.g. `2.0.1`) — bug fixes, diagnostics, small tweaks.
 - **MINOR** (e.g. `2.1.0`) — a new, backwards-compatible feature.
@@ -735,8 +735,8 @@ Contributions toward these are welcome — open an issue to coordinate first.
   on-device, and imports WHOOP / Apple Health / Health Connect. Pre-built APKs are in
   [Releases](https://github.com/narphaaa/opmax/releases). Continued real-hardware testing across more devices is always welcome
   (an emulator can't reach a physical strap).
-- **iOS (build-from-source target on `main`).** iOS was folded into `main` in v1.94 as a first-class
-  build-from-source target — the `OpmaxiOS` and `OpmaxiOSWidgets` schemes (app target plus widgets, a
+- **iOS (build-from-source target on `main`).** A first-class
+  build-from-source target: the `OpmaxiOS` and `OpmaxiOSWidgets` schemes (app target plus widgets, a
   Live Activity, and HealthKit), built against current code in Xcode, with CI compiling both macOS and
   iOS on every change. It is **build-it-yourself only, intentionally not shipped:** iOS has no
   anonymous distribution path (the App Store and TestFlight both require a real Apple Developer

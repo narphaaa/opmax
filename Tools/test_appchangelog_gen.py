@@ -21,10 +21,9 @@ _spec = importlib.util.spec_from_file_location("acg", ROOT / "Tools/appchangelog
 acg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(acg)
 
-# The 9.2.1 headline and the key it actually ships under, copied from values/strings.xml.
-SHIPPED_TITLE = ("Battery saver quiets the gauges, translated Android notifications, "
-                 "and instant chart loads")
-SHIPPED_KEY = "l10n_app_changelog_battery_saver_quiets_the_gauges_translated_bdbe8650"
+# A title and the key it actually ships under, copied from values/strings.xml.
+SHIPPED_TITLE = "Everything stays on your device"
+SHIPPED_KEY = "l10n_app_changelog_everything_stays_on_your_device_575125e9"
 
 
 class TitleKeyTests(unittest.TestCase):
@@ -74,7 +73,7 @@ class EmittedBlockTests(unittest.TestCase):
 
     def test_kotlin_title_is_a_resource_reference(self):
         block = acg.kt_block("9.2.1", self.WN)
-        self.assertIn(f"title = uiString(R.string.{SHIPPED_KEY})", block)
+        self.assertIn(f"titleRes = R.string.{SHIPPED_KEY}", block)
 
     def test_kotlin_title_is_not_a_literal(self):
         """The regression itself: `title = "…"` is what fails the gate."""
@@ -117,7 +116,7 @@ class TitleRefreshTests(unittest.TestCase):
 
     ENTRY = ('        Release(\n'
              '            version = "9.9.9",\n'
-             '            title = uiString(R.string.l10n_app_changelog_old_one_aaaaaaaa),\n'
+             '            titleRes = R.string.l10n_app_changelog_old_one_aaaaaaaa,\n'
              '            date = "July 2026",\n'
              '        ),\n')
 
@@ -125,7 +124,7 @@ class TitleRefreshTests(unittest.TestCase):
         path = self._file(self.ENTRY)
         acg.apply(path, "val releases: List<Release> = listOf(\n", "IGNORED", "9.9.9",
                   r'(const val CURRENT_VERSION = ")[^"]*(")', r'\g<1>9.9.9\g<2>',
-                  title_line="title = uiString(R.string.l10n_app_changelog_new_one_bbbbbbbb),")
+                  title_line="titleRes = R.string.l10n_app_changelog_new_one_bbbbbbbb,")
         out = path.read_text()
         self.assertIn("l10n_app_changelog_new_one_bbbbbbbb", out)
         self.assertNotIn("l10n_app_changelog_old_one_aaaaaaaa", out)
@@ -135,7 +134,7 @@ class TitleRefreshTests(unittest.TestCase):
         path = self._file(self.ENTRY)
         acg.apply(path, "val releases: List<Release> = listOf(\n", "SHOULD_NOT_APPEAR", "9.9.9",
                   r'(const val CURRENT_VERSION = ")[^"]*(")', r'\g<1>9.9.9\g<2>',
-                  title_line="title = uiString(R.string.l10n_app_changelog_new_one_bbbbbbbb),")
+                  title_line="titleRes = R.string.l10n_app_changelog_new_one_bbbbbbbb,")
         out = path.read_text()
         self.assertEqual(1, out.count('version = "9.9.9"'))
         self.assertNotIn("SHOULD_NOT_APPEAR", out)
@@ -145,7 +144,7 @@ class TitleRefreshTests(unittest.TestCase):
         """The ENTRY is untouched when the headline has not moved. Asserting the title line rather than
         the whole file, because `apply()` legitimately rewrites the version constant on every run —
         which is what this test got wrong the first time."""
-        same = "title = uiString(R.string.l10n_app_changelog_old_one_aaaaaaaa),"
+        same = "titleRes = R.string.l10n_app_changelog_old_one_aaaaaaaa,"
         path = self._file(self.ENTRY)
         acg.apply(path, "val releases: List<Release> = listOf(\n", "IGNORED", "9.9.9",
                   r'(const val CURRENT_VERSION = ")[^"]*(")', r'\g<1>9.9.9\g<2>', title_line=same)

@@ -17,7 +17,7 @@ documented in the [privacy inventory](PRIVACY_SECURITY.md#11-network-paths-canon
 
 The codebase is split into reusable, cross-platform Swift packages plus a thin platform-specific
 app layer. The **macOS app is the reference implementation**; **Android ships as a full app** under
-`android/`, and **iOS ships as a build-from-source target (`OpmaxiOS`)** folded into main in v1.94 —
+`android/`, and **iOS ships as a build-from-source target (`OpmaxiOS`)** —
 built in Xcode, not distributed (no App Store / TestFlight, to stay anonymous). All reuse the same
 packages where they can.
 
@@ -256,7 +256,7 @@ swift run backfill
 
 ## iOS (build-from-source only)
 
-iOS ships as a **build-from-source-only** target, folded into main in v1.94. There is **no App
+iOS ships as a **build-from-source-only** target,. There is **no App
 Store or TestFlight build** — both require a real Apple Developer identity, which is fundamentally
 at odds with Opmax staying anonymous, so the only way to run it is to build it yourself in Xcode.
 The iOS app is **newer and less battle-tested** than macOS and Android: live BLE on a real iPhone
@@ -309,9 +309,8 @@ Notes:
 
 Android ships as a **full, native client** — a separate Kotlin/Gradle module rather than a port of
 the Swift app. It lives under **`android/`** with its own `README`, and a pre-built APK
-(`Opmax-full.apk`) is published in [Releases](https://github.com/narphaaa/opmax/releases). A sample-data **demo** flavour still
-exists for exploring every screen with no strap, but it's now **build-from-source only**
-(`./gradlew assembleDemoDebug`) — it is no longer published as a release asset.
+(`Opmax-full.apk`) is published in [Releases](https://github.com/narphaaa/opmax/releases). A sample-data **demo** flavour lets you
+explore every screen with no strap (`./gradlew assembleDemoDebug`).
 
 Toolchain:
 
@@ -328,6 +327,20 @@ Gradle sync, and run on a device with Bluetooth (an emulator cannot reach a phys
 
 > The macOS app remains the reference implementation; the shared packages define the protocol,
 > storage, analytics, and import behavior every client matches.
+
+---
+
+## Making a release
+
+Releases are built by hand, because the signing key is private and never goes in the repository.
+
+1. Raise `versionName` and `versionCode` in `android/app/build.gradle.kts`, and `MARKETING_VERSION` and
+   `CURRENT_PROJECT_VERSION` in `project.yml`.
+2. Add the changes to `CHANGELOG.md` and the in-app What's New (`Tools/appchangelog-gen.py` writes both
+   platforms from one notes file).
+3. Put `keystore.properties` in `android/` and run `./gradlew assembleFullRelease`. Without the key it refuses.
+4. Install it over the previous version on a real phone and check the data is still there.
+5. Tag it `v<version>` and attach the APK to a GitHub release. The in-app update check reads the newest one.
 
 ---
 

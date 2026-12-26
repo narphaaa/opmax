@@ -88,7 +88,7 @@ android/
 ├── gradlew / gradlew.bat        # committed wrapper scripts
 ├── gradle/wrapper/              # gradle-wrapper.{jar,properties} (committed)
 └── app/
-    ├── build.gradle.kts         # namespace com.opmax, applicationId com.noop.whoop, Compose + Room
+    ├── build.gradle.kts         # namespace com.opmax, applicationId app.opmax, Compose + Room
     ├── proguard-rules.pro       # R8 release rules
     └── src/
         ├── main/
@@ -121,7 +121,7 @@ bump forces matching KSP and Compose-compiler bumps:
 | `compileSdk` / `targetSdk` | `34` | |
 | `minSdk` | `26` | Android 8.0 — the floor for the current BLE permission split |
 | `sourceCompatibility` / `jvmTarget` | `17` | JDK 17 |
-| `applicationId` | `com.noop.whoop` | `.debug` suffix on debug builds |
+| `applicationId` | `app.opmax` | `.debug` suffix on debug builds |
 
 The app declares `INTERNET` for its documented network features (see
 [Permissions](#permissions-and-offline-collection)) and sets `android:allowBackup="false"`.
@@ -204,11 +204,11 @@ cd android
 
 # Assemble a debug APK.
 ./gradlew assembleDebug
-# → app/build/outputs/apk/debug/app-debug.apk  (applicationId com.opmax.whoop.debug)
+# → app/build/outputs/apk/debug/app-debug.apk  (applicationId app.opmax.debug)
 
 # Install onto a connected device and launch.
 ./gradlew installDebug
-adb shell am start -n com.opmax.whoop.debug/com.opmax.ui.MainActivity
+adb shell am start -n app.opmax.debug/com.opmax.ui.MainActivity
 
 # Release builds — the two shipped flavours (R8 full mode + resource shrink are enabled).
 ./gradlew assembleFullRelease    # → Opmax-full.apk
@@ -222,17 +222,16 @@ the `app` configuration on a physical device.
 
 ## Installing the APK (sideload & Play Protect)
 
-The released `Opmax-full.apk` is an **unsigned, source-available APK** — there
-is no Play Store listing, because the project is anonymous and has no paid Play identity to publish
-or sign under. That's deliberate, but it means Android treats Opmax as an "unknown app" and **Google
+The released `Opmax-full.apk` is signed with Opmax's own key, and there
+is no Play Store listing. That means Android treats Opmax as an "unknown app" and **Google
 Play Protect** may warn or block on install — most stubbornly on stock Pixel / recent Android.
-Nothing is wrong with the file; it's just missing a Play signature. To get it on:
+Nothing is wrong with the file; it just didn't come from the Play Store. To get it on:
 
 1. **Tap "Install anyway."** When the warning appears, choose **More details → Install anyway**.
 2. **If that button is missing** — it can vanish after a first install + uninstall — grant the source
    directly: **Settings → Apps → Special app access → Install unknown apps → [the browser or file
    manager you're installing from] → Allow from this source**, then reopen the APK.
-3. **If Play Protect still refuses**, it's your call for an unsigned app you trust: **Play Store →
+3. **If Play Protect still refuses**, it's your call for an app you trust: **Play Store →
    profile icon → Play Protect → ⚙ Settings → "Scan apps with Play Protect" off**, install Opmax,
    then switch it **back on**.
 4. **Reinstalling is safe.** The app sets `android:allowBackup="false"` and keeps everything in
@@ -240,8 +239,7 @@ Nothing is wrong with the file; it's just missing a Play signature. To get it on
    copy to lose, and nothing leaves the device either way.
 
 A sample-data **demo** flavour still exists for exploring every screen with no strap, but it's
-**build-from-source only** (`./gradlew assembleDemoDebug`) and is no longer published as a release
-asset. It installs alongside the full app (distinct `applicationId`), so you can keep both.
+**build-from-source only** (`./gradlew assembleDemoDebug`). It installs alongside the full app (distinct `applicationId`), so you can keep both.
 
 ---
 

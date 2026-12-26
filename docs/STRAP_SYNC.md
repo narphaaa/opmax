@@ -74,9 +74,9 @@ copies a whole night without saying it is done.
 back either, and did nothing about a strap that goes silent. The deadline is now 5 minutes without anything new, the
 retries come back once something is stored, and a silent strap is asked again and then reconnected.
 
-## Taken from opmax_forge
+## Taken from DX23876's fork
 
-DX23876's fork (linked in ATTRIBUTION.md) has the same licence as this app.
+It is linked in ATTRIBUTION.md and has the same licence as this app.
 
 - `4d714ad7e`, and the strap parts of `1a8e84150` and `234d5aef5`: a subscribe that never finished left the strap
   connected all night without a sync.
