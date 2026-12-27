@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><corners android:radius="16dp" /><solid android:color="#FFC9E6D0" /></shape></item>
+    <item><scale android:drawable="@drawable/widget_preview_sleep_fill" android:scaleWidth="100%" android:scaleGravity="start" android:level="9600" /></item>
+</layer-list>

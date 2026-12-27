@@ -39,6 +39,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.opmax.R
 import com.opmax.analytics.DaytimeStress
+import com.opmax.ui.LookColors
 import com.opmax.ui.MainActivity
 import com.opmax.ui.uiString
 import java.text.DateFormat
@@ -61,9 +62,10 @@ import java.util.Date
 class StressGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
-        val dark = WidgetTheme.isDark(context)
-        provideContent { StressWidgetContent(snap, dark) }
+        provideContent {
+            val (snap, colors) = WidgetRefresh.fresh { WidgetRefresh.snapshot(context) to WidgetTheme.colors(context) }
+            StressWidgetContent(snap, colors)
+        }
     }
 
     /** Same defence as its siblings: swap Glance's built-in error layout for ours. The widget heals on
@@ -81,13 +83,10 @@ class StressGlanceWidget : GlanceAppWidget() {
     }
 }
 
-// Local widget colours, mirroring the siblings rather than reading Palette: Glance composes outside the
-// app theme, so every widget in this package carries its own copy on purpose.
-private fun stressSurfaceColor(dark: Boolean) = if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA)
-
-private fun stressSurface(dark: Boolean) = ColorProvider(stressSurfaceColor(dark))
-private fun stressTextPrimary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-private fun stressTextSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+// The theme picked in the app.
+private fun stressSurface(c: LookColors) = ColorProvider(c.card)
+private fun stressTextPrimary(c: LookColors) = ColorProvider(c.ink)
+private fun stressTextSecondary(c: LookColors) = ColorProvider(c.dim)
 
 /**
  * The screen's three-stop ramp, as raw colours the renderer can paint with.
@@ -97,9 +96,9 @@ private fun stressTextSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0
  * widget cannot read `Palette`. A widget drawing a different ramp from the screen it mirrors would
  * make the same hour look like two different readings.
  */
-private fun stressCalm(dark: Boolean) = if (dark) Color(0xFF4C8DFF) else Color(0xFF2D6FE0)
-private fun stressSteady(dark: Boolean) = if (dark) Color(0xFF3ECF8E) else Color(0xFF1FA971)
-private fun stressTense(dark: Boolean) = if (dark) Color(0xFFE0A62F) else Color(0xFFC8861E)
+private fun stressCalm(c: LookColors) = if (c.dark) Color(0xFF4C8DFF) else Color(0xFF2D6FE0)
+private fun stressSteady(c: LookColors) = if (c.dark) Color(0xFF3ECF8E) else Color(0xFF1FA971)
+private fun stressTense(c: LookColors) = if (c.dark) Color(0xFFE0A62F) else Color(0xFFC8861E)
 
 /** Card padding, both sides. The chart and the axis under it must subtract the SAME figure or the
  *  labels drift out of line with the curve they annotate. */
@@ -119,22 +118,22 @@ private fun stressChartWidthDp(widthDp: Float): Float =
     (widthDp - STRESS_CARD_PADDING_DP - STRESS_SCALE_COLUMN_DP).coerceAtLeast(24f)
 
 @Composable
-private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
+private fun StressWidgetContent(snap: WidgetSnapshot, c: LookColors) {
     val size = LocalSize.current
     val stats = StressTrace.stats(snap.stressSeries)
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(stressSurface(dark))
-            .cornerRadius(16.dp)
+            .background(stressSurface(c))
+            .cornerRadius(24.dp)
             .padding(14.dp)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         Text(
             text = uiString(R.string.l10n_stress_screen_stress_bad33342),
             style = TextStyle(
-                color = stressTextPrimary(dark), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                color = stressTextPrimary(c), fontSize = 13.sp, fontWeight = FontWeight.Medium,
             ),
         )
         Spacer(GlanceModifier.height(6.dp))
@@ -161,27 +160,30 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         val spoken = latest?.let { stressLabel + " " + StressTrace.formatLevel(it) + " " + ofThree }
             ?: (stressLabel + " " + emptyReason)
 
+        if (latest == null) {
+            // A dash above an empty card looks broken. One line in the middle looks like it's resting.
+            Box(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight().semantics { contentDescription = spoken },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = emptyReason, style = TextStyle(color = stressTextSecondary(c), fontSize = 15.sp))
+            }
+            return@Column
+        }
+
         Row(verticalAlignment = Alignment.Vertical.Bottom) {
             Text(
-                text = latest?.let { StressTrace.formatLevel(it) } ?: "—",
+                text = StressTrace.formatLevel(latest),
                 style = TextStyle(
-                    color = stressTextPrimary(dark), fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                    color = stressTextPrimary(c), fontSize = 30.sp, fontWeight = FontWeight.Bold,
                 ),
                 modifier = GlanceModifier.semantics { contentDescription = spoken },
             )
-            if (latest != null) {
-                Spacer(GlanceModifier.width(4.dp))
-                Text(
-                    text = ofThree,
-                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 12.sp),
-                )
-            } else {
-                Spacer(GlanceModifier.width(6.dp))
-                Text(
-                    text = emptyReason,
-                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 12.sp),
-                )
-            }
+            Spacer(GlanceModifier.width(4.dp))
+            Text(
+                text = ofThree,
+                style = TextStyle(color = stressTextSecondary(c), fontSize = 12.sp),
+            )
             if (stats != null) {
                 Spacer(GlanceModifier.width(10.dp))
                 // A chip, not loose text: it is a summary OF the chart, and the tinted rounded ground
@@ -190,9 +192,9 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     .format(Date(stats.peak.ts * 1000))
                 Text(
                     text = uiString(R.string.trends_complete_04771532, StressTrace.formatLevel(stats.peak.level ?: 0.0), peakTime),
-                    style = TextStyle(color = stressTextPrimary(dark), fontSize = 11.sp),
+                    style = TextStyle(color = stressTextPrimary(c), fontSize = 11.sp),
                     modifier = GlanceModifier
-                        .background(ColorProvider(stressTense(dark).copy(alpha = 0.18f)))
+                        .background(ColorProvider(stressTense(c).copy(alpha = 0.18f)))
                         .cornerRadius(10.dp)
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
@@ -204,9 +206,9 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         // reads as broken where a shorter widget reads as new.
         if (stats != null) {
             Spacer(GlanceModifier.height(8.dp))
-            StressTraceImage(snap, dark, widthDp = size.width.value,
+            StressTraceImage(snap, c, widthDp = size.width.value,
                              modifier = GlanceModifier.defaultWeight())
-            StressTimeAxis(snap, dark)
+            StressTimeAxis(snap, c)
         }
 
         if (snap.updatedAtMs > 0) {
@@ -222,7 +224,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     } else {
                         uiString(R.string.l10n_hr_glance_widget_updated_time_1b5feedb, time)
                     },
-                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 10.sp),
+                    style = TextStyle(color = stressTextSecondary(c), fontSize = 10.sp),
                 )
             }
         }
@@ -240,7 +242,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
 @Composable
 private fun StressTraceImage(
     snap: WidgetSnapshot,
-    dark: Boolean,
+    c: LookColors,
     widthDp: Float,
     // Weighted by the CALLER: Glance scopes defaultWeight() to Row/ColumnScope, so a composable cannot
     // claim its own share of the parent from in here.
@@ -264,18 +266,18 @@ private fun StressTraceImage(
             highPoints = StressTrace.highPoints(snap.stressSeries, wPx.toFloat(), hPx.toFloat()),
             widthPx = wPx,
             heightPx = hPx,
-            calmColor = stressCalm(dark).toArgb(),
-            steadyColor = stressSteady(dark).toArgb(),
-            tenseColor = stressTense(dark).toArgb(),
-            backgroundColor = stressSurfaceColor(dark).toArgb(),
+            calmColor = stressCalm(c).toArgb(),
+            steadyColor = stressSteady(c).toArgb(),
+            tenseColor = stressTense(c).toArgb(),
+            backgroundColor = c.card.toArgb(),
             // Composited for the same reason the marks are: the bitmap has no alpha channel, so the
             // translucency has to be resolved against the card before it is handed over.
-            fillTopColor = stressSteady(dark).copy(alpha = 0.35f)
-                .compositeOver(stressSurfaceColor(dark)).toArgb(),
+            fillTopColor = stressSteady(c).copy(alpha = 0.35f)
+                .compositeOver(c.card).toArgb(),
             // Composited against the card rather than passed as a translucent colour: the bitmap is
             // RGB_565 and has no alpha to fade into, so an alpha here would have drawn solid.
-            markColor = stressTextSecondary(dark).getColor(context)
-                .copy(alpha = 0.5f).compositeOver(stressSurfaceColor(dark)).toArgb(),
+            markColor = stressTextSecondary(c).getColor(context)
+                .copy(alpha = 0.5f).compositeOver(c.card).toArgb(),
             strokePx = 2f * density,
         )
     }.getOrNull()
@@ -298,7 +300,7 @@ private fun StressTraceImage(
             ticks.forEachIndexed { i, tick ->
                 Text(
                     text = tick.toString(),
-                    style = TextStyle(color = stressTextSecondary(dark), fontSize = 10.sp),
+                    style = TextStyle(color = stressTextSecondary(c), fontSize = 10.sp),
                 )
                 if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
             }
@@ -328,7 +330,7 @@ private fun StressTraceImage(
  * so a 12-hour device reads as one; a widget is not the place to impose a clock convention.
  */
 @Composable
-private fun StressTimeAxis(snap: WidgetSnapshot, dark: Boolean) {
+private fun StressTimeAxis(snap: WidgetSnapshot, c: LookColors) {
     val ticks = StressTrace.timeTicks(snap.stressSeries)
     // One instant names one instant, and a single label pinned to the left edge reads as a stray
     // rather than an axis, so the axis only appears once there is a span to label.
@@ -340,7 +342,7 @@ private fun StressTimeAxis(snap: WidgetSnapshot, dark: Boolean) {
         ticks.forEachIndexed { i, ts ->
             Text(
                 text = fmt.format(Date(ts * 1000)),
-                style = TextStyle(color = stressTextSecondary(dark), fontSize = 9.sp),
+                style = TextStyle(color = stressTextSecondary(c), fontSize = 9.sp),
             )
             if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
         }

@@ -11,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.opmax.R
 import com.opmax.ui.OpmaxPrefs
 import com.opmax.ui.appLaunchIntent
+import com.opmax.ui.uiString
 
 // MARK: - Target-strain notification (#593)
 //
@@ -27,7 +28,7 @@ import com.opmax.ui.appLaunchIntent
 // fires on the first pass at/after the crossing. Once-per-day dedupe via a persisted day flag, the same
 // crossing-dedupe idiom as ScheduledReportPolicy / BatteryAlertPolicy. Default OFF like every automation.
 
-/** Pure, JVM-testable policy + copy for the target-strain notification — no Android types, so the decision
+/** Pure, JVM-testable policy for the target-strain notification — no Android types, so the decision
  *  logic is pinned by StrainTargetPolicyTest independently of the notification plumbing. */
 object StrainTargetPolicy {
 
@@ -45,14 +46,6 @@ object StrainTargetPolicy {
         dayStrain != null && target != null &&
         dayStrain >= target &&
         lastNotifiedDay != today
-
-    /** Title + body for the nudge. [target] is the optimal-band low on the 0-21 coupled axis. Opmax's OWN
-     *  wording — the feature is reimplemented behaviour, not copied copy. */
-    fun copy(target: Int): Pair<String, String> {
-        val title = "Optimal strain reached"
-        val body = "You've hit today's optimal strain target of $target. Nice work — your recovery earned it."
-        return title to body
-    }
 }
 
 object StrainTargetNotifier {
@@ -77,12 +70,10 @@ object StrainTargetNotifier {
                 today = day,
             )
         ) return
-        // Non-null: shouldNotify above required target != null before returning true.
-        val copy = StrainTargetPolicy.copy(target21!!)
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
-            post(context, STRAIN_TARGET_NOTIF_ID, copy.first, copy.second)
+            post(context, STRAIN_TARGET_NOTIF_ID, uiString(R.string.message_activity_goal), uiString(R.string.go_done_why))
             // Mark fired only after a successful post, so a notifications-disabled day still notifies once
             // they're re-enabled while the same day still shows the reached target.
             OpmaxPrefs.setReportStrainTargetDay(context, day)
@@ -113,13 +104,12 @@ object StrainTargetNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         runCatching {
             val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
             mgr.createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL_ID, "Daily reports",
+                    CHANNEL_ID, uiString(R.string.message_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "A morning recap and post-workout summary, after your strap syncs."
+                    description = uiString(R.string.message_channel_detail)
                 },
             )
         }

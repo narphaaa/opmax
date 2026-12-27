@@ -29,7 +29,7 @@ class RenderedGateTest {
         series: List<HrPoint> = listOf(HrPoint(ts = 1000, bpm = 62)),
     ) = WidgetSnapshot(
         recoveryPct = recovery,
-        restPct = 80,
+        sleepMin = 461,
         effortPct = 40,
         heartRate = hr,
         heartRateStale = stale,
@@ -42,7 +42,7 @@ class RenderedGateTest {
     /** The widgets may be showing what an earlier process left them, so the first push always sends. */
     @Test
     fun theFirstPushAfterAProcessStartAlwaysSends() {
-        assertTrue(RenderedGate.changed(snap(), dark = false))
+        assertTrue(RenderedGate.changed(snap(), style = "green|light"))
     }
 
     /**
@@ -51,9 +51,9 @@ class RenderedGateTest {
      */
     @Test
     fun anIdenticalSnapshotIsNotSentTwice() {
-        assertTrue(RenderedGate.changed(snap(), dark = false))
-        assertFalse(RenderedGate.changed(snap(), dark = false))
-        assertFalse(RenderedGate.changed(snap(), dark = false))
+        assertTrue(RenderedGate.changed(snap(), style = "green|light"))
+        assertFalse(RenderedGate.changed(snap(), style = "green|light"))
+        assertFalse(RenderedGate.changed(snap(), style = "green|light"))
     }
 
     /**
@@ -63,39 +63,39 @@ class RenderedGateTest {
      */
     @Test
     fun aChangedHeartRateSends() {
-        RenderedGate.changed(snap(hr = 62), dark = false)
-        assertTrue(RenderedGate.changed(snap(hr = 63), dark = false))
+        RenderedGate.changed(snap(hr = 62), style = "green|light")
+        assertTrue(RenderedGate.changed(snap(hr = 63), style = "green|light"))
     }
 
     /** Crossing LIVE_MS dims the reading, which is a visible change with no value change behind it. */
     @Test
     fun aStalenessFlipSends() {
-        RenderedGate.changed(snap(stale = false), dark = false)
-        assertTrue(RenderedGate.changed(snap(stale = true), dark = false))
+        RenderedGate.changed(snap(stale = false), style = "green|light")
+        assertTrue(RenderedGate.changed(snap(stale = true), style = "green|light"))
     }
 
     /** A new trace point IS sent on Android, unlike the Apple rule: nothing else would carry it. */
     @Test
     fun anAdvancedTraceSends() {
         val series = listOf(HrPoint(ts = 1000, bpm = 62))
-        RenderedGate.changed(snap(series = series), dark = false)
-        assertTrue(RenderedGate.changed(snap(series = series + HrPoint(ts = 1060, bpm = 63)), dark = false))
+        RenderedGate.changed(snap(series = series), style = "green|light")
+        assertTrue(RenderedGate.changed(snap(series = series + HrPoint(ts = 1060, bpm = 63)), style = "green|light"))
     }
 
     /** A point ageing out of the window redraws the chart just as surely as one arriving. */
     @Test
     fun aPrunedTraceSends() {
-        RenderedGate.changed(snap(series = listOf(HrPoint(1000, 62), HrPoint(1060, 63))), dark = false)
-        assertTrue(RenderedGate.changed(snap(series = listOf(HrPoint(1060, 63))), dark = false))
+        RenderedGate.changed(snap(series = listOf(HrPoint(1000, 62), HrPoint(1060, 63))), style = "green|light")
+        assertTrue(RenderedGate.changed(snap(series = listOf(HrPoint(1060, 63))), style = "green|light"))
     }
 
     /** Every scalar the 2x2 and compact widgets render has to count, not just the HR ones. */
     @Test
     fun theOtherWidgetsFieldsSendToo() {
-        RenderedGate.changed(snap(), dark = false)
-        assertTrue("recovery", RenderedGate.changed(snap(recovery = 71), dark = false))
-        assertTrue("battery", RenderedGate.changed(snap(recovery = 71, battery = 79), dark = false))
-        assertTrue("connected", RenderedGate.changed(snap(recovery = 71, battery = 79, connected = false), dark = false))
+        RenderedGate.changed(snap(), style = "green|light")
+        assertTrue("recovery", RenderedGate.changed(snap(recovery = 71), style = "green|light"))
+        assertTrue("battery", RenderedGate.changed(snap(recovery = 71, battery = 79), style = "green|light"))
+        assertTrue("connected", RenderedGate.changed(snap(recovery = 71, battery = 79, connected = false), style = "green|light"))
     }
 
     /**
@@ -105,8 +105,8 @@ class RenderedGateTest {
      */
     @Test
     fun aDrainedSnapshotSettlesAndStopsSending() {
-        assertTrue(RenderedGate.changed(snap(hr = null, series = emptyList()), dark = false))
-        repeat(10) { assertFalse(RenderedGate.changed(snap(hr = null, series = emptyList()), dark = false)) }
+        assertTrue(RenderedGate.changed(snap(hr = null, series = emptyList()), style = "green|light"))
+        repeat(10) { assertFalse(RenderedGate.changed(snap(hr = null, series = emptyList()), style = "green|light")) }
     }
 
     /**
@@ -124,15 +124,15 @@ class RenderedGateTest {
      */
     @Test
     fun theStampAloneDoesNotSend() {
-        RenderedGate.changed(snap(), dark = false)
+        RenderedGate.changed(snap(), style = "green|light")
         val later = WidgetSnapshot(
-            recoveryPct = 70, restPct = 80, effortPct = 40,
+            recoveryPct = 70, sleepMin = 461, effortPct = 40,
             heartRate = 62, heartRateStale = false, batteryPct = 80, connected = true,
             hrSeries = listOf(HrPoint(ts = 1000, bpm = 62)),
             updatedAtMs = 1_700_000_900_000L,          // fifteen minutes later, same everything else
         )
         assertFalse("a newer stamp with identical content is not worth an update",
-            RenderedGate.changed(later, dark = false))
+            RenderedGate.changed(later, style = "green|light"))
     }
 
     /**
@@ -143,8 +143,18 @@ class RenderedGateTest {
      */
     @Test
     fun aThemeFlipSends() {
-        RenderedGate.changed(snap(), dark = false)
-        assertTrue(RenderedGate.changed(snap(), dark = true))
-        assertFalse("and settles again once sent", RenderedGate.changed(snap(), dark = true))
+        RenderedGate.changed(snap(), style = "green|light")
+        assertTrue(RenderedGate.changed(snap(), style = "green|dark"))
+        assertFalse("and settles again once sent", RenderedGate.changed(snap(), style = "green|dark"))
+    }
+
+    /** A new sleep goal fills the band to a different place, so it has to be drawn. */
+    @Test
+    fun aNewNightOrGoalSends() {
+        val night = WidgetSnapshot(sleepMin = 461, sleepGoalMin = 480)
+        RenderedGate.changed(night, style = "")
+        assertTrue(RenderedGate.changed(night.copy(sleepMin = 470), style = ""))
+        assertTrue(RenderedGate.changed(night.copy(sleepMin = 470, sleepGoalMin = 500), style = ""))
+        assertFalse(RenderedGate.changed(night.copy(sleepMin = 470, sleepGoalMin = 500), style = ""))
     }
 }

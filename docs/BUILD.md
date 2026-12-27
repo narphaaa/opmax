@@ -309,7 +309,7 @@ Notes:
 
 Android ships as a **full, native client** — a separate Kotlin/Gradle module rather than a port of
 the Swift app. It lives under **`android/`** with its own `README`, and a pre-built APK
-(`Opmax-full.apk`) is published in [Releases](https://github.com/narphaaa/opmax/releases). A sample-data **demo** flavour lets you
+(`opmax.apk`) is published in [Releases](https://github.com/narphaaa/opmax/releases). A sample-data **demo** flavour lets you
 explore every screen with no strap (`./gradlew assembleDemoDebug`).
 
 Toolchain:

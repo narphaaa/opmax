@@ -95,7 +95,7 @@ internal fun CardHead(icon: ImageVector, title: String, opens: Boolean, ink: Col
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
-        Text(title, style = HomeType.strong, color = ink, modifier = Modifier.weight(1f))
+        OneLine(title, HomeType.strong, ink, Modifier.weight(1f))
         extra()
         if (opens) OpenBadge(ink)
     }

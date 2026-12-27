@@ -1,5 +1,12 @@
 package com.opmax.notif
 
+import com.opmax.data.DailyMetric
+import com.opmax.ui.ActivityRead
+import com.opmax.ui.HomeGoal
+import com.opmax.ui.homeLine
+import com.opmax.ui.recoveryRead
+import com.opmax.ui.sleepRead
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the pure gate + copy of the #517 scheduled report notifications (the CallAlertPolicy/IllnessAlertPolicy
+ * Pins the pure gate + message of the #517 scheduled report notifications (the CallAlertPolicy/IllnessAlertPolicy
  * idiom). The Android notifier just wires these to a channel + the persisted dedupe markers, so all the
  * decision logic is verified here without android.*. The HONESTY contract: an absent score is omitted, never
  * shown as 0; both reports fire at most once per logical event, never twice.
@@ -152,55 +159,36 @@ class ScheduledReportPolicyTest {
         assertTrue(ScheduledReportPolicy.shouldNotifyWorkout(enabled = true, newestWorkoutTs = 1L, lastWorkoutTs = 0L))
     }
 
-    // MARK: - morningCopy (honest omission)
+    // The morning message
 
-    @Test fun morningCopyShowsBothScores() {
-        val (title, body) = ScheduledReportPolicy.morningCopy(chargePct = 72, restPct = 88)!!
-        assertTrue(title.contains("recap"))
-        assertTrue(body.contains("Charge 72"))
-        assertTrue(body.contains("Rest 88"))
+    private fun night(day: String, sleep: Double? = 480.0, recovery: Double? = 70.0) =
+        DailyMetric(deviceId = "strap", day = day, totalSleepMin = sleep, recovery = recovery)
+
+    private val monday = LocalDate.parse("2026-06-22")
+    private val twoWeeks = (0L..14L).map { night(monday.minusDays(it).toString()) }.reversed()
+
+    @Test fun thereIsNoMessageBeforeTheNightIsIn() {
+        assertNull(morningMessage(night("2026-06-22", sleep = null), 480.0, emptyList(), monday, twoWeeks))
     }
 
-    @Test fun morningCopyOmitsAbsentRestNeverShowsZero() {
-        val (_, body) = ScheduledReportPolicy.morningCopy(chargePct = 60, restPct = null)!!
-        assertTrue(body.contains("Charge 60"))
-        assertFalse(body.contains("Rest"))
+    @Test fun aNightWithoutRecoveryStillGetsAMessageAndNoAdvice() {
+        val message = morningMessage(night("2026-06-22", recovery = null), 480.0, emptyList(), monday, twoWeeks)!!
+        assertNull(message.recovery)
+        assertNull(message.line)
     }
 
-    @Test fun morningCopyNullWhenNeitherPresent() {
-        assertNull(ScheduledReportPolicy.morningCopy(chargePct = null, restPct = null))
+    @Test fun theMessageSaysTheSameAsToday() {
+        val goals = listOf(HomeGoal.FITNESS)
+        val message = morningMessage(night("2026-06-22"), 480.0, goals, monday, twoWeeks)!!
+        assertEquals(homeLine(goals, sleepRead(480.0, 480.0), recoveryRead(70.0)!!, ActivityRead.NoGoal), message.line)
     }
 
-    // MARK: - workoutCopy
-
-    @Test fun workoutCopyIncludesEffortDurationAndHr() {
-        val (title, body) = ScheduledReportPolicy.workoutCopy(
-            sportLabel = "Running", effortDisplay = "14.2", effortMaxLabel = "21",
-            durationLabel = "42 min", avgHr = 148,
-        )
-        assertTrue(title.contains("Running"))
-        assertTrue(body.contains("Effort 14.2/21"))
-        assertTrue(body.contains("42 min"))
-        assertTrue(body.contains("avg 148 bpm"))
+    @Test fun lastWeekIsMentionedOnMondayOnly() {
+        assertTrue(morningMessage(night("2026-06-22"), 480.0, emptyList(), monday, twoWeeks)!!.recap)
+        assertFalse(morningMessage(night("2026-06-23"), 480.0, emptyList(), monday.plusDays(1), twoWeeks)!!.recap)
     }
 
-    @Test fun workoutCopyOmitsHrWhenAbsent() {
-        val (_, body) = ScheduledReportPolicy.workoutCopy(
-            sportLabel = "Cycling", effortDisplay = "60", effortMaxLabel = "100",
-            durationLabel = "1 h", avgHr = null,
-        )
-        assertFalse(body.contains("bpm"))
-        assertTrue(body.contains("Effort 60/100"))
-    }
-
-    // MARK: - durationLabel
-
-    @Test fun durationLabelFormats() {
-        assertEquals("under a minute", ScheduledReportPolicy.durationLabel(0))
-        assertEquals("under a minute", ScheduledReportPolicy.durationLabel(-5))
-        assertEquals("42 min", ScheduledReportPolicy.durationLabel(42))
-        assertEquals("1 h", ScheduledReportPolicy.durationLabel(60))
-        assertEquals("1 h 8 min", ScheduledReportPolicy.durationLabel(68))
-        assertEquals("2 h", ScheduledReportPolicy.durationLabel(120))
+    @Test fun aWeekWithTooFewNightsIsNotMentioned() {
+        assertFalse(morningMessage(night("2026-06-22"), 480.0, emptyList(), monday, twoWeeks.takeLast(3))!!.recap)
     }
 }

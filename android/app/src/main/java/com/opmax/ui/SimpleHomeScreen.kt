@@ -17,7 +17,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -44,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -58,12 +56,14 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.opmax.BuildConfig
 import com.opmax.R
+import com.opmax.widget.WidgetOffer
 import com.opmax.analytics.ClockFormat
 import com.opmax.analytics.Baselines
 import com.opmax.analytics.ChargeDriver
 import com.opmax.analytics.ChargeDriverLabel
 import com.opmax.analytics.StrainScorer
 import com.opmax.data.DailyMetric
+import com.opmax.data.WhoopRepository
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -129,6 +129,8 @@ class HomeLinks(
     val activeWorkout: () -> Unit,
     val importHistory: () -> Unit,
     val history: () -> Unit,
+    val helps: () -> Unit,
+    val recap: () -> Unit,
 )
 
 /** How am I, and what should I do? Shaped by the goals picked in setup. */
@@ -188,7 +190,6 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
             hrvBaselineEpoch = OpmaxPrefs.of(context).getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble(),
         )?.let { (Baselines.minNightsSeed - it).coerceAtLeast(1) }
     }
-    val reasons = remember(baselines, row) { if (recovery == null) emptyList() else topReasons(recoveryChargeDrivers(baselines, row)) }
     val week = remember(days, shownDay, sleepGoal, effort) { weekGlance(days, shownDay, sleepGoal, effort) }
 
     val line = recoveryRead(recovery)?.let { homeLine(goals, sleepRead(asleepMin, sleepGoal), it, activity) }
@@ -196,11 +197,24 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
 
     val trouble = rememberStrapTrouble(viewModel, nowSec)
 
+    val bedtime = remember(wakeTimes, sleepGoal) { bedtimeTonight(wakeTimes, sleepGoal, ZoneId.systemDefault()) }
+    val part = remember(nowSec, bedtime, dayKey) {
+        partOfDay(LocalTime.now(), bedtime, woke = row?.day == LocalDate.now().toString() && asleepMin != null)
+    }
+    val tonight = bedtime?.takeIf { part != PartOfDay.DAY }
+    val learned = rememberLearned(viewModel, days, sleepGoal)
+    val note = remember(days, shownDay, sleepGoal, learned) { learned?.let { worthKnowing(days, shownDay, sleepGoal, it) } }
+    val lastWeek = lastMonday(shownDay)
+    val recap = if (recapIsNews(shownDay) && DiaryStore.seenRecap != lastWeek.toString()) rememberRecap(viewModel, days, sleepGoal, lastWeek) else null
+
+    // Once there is something worth glancing at.
+    var offerWidget by remember(recovery != null) { mutableStateOf(recovery != null && WidgetOffer.worthOffering(context)) }
+
     // Out here so it stays open when the card that opened it makes way for the running workout.
     var starting by remember { mutableStateOf(false) }
     if (starting) StartWorkoutSheet(viewModel, onDismiss = { starting = false })
 
-    HomePage {
+    HomePage(onRefresh = viewModel::refreshFromPull) {
         HomeTitle(
             shownDay.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
             stringResource(R.string.nav_today),
@@ -210,12 +224,24 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
         }
 
         HomeCard {
-            Sunrise(recovery, if (asleepMin == null) 0.06f else roughness(row.efficiency), height = 170.dp)
+            if (tonight != null) NightSky(height = 170.dp)
+            else Sunrise(recovery, if (asleepMin == null) 0.06f else roughness(row.efficiency), height = 170.dp)
+            val clock = rememberClock()
             Text(
-                headlineText(headline, asleepMin, sleepGoal),
+                when {
+                    tonight == null -> headlineText(headline, asleepMin, sleepGoal)
+                    part == PartOfDay.BEDTIME -> stringResource(R.string.evening_now)
+                    else -> stringResource(R.string.evening_title, tonight.asleepBy.format(clock))
+                },
                 style = HomeType.title(32),
                 color = LookStore.colors.ink,
                 modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
+            )
+            if (tonight != null) Text(
+                stringResource(R.string.evening_detail, homeDuration(sleepGoal), tonight.wake.format(clock)),
+                style = HomeType.body,
+                color = LookStore.colors.ink,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
             )
             Text(
                 statusText(strap, nowSec),
@@ -236,6 +262,8 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
             HomeRows(listOf({ HomeRow(it, onClick = links.health, leading = { RowIcon(Icons.Rounded.PriorityHigh) }, trailing = { OpenBadge() }) }))
         }
 
+        recap?.let { RecapRow(it, links.recap) }
+
         val bands = homeBands(goals)
         val band: @Composable (HomeBand, Boolean, Modifier) -> Unit = { which, big, modifier ->
             when (which) {
@@ -250,7 +278,9 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
         SideBySide(bands.drop(1).map { which -> { modifier -> band(which, false, modifier) } })
 
         if (asleepMin == null && trouble == null) EmptyReason(strap)
+        note?.let { NoteCard(it) { said -> links.open(said) } }
         if (nightsLeft != null) WhileYouWait(links)
+        if (DiaryStore.onToday && asleepMin != null && tonight == null) DiaryCard(viewModel, dayKey, onHelps = links.helps)
         HomeCard(onClick = links.history, padding = 18.dp) {
             CardHead(Icons.Rounded.CalendarMonth, stringResource(R.string.home_week), opens = true)
             Spacer(Modifier.height(10.dp))
@@ -265,9 +295,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
                 },
             )
         }
-        if (recovery != null) Reasons(recovery, reasons, links)
-        if (HomeGoal.SLEEP in goals) Tonight(bedtimeTonight(wakeTimes, sleepGoal, ZoneId.systemDefault()), sleepGoal, links.sleep)
-        if (HomeGoal.FITNESS in goals && activeWorkout == null) {
+        if (HomeGoal.FITNESS in goals && activeWorkout == null && tonight == null) {
             WorkoutAdvice(row, days, effort) { StartButton(strap.paired, links.devices) { starting = true } }
         }
         if (HomeGoal.CALM in goals) {
@@ -275,6 +303,20 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
             HomeButton(stringResource(R.string.home_breathe), links.breathe, quiet = true)
         }
         if ((goals.isEmpty() || HomeGoal.WATCH in goals) && row != null) BodySummaryRow(row, days, links.body)
+        if (offerWidget && tonight == null) WidgetRow { offerWidget = false }
+    }
+}
+
+@Composable
+private fun WidgetRow(onAnswered: () -> Unit) {
+    val context = LocalContext.current
+    HomeCard(padding = 18.dp) {
+        Text(stringResource(R.string.widget_offer), style = HomeType.strong, color = LookStore.colors.ink)
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            HomeButton(stringResource(R.string.setup_add), { WidgetOffer.add(context); onAnswered() }, Modifier.weight(1f))
+            HomeLink(stringResource(R.string.widget_no), { WidgetOffer.answered(context); onAnswered() })
+        }
     }
 }
 
@@ -409,7 +451,7 @@ private fun WhileYouWait(links: HomeLinks) {
 }
 
 @Composable
-private fun Reasons(recovery: Double, reasons: List<ChargeDriver>, links: HomeLinks) {
+internal fun Reasons(recovery: Double, reasons: List<ChargeDriver>, onSleep: () -> Unit, onMetric: (String) -> Unit) {
     if (reasons.isEmpty()) return
     val biggest = reasons.maxOf { abs(it.deltaPoints) }
     HomeCard {
@@ -425,7 +467,7 @@ private fun Reasons(recovery: Double, reasons: List<ChargeDriver>, links: HomeLi
                 ChargeDriverLabel.SKIN_TEMPERATURE -> Triple(Icons.Rounded.Thermostat, R.string.stat_skin, "skin")
             }
             PushRow(icon, stringResource(name), reason.deltaPoints, biggest, stringResource(reasonTitle(reason)) + ". " + reasonDetail(reason)) {
-                if (key == null) links.sleep() else links.metric(key)
+                if (key == null) onSleep() else onMetric(key)
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)) {
@@ -473,12 +515,21 @@ private fun reasonDetail(reason: ChargeDriver): String {
 private fun oneDecimal(value: Double) = String.format(Locale.getDefault(), "%.1f", value)
 
 @Composable
+private fun rememberClock(): DateTimeFormatter {
+    val context = LocalContext.current
+    return remember(context) { DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)), Locale.getDefault()) }
+}
+
+private fun HomeLinks.open(note: Note) = when (note) {
+    is Note.Found -> helps()
+    is Note.Nights -> history()
+    else -> note.metricKey()?.let(metric) ?: sleep()
+}
+
+@Composable
 internal fun Tonight(bedtime: Bedtime?, goal: Double, onClick: (() -> Unit)? = null) {
     if (bedtime == null) return
-    val context = LocalContext.current
-    val format = remember(context) {
-        DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)), Locale.getDefault())
-    }
+    val format = rememberClock()
     HomeCard(onClick = onClick, padding = 18.dp) {
         CardHead(Icons.Rounded.Bedtime, stringResource(R.string.home_tonight), opens = onClick != null)
         Spacer(Modifier.height(12.dp))
@@ -585,16 +636,20 @@ internal fun lineText(line: HomeLine): Int = when (line) {
     HomeLine.ONLY_HIGH -> R.string.line_only_high
 }
 
-private suspend fun loadImportedSleepNeed(viewModel: AppViewModel): Map<String, Double> = withContext(Dispatchers.Default) {
-    runCatching { viewModel.repo.metricSeries("my-whoop", "sleep_need_min", "0000-00-00", "9999-99-99") }
+private suspend fun loadImportedSleepNeed(repo: WhoopRepository): Map<String, Double> = withContext(Dispatchers.Default) {
+    runCatching { repo.metricSeries("my-whoop", "sleep_need_min", "0000-00-00", "9999-99-99") }
         .getOrDefault(emptyList()).associate { it.day to it.value }
 }
+
+/** The same goal away from the screen, for the morning message and the widgets. */
+internal suspend fun sleepGoalFor(repo: WhoopRepository, row: DailyMetric?, days: List<DailyMetric>): Double =
+    sleepNeedForDay(row, days, loadImportedSleepNeed(repo))
 
 /** The night goal for a day, worked out the same way everywhere it is shown. */
 @Composable
 internal fun rememberSleepGoal(viewModel: AppViewModel, row: DailyMetric?, days: List<DailyMetric>): Double {
     var imported by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
-    LaunchedEffect(days) { imported = loadImportedSleepNeed(viewModel) }
+    LaunchedEffect(days) { imported = loadImportedSleepNeed(viewModel.repo) }
     return remember(row, days, imported) { sleepNeedForDay(row, days, imported) }
 }
 

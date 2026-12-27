@@ -26,8 +26,8 @@ android {
         applicationId = "app.opmax" // never change: phones would see a different app
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.0.4" // with AppChangelog.CURRENT_VERSION
+        versionCode = 6
+        versionName = "1.0.5" // with AppChangelog.CURRENT_VERSION
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -62,13 +62,11 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            // Shipped UNMINIFIED for reliability. R8 minification crashes this app at runtime: full-mode
-            // over-strips reflective paths, and even with full-mode OFF + broad keeps (com.opmax.** +
-            // Tink/Worker/ViewModel) a minified build STILL died right after the terms gate on a real
-            // device — a library reflective path we couldn't pin without a device to trace. Offline app,
-            // a ~18 MB APK is fine. Re-enabling minify needs the exact crash trace + device verification.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 takes out code nobody calls and makes the rest faster: about a third of the size, and
+            // screens that open quicker. Names stay readable, so a crash report says where it happened.
+            // docs/PERFORMANCE.md has the numbers and what to check after touching a library.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

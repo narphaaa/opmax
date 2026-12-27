@@ -25,7 +25,6 @@ import com.opmax.alarm.SmartAlarmScheduler
 import com.opmax.alarm.SmartAlarmStore
 import com.opmax.analytics.BatteryEstimator
 import com.opmax.analytics.IllnessWatch
-import com.opmax.analytics.RestScorer
 import com.opmax.data.DailyMetric
 import com.opmax.location.GpsSession
 import com.opmax.location.LocationTracker
@@ -88,7 +87,7 @@ private data class NotifyTick(
 internal data class NotifyDayState(
     val todayRecovery: Double?,
     val widgetRecovery: Int?,
-    val widgetRest: Int?,
+    val widgetSleepMin: Int?,
     val widgetEffort: Int?,
     val illness: String?,
     val days: List<DailyMetric>,
@@ -131,7 +130,7 @@ internal class NotifyDayStateCache(
         val state = NotifyDayState(
             todayRecovery = todayRow?.recovery,
             widgetRecovery = anchorRow?.recovery?.roundToInt(),
-            widgetRest = anchorRow?.let { RestScorer.restFromDaily(it)?.roundToInt() },
+            widgetSleepMin = anchorRow?.totalSleepMin?.roundToInt(),
             widgetEffort = anchorRow?.strain?.roundToInt(),
             illness = if (illnessEnabled && todayRow != null && days.lastOrNull()?.day == todayRow.day) {
                 illnessEvaluator(days)
@@ -515,10 +514,8 @@ class WhoopConnectionService : Service() {
                         this@WhoopConnectionService,
                         WidgetSnapshot(
                             recoveryPct = dayState.widgetRecovery,
-                            // Rest = the sleep_performance composite from the anchor row's banked stage
-                            // figures (pure, honest-null until last night is scored); Effort = the 0-100
-                            // strain. Widget-only carry, so it shows the same day as Today. (#516/#911)
-                            restPct = dayState.widgetRest,
+                            // Widget-only carry, so it shows the same day as Today. (#516/#911)
+                            sleepMin = dayState.widgetSleepMin,
                             effortPct = dayState.widgetEffort,
                             heartRate = state.heartRate,
                             // The ACTIVE device's charge (#2075). This service is the widget's

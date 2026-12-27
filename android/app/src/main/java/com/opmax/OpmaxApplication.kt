@@ -2,6 +2,7 @@ package com.opmax
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import android.util.Log
@@ -60,6 +61,12 @@ class OpmaxApplication : Application() {
         // case it exists for is a strap that stopped talking. Scheduled here rather than beside a widget
         // so it does not inherit that widget's lifecycle. KEEP, so this is a no-op once scheduled.
         com.opmax.notif.StaleBatteryWorker.ensureScheduled(this)
+    }
+
+    /** The phone switched between light and dark, or changed language. The widgets are drawn by us, so tell them. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.opmax.widget.WidgetTheme.refresh(this)
     }
 
     /** Process-wide Room-backed store. One instance shared by the UI and the background service. */

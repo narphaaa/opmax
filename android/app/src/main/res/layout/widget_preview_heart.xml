@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the widget list shows before the widget is added. Made-up numbers, in the default theme. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_preview_card" android:orientation="vertical" android:padding="14dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageView android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="6dp" android:importantForAccessibility="no" android:src="@drawable/ic_stat_heart" android:tint="#FFE8432B" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/l10n_opmax_glance_widget_heart_rate_410aa15c" android:textColor="#FF0B2E23" android:textSize="13sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="63" android:textColor="#FF0B2E23" android:textSize="30sp" android:textStyle="bold" tools:ignore="HardcodedText" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="@string/today_unit_bpm" android:textColor="#FF4F6B60" android:textSize="12sp" />
+    </LinearLayout>
+    <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/widget_preview_heart_line" />
+</LinearLayout>

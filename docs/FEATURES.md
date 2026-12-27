@@ -49,6 +49,20 @@ heart rate, haptic cues, and physical-input automations.
 
 ---
 
+## Android: the parts that learn about you
+
+- **Today** changes with the time of day: last night in the morning, when to be asleep by in the evening.
+- **Any of these yesterday?** is one tap a morning for the things you choose to track. It can be switched off.
+- **What helps you** compares your recovery with and without each of those things.
+- **Last week** puts the week on one page from Monday, and stays in History.
+- **Widgets** for the scores, heart rate and stress follow the theme you picked.
+- **Settings** is one short list. Each row opens its own page.
+
+The rules behind these, and how sure Opmax has to be before it says something helps, are in
+[EXPERIENCE.md](EXPERIENCE.md).
+
+---
+
 ## Connection states
 
 Throughout the app the strap reports one of three states:

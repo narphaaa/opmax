@@ -6,6 +6,7 @@
      changes once an hour at most. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_stress_description"
+    android:previewLayout="@layout/widget_preview_stress"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:targetCellWidth="4"

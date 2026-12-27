@@ -302,10 +302,10 @@ internal object HrTraceSeen {
         series: List<HrPoint>,
         widthPx: Int,
         heightPx: Int,
-        dark: Boolean,
+        colors: Int,
     ): Boolean {
         val newest = series.lastOrNull()
-        val sig = "${series.size}|${newest?.ts}|${newest?.bpm}|$widthPx|$heightPx|$dark"
+        val sig = "${series.size}|${newest?.ts}|${newest?.bpm}|$widthPx|$heightPx|$colors"
         val same = sig == last[instance]
         last[instance] = sig
         return same

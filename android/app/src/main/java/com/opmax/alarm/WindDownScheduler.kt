@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.opmax.R
 import com.opmax.ui.appLaunchIntent
+import com.opmax.ui.uiString
 import java.util.Calendar
 
 /**
@@ -100,8 +101,8 @@ object WindDownScheduler {
             )
             val n = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_heart)
-                .setContentTitle("Time to wind down")
-                .setContentText("A calm hour now helps you hit your wake time well-rested.")
+                .setContentTitle(uiString(R.string.message_wind_down))
+                .setContentText(uiString(R.string.message_wind_down_detail))
                 .setContentIntent(open)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -129,8 +130,8 @@ object WindDownScheduler {
             val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
             mgr.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Wind-down nudge", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "An optional evening reminder to start winding down before bed."
+                NotificationChannel(CHANNEL_ID, uiString(R.string.message_wind_down_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = uiString(R.string.message_wind_down_detail)
                     setShowBadge(false)
                 },
             )

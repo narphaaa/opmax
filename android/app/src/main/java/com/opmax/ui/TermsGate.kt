@@ -1,5 +1,6 @@
 package com.opmax.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,24 +12,33 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.opmax.R
+import kotlinx.coroutines.launch
 
 /**
  * Current Terms of Use version. Bump on a MATERIAL change (risk / liability / medical / affiliation
@@ -54,7 +64,7 @@ object Terms {
     )
 
     /**
-     * The affirmative attestations the user must EACH tick before Accept enables (clickwrap). Kept as
+     * The affirmative attestations the user must EACH tick before Accept appears (clickwrap). Kept as
      * separate, conspicuous consents rather than one blanket box so each is a distinct, knowing
      * acknowledgment — the load-bearing ones being the non-affiliation attestation and the liability
      * waiver. Mirrors macOS `Terms.attestations`; the English source lives in values/strings.xml.
@@ -74,11 +84,14 @@ object Terms {
  * change. The user must tick the (un-pre-checked) box and tap Accept; acceptance is persisted by the
  * caller. Mirrors macOS `TermsGateView`.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TermsGateScreen(onAccept: () -> Unit) {
-    // One flag per Terms.attestations entry; every one must be ticked before Accept enables.
+    // One flag per Terms.attestations entry; every one must be ticked before Accept appears.
     val checks = remember { mutableStateListOf(*Array(Terms.attestations.size) { false }) }
     val allChecked = checks.all { it }
+    val places = remember { List(checks.size) { BringIntoViewRequester() } }
+    val scope = rememberCoroutineScope()
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp),
@@ -112,6 +125,7 @@ fun TermsGateScreen(onAccept: () -> Unit) {
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .bringIntoViewRequester(places[idx])
                             .toggleable(checks[idx], role = Role.Checkbox) { checks[idx] = it }
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.Top,
@@ -133,13 +147,25 @@ fun TermsGateScreen(onAccept: () -> Unit) {
             }
 
             Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = onAccept,
-                enabled = allChecked,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.accent),
-            ) {
-                Text(stringResource(R.string.terms_accept), style = OpmaxType.headline)
+            if (allChecked) {
+                Button(
+                    onClick = onAccept,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Palette.accent),
+                ) {
+                    Text(stringResource(R.string.terms_accept), style = OpmaxType.headline)
+                }
+            } else {
+                // Some boxes are below the fold. A dead button would never say so, so this one goes to the next.
+                OutlinedButton(
+                    onClick = { scope.launch { places[checks.indexOf(false)].bringIntoView() } },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                ) {
+                    val left = checks.count { !it }
+                    Text(pluralStringResource(R.plurals.terms_left, left, left), style = OpmaxType.headline, color = Palette.textPrimary)
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = Palette.textPrimary)
+                }
             }
         }
     }

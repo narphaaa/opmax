@@ -84,7 +84,7 @@ memory.
 android/
 ├── settings.gradle.kts          # rootProject.name = "Opmax"; include(":app")
 ├── build.gradle.kts             # root: declares AGP / Kotlin / KSP plugin versions (apply false)
-├── gradle.properties            # JVM args, AndroidX on, R8 full mode, parallel/caching
+├── gradle.properties            # JVM args, AndroidX on, R8, parallel/caching
 ├── gradlew / gradlew.bat        # committed wrapper scripts
 ├── gradle/wrapper/              # gradle-wrapper.{jar,properties} (committed)
 └── app/
@@ -210,7 +210,7 @@ cd android
 ./gradlew installDebug
 adb shell am start -n app.opmax.debug/com.opmax.ui.MainActivity
 
-# Release builds — the two shipped flavours (R8 full mode + resource shrink are enabled).
+# Release builds — the two shipped flavours (R8 + resource shrink are on).
 ./gradlew assembleFullRelease    # → Opmax-full.apk
 ./gradlew assembleDemoRelease    # → Opmax-demo.apk
 ```
@@ -222,7 +222,7 @@ the `app` configuration on a physical device.
 
 ## Installing the APK (sideload & Play Protect)
 
-The released `Opmax-full.apk` is signed with Opmax's own key, and there
+The released `opmax.apk` is signed with Opmax's own key, and there
 is no Play Store listing. That means Android treats Opmax as an "unknown app" and **Google
 Play Protect** may warn or block on install — most stubbornly on stock Pixel / recent Android.
 Nothing is wrong with the file; it just didn't come from the Play Store. To get it on:
@@ -684,7 +684,7 @@ should be re-verified against a real build, a real device, and a real strap befo
       `app/proguard-rules.pro`.
 - [x] `./gradlew :app:testDebugUnitTest` is green (analytics vectors).
 - [x] `./gradlew assembleDebug` produces `app-debug.apk`.
-- [x] `./gradlew assembleFullRelease` / `assembleDemoRelease` succeed with R8 full mode + resource shrinking.
+- [x] `./gradlew assembleFullRelease` / `assembleDemoRelease` succeed with R8 + resource shrinking.
 - [x] Manifest declares `INTERNET`; feature gates and payloads are documented in [Privacy & Security §1.1](PRIVACY_SECURITY.md#11-network-paths-canonical-inventory).
 
 **Protocol parity (JVM, no device)**

@@ -44,7 +44,7 @@ object RecapShare {
         cropped
     }.getOrNull()
 
-    suspend fun share(context: Context, bitmap: Bitmap, anchorDay: String) {
+    suspend fun share(context: Context, bitmap: Bitmap, anchorDay: String, title: String = "Share recap") {
         runCatching {
             val filename = "opmax-recap-$anchorDay.png"
             // Encode + write off the main thread — never block the UI on bitmap compression or file IO.
@@ -63,7 +63,7 @@ object RecapShare {
                 putExtra(Intent.EXTRA_SUBJECT, "Opmax weekly recap")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(send, "Share recap"))
+            context.startActivity(Intent.createChooser(send, title))
         }.onFailure {
             Toast.makeText(context, "Couldn't share the recap: ${it.message}", Toast.LENGTH_LONG).show()
         }

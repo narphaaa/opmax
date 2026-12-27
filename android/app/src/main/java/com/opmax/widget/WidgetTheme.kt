@@ -2,6 +2,14 @@ package com.opmax.widget
 
 import android.content.Context
 import android.content.res.Configuration
+import androidx.glance.appwidget.updateAll
+import com.opmax.ui.AppLanguagePrefs
+import com.opmax.ui.Look
+import com.opmax.ui.LookColors
+import com.opmax.ui.OpmaxPrefs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * Whether a widget should draw dark, resolved the way every widget in this package resolves it.
@@ -16,6 +24,34 @@ import android.content.res.Configuration
  * any failure, matching what the four copies did.
  */
 internal object WidgetTheme {
+
+    /** The theme picked in the app, so the widgets match it. */
+    fun colors(context: Context): LookColors = look(context).colors(isDark(context))
+
+    fun look(context: Context): Look =
+        Look.fromStorage(runCatching { OpmaxPrefs.of(context).getString("noop.look", null) }.getOrNull())
+
+    /** Everything about how the widgets look that doesn't come with the numbers. */
+    fun style(context: Context): String = runCatching {
+        val prefs = OpmaxPrefs.of(context)
+        listOf(look(context), isDark(context), prefs.getString("noop.goals", null), AppLanguagePrefs.selected(context)).joinToString("|")
+    }.getOrDefault("")
+
+    @Volatile private var drawn: String? = null
+
+    /** Redraws the widgets if the theme, the goals or the language changed, since no new numbers may be coming. */
+    fun refresh(context: Context) {
+        val app = context.applicationContext
+        val style = style(app)
+        if (style == drawn) return
+        drawn = style
+        WidgetRefresh.bump()
+        CoroutineScope(Dispatchers.Default).launch {
+            listOf(OpmaxGlanceWidget(), OpmaxCompactGlanceWidget(), HrGlanceWidget(), StressGlanceWidget()).forEach { widget ->
+                runCatching { widget.updateAll(app) }
+            }
+        }
+    }
 
     fun isDark(context: Context): Boolean = runCatching {
         when (context.getSharedPreferences("noop_prefs", Context.MODE_PRIVATE)

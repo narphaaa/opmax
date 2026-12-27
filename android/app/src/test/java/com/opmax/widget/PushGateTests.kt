@@ -14,7 +14,7 @@ class PushGateTests {
 
     private fun snap(
         recovery: Int? = null,
-        rest: Int? = null,
+        sleep: Int? = null,
         effort: Int? = null,
         hr: Int? = null,
         battery: Int? = null,
@@ -22,7 +22,7 @@ class PushGateTests {
         at: Long = 0L,
     ) = WidgetSnapshot(
         recoveryPct = recovery,
-        restPct = rest,
+        sleepMin = sleep,
         effortPct = effort,
         heartRate = hr,
         batteryPct = battery,
@@ -78,14 +78,14 @@ class PushGateTests {
         assertTrue(PushGate.admit(snap(connected = false, at = 2_000)))
     }
 
-    // MARK: #516 — the 2x2 widget's Rest + Effort join the change-key so a freshly-scored score lands
+    // MARK: #516 — the widget's sleep and activity join the change-key so a new night lands
     // immediately, exactly like recovery, rather than waiting out the 60s HR refresh window.
 
     @Test
-    fun restScoreChangeIsAdmittedImmediately() {
-        // Last night's Rest lands (null → scored) within the HR window: the widget must update at once.
-        PushGate.markPushed(snap(rest = null, at = 1_000))
-        assertTrue(PushGate.admit(snap(rest = 84, at = 2_000)))
+    fun sleepChangeIsAdmittedImmediately() {
+        // Last night's sleep lands (null → scored) within the HR window: the widget must update at once.
+        PushGate.markPushed(snap(sleep = null, at = 1_000))
+        assertTrue(PushGate.admit(snap(sleep = 461, at = 2_000)))
     }
 
     @Test
@@ -98,7 +98,7 @@ class PushGateTests {
     @Test
     fun unchangedThreeScoreSnapshotWithinWindowIsStillRejected() {
         // With all three scores stable and inside the window, the gate still throttles (HR-only churn).
-        PushGate.markPushed(snap(recovery = 60, rest = 80, effort = 12, hr = 70, at = 1_000))
-        assertFalse(PushGate.admit(snap(recovery = 60, rest = 80, effort = 12, hr = 71, at = 2_000)))
+        PushGate.markPushed(snap(recovery = 60, sleep = 461, effort = 12, hr = 70, at = 1_000))
+        assertFalse(PushGate.admit(snap(recovery = 60, sleep = 461, effort = 12, hr = 71, at = 2_000)))
     }
 }

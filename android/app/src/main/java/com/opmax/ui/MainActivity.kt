@@ -1,6 +1,7 @@
 package com.opmax.ui
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -35,8 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -158,6 +157,7 @@ class MainActivity : ComponentActivity() {
         AppIconStore.load(this)
         iconReady = true
         HomeGoalStore.load(this)
+        DiaryStore.load(this)
         BottomBarStyleStore.load(this)   // #1836: bottom-bar layout choice, default the shipped slot
 
         setContent {
@@ -174,6 +174,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        com.opmax.widget.WidgetTheme.refresh(this)
         if (!iconReady || waitingForResult || isChangingConfigurations) return
         val app = applicationContext
         // Android takes a second to pass the news on, and closes the app if it was reopened meanwhile.
@@ -204,25 +205,36 @@ class MainActivity : ComponentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    /** Request the BLE permissions appropriate to the running OS version. */
+    /** Asks for what is still missing. Asking for more than that opens Android's screen for a blink on every start. */
     private fun requestBlePermissions() {
-        val needed = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Android 12+: granular Bluetooth permissions.
-                add(Manifest.permission.BLUETOOTH_SCAN)
-                add(Manifest.permission.BLUETOOTH_CONNECT)
-            } else {
-                // Pre-12: location is required for BLE scanning.
-                add(Manifest.permission.ACCESS_FINE_LOCATION)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }.toTypedArray()
-
-        if (needed.isNotEmpty()) permissionLauncher.launch(needed)
+        val prefs = OpmaxPrefs.of(this)
+        val before = prefs.getStringSet(ASKED, null).orEmpty()
+        val needed = blePermissions().toList() +
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
+        val ask = permissionsToAsk(
+            needed,
+            granted = { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED },
+            asked = { it in before },
+            canAskAgain = { it != Manifest.permission.POST_NOTIFICATIONS && shouldShowRequestPermissionRationale(it) },
+        )
+        if (ask.isEmpty()) return
+        prefs.edit().putStringSet(ASKED, before + ask).apply()
+        permissionLauncher.launch(ask.toTypedArray())
     }
 }
+
+private const val ASKED = "noop.askedPermissions"
+
+/**
+ * Everything missing is asked for one time. After a "no" it is only asked for again where [canAskAgain] says so:
+ * Bluetooth, for as long as Android will still show the question. Nothing works without that one.
+ */
+internal fun permissionsToAsk(
+    needed: List<String>,
+    granted: (String) -> Boolean,
+    asked: (String) -> Boolean,
+    canAskAgain: (String) -> Boolean,
+): List<String> = needed.filter { !granted(it) && (!asked(it) || canAskAgain(it)) }
 
 private const val ICON_WAIT_MS = 2_000L
 
@@ -282,9 +294,9 @@ internal fun appLaunchIntent(context: Context): Intent =
 // Gate:
 //   !onboarded                              → OnboardingScreen. On finish, mark onboarded
 //                                             AND set lastSeen = CURRENT_VERSION, so a brand-new
-//                                             user who just read the expectations doesn't ALSO
+//                                             user doesn't ALSO
 //                                             get the changelog popped at them.
-//   onboarded && lastSeen != CURRENT_VERSION → existing user who updated: show WhatsNewSheet once,
+//   onboarded && lastSeen != CURRENT_VERSION → existing user who updated: show What's New once,
 //                                             over the live AppRoot, until they dismiss it.
 //
 // SharedPreferences isn't reactive, so each value is read once into a remembered
@@ -1635,25 +1647,11 @@ fun OpmaxRoot() {
     AppRoot(viewModel = appViewModel)
 
     if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
-        Dialog(
-            onDismissRequest = {
-                prefs.edit()
-                    .putString(OpmaxPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
-                    .apply()
+        WhatsNewPage(
+            onClose = {
+                prefs.edit().putString(OpmaxPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION).apply()
                 lastSeenChangelog = AppChangelog.CURRENT_VERSION
             },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-                WhatsNewSheet(
-                    onClose = {
-                        prefs.edit()
-                            .putString(OpmaxPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
-                            .apply()
-                        lastSeenChangelog = AppChangelog.CURRENT_VERSION
-                    },
-                )
-            }
-        }
+        )
     }
 }

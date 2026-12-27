@@ -114,17 +114,17 @@ class WidgetTelemetryTest {
     @Test
     fun anUnchangedSeriesIsRecognisedAsARepeat() {
         val series = listOf(HrPoint(ts = 100, bpm = 60), HrPoint(ts = 160, bpm = 62))
-        assertFalse("the first draw is never a repeat", HrTraceSeen.repeat("w1", series, 800, 250, false))
-        assertTrue(HrTraceSeen.repeat("w1", series, 800, 250, false))
-        assertTrue(HrTraceSeen.repeat("w1", series, 800, 250, false))
+        assertFalse("the first draw is never a repeat", HrTraceSeen.repeat("w1", series, 800, 250, 0))
+        assertTrue(HrTraceSeen.repeat("w1", series, 800, 250, 0))
+        assertTrue(HrTraceSeen.repeat("w1", series, 800, 250, 0))
     }
 
     /** A new bucket is a different picture. */
     @Test
     fun anAdvancedSeriesIsNotARepeat() {
         val series = listOf(HrPoint(ts = 100, bpm = 60))
-        HrTraceSeen.repeat("w1", series, 800, 250, false)
-        assertFalse(HrTraceSeen.repeat("w1", series + HrPoint(ts = 160, bpm = 62), 800, 250, false))
+        HrTraceSeen.repeat("w1", series, 800, 250, 0)
+        assertFalse(HrTraceSeen.repeat("w1", series + HrPoint(ts = 160, bpm = 62), 800, 250, 0))
     }
 
     /**
@@ -135,17 +135,17 @@ class WidgetTelemetryTest {
     @Test
     fun aResizeOrThemeFlipIsNotARepeat() {
         val series = listOf(HrPoint(ts = 100, bpm = 60))
-        HrTraceSeen.repeat("w1", series, 800, 250, false)
-        assertFalse("a resize redraws", HrTraceSeen.repeat("w1", series, 900, 250, false))
-        assertFalse("a theme flip redraws", HrTraceSeen.repeat("w1", series, 900, 250, true))
-        assertTrue(HrTraceSeen.repeat("w1", series, 900, 250, true))
+        HrTraceSeen.repeat("w1", series, 800, 250, 0)
+        assertFalse("a resize redraws", HrTraceSeen.repeat("w1", series, 900, 250, 0))
+        assertFalse("a theme flip redraws", HrTraceSeen.repeat("w1", series, 900, 250, 1))
+        assertTrue(HrTraceSeen.repeat("w1", series, 900, 250, 1))
     }
 
     /** The newest sample's VALUE changing at the same timestamp still redraws. */
     @Test
     fun aChangedBpmAtTheSameTimestampIsNotARepeat() {
-        HrTraceSeen.repeat("w1", listOf(HrPoint(ts = 100, bpm = 60)), 800, 250, false)
-        assertFalse(HrTraceSeen.repeat("w1", listOf(HrPoint(ts = 100, bpm = 61)), 800, 250, false))
+        HrTraceSeen.repeat("w1", listOf(HrPoint(ts = 100, bpm = 60)), 800, 250, 0)
+        assertFalse(HrTraceSeen.repeat("w1", listOf(HrPoint(ts = 100, bpm = 61)), 800, 250, 0))
     }
 
     /**
@@ -157,16 +157,16 @@ class WidgetTelemetryTest {
     @Test
     fun twoPlacedWidgetsDoNotAnswerForEachOther() {
         val series = listOf(HrPoint(ts = 100, bpm = 60))
-        assertFalse("w1's first draw", HrTraceSeen.repeat("w1", series, 800, 250, false))
+        assertFalse("w1's first draw", HrTraceSeen.repeat("w1", series, 800, 250, 0))
         assertFalse("w2's first draw is its own, not a repeat of w1's",
-            HrTraceSeen.repeat("w2", series, 800, 250, false))
+            HrTraceSeen.repeat("w2", series, 800, 250, 0))
         // Each still recognises its OWN repeat.
-        assertTrue(HrTraceSeen.repeat("w1", series, 800, 250, false))
-        assertTrue(HrTraceSeen.repeat("w2", series, 800, 250, false))
+        assertTrue(HrTraceSeen.repeat("w1", series, 800, 250, 0))
+        assertTrue(HrTraceSeen.repeat("w2", series, 800, 250, 0))
         // And an advance on one does not clear the other.
         val grown = series + HrPoint(ts = 160, bpm = 62)
-        assertFalse(HrTraceSeen.repeat("w1", grown, 800, 250, false))
-        assertTrue(HrTraceSeen.repeat("w2", series, 800, 250, false))
+        assertFalse(HrTraceSeen.repeat("w1", grown, 800, 250, 0))
+        assertTrue(HrTraceSeen.repeat("w2", series, 800, 250, 0))
     }
 
     /**

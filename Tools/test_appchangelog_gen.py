@@ -22,8 +22,8 @@ acg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(acg)
 
 # A title and the key it actually ships under, copied from values/strings.xml.
-SHIPPED_TITLE = "Everything stays on your device"
-SHIPPED_KEY = "l10n_app_changelog_everything_stays_on_your_device_575125e9"
+SHIPPED_TITLE = "Charts that explain themselves"
+SHIPPED_KEY = "l10n_app_changelog_charts_that_explain_themselves_e64cebc9"
 
 
 class TitleKeyTests(unittest.TestCase):

@@ -9,10 +9,12 @@ import androidx.glance.appwidget.updateAll
  * widget can render after a process restart (Glance recomposes from disk, not from app memory).
  */
 data class WidgetSnapshot(
-    /** Today's recovery / Charge 0–100, null until Opmax has scored enough nights (honest-blank). */
+    /** Today's recovery 0–100, null until Opmax has scored enough nights (honest-blank). */
     val recoveryPct: Int? = null,
-    /** Today's Rest 0–100 (the sleep_performance composite), null until last night is scored (#516). */
-    val restPct: Int? = null,
+    /** Last night's sleep in minutes, null until it is in. */
+    val sleepMin: Int? = null,
+    /** What [sleepMin] is measured against. Null means this push doesn't know, so the last goal is kept. */
+    val sleepGoalMin: Int? = null,
     /** Today's Effort 0–100 (the day's strain on the 0–100 scale), null until there's a HR window (#516). */
     val effortPct: Int? = null,
     /** Heart rate to show: the live sample when streaming, else the last-known reading carried over so a
@@ -117,7 +119,7 @@ object WidgetSnapshotStore {
         // actually render rather than re-deriving it: `load` resolves staleness and prunes the trace,
         // and a guess at either would be the thing that drifts.
         val visible = runCatching { load(app) }.getOrNull()
-        if (visible != null && !RenderedGate.changed(visible, WidgetTheme.isDark(app))) {
+        if (visible != null && !RenderedGate.changed(visible, WidgetTheme.style(app))) {
             // The stamp reads "Updated <time>", so it names when the data is FROM. A push that carried
             // nothing new must not advance it: doing so would tell the reader 14:47 while showing them
             // 14:32's reading. Putting it back also keeps what the prefs hold and what the widget shows
@@ -133,6 +135,7 @@ object WidgetSnapshotStore {
             return
         }
 
+        WidgetRefresh.bump()
         // Update only the providers that actually have a widget placed. The ids are already in hand, and
         // `updateAll` on a provider with none still crosses into GlanceAppWidgetManager to discover that
         // for itself. Someone running just the HR widget was paying for two of those on every push.
@@ -215,7 +218,7 @@ object WidgetSnapshotStore {
     /**
      * Write ONLY the stress fields, and refresh only the stress widget (#2185).
      *
-     * [save] writes `recovery`, `rest`, `effort`, `battery` and `connected` unconditionally, because
+     * [save] writes `recovery`, `sleepMin`, `effort`, `battery` and `connected` unconditionally, because
      * every caller of it so far has been a push that knew all of them. A periodic rescore knows none:
      * it reads banked heart-rate rows and produces a curve, with no live link and therefore no battery,
      * no bpm and no connection state. Handing that through [push] would blank the other three widgets
@@ -235,6 +238,7 @@ object WidgetSnapshotStore {
         val ids = runCatching {
             GlanceAppWidgetManager(app).getGlanceIds(StressGlanceWidget::class.java)
         }.getOrDefault(emptyList())
+        WidgetRefresh.bump()
         if (ids.isNotEmpty()) runCatching { StressGlanceWidget().updateAll(app) }
     }
 
@@ -242,11 +246,12 @@ object WidgetSnapshotStore {
         val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val e = prefs.edit()
             .putInt("recovery", snap.recoveryPct ?: -1)
-            .putInt("rest", snap.restPct ?: -1)
+            .putInt("sleepMin", snap.sleepMin ?: -1)
             .putInt("effort", snap.effortPct ?: -1)
             .putInt("battery", snap.batteryPct ?: -1)
             .putBoolean("connected", snap.connected)
             .putLong("updatedAt", snap.updatedAtMs)
+        snap.sleepGoalMin?.let { e.putInt("sleepGoalMin", it) }
         // Retain the last live HR across a quiet patch: only overwrite `hr`/`hrAt` when this push carries a
         // live sample; a null-HR push (strap quiet / mid-reconnect) leaves the last reading in place, and
         // `hrLive` records that the retained value is now a carry-over so the widget dims it (see HrDisplay).
@@ -287,7 +292,8 @@ object WidgetSnapshotStore {
         )
         return WidgetSnapshot(
             recoveryPct = p.getInt("recovery", -1).takeIf { it >= 0 },
-            restPct = p.getInt("rest", -1).takeIf { it >= 0 },
+            sleepMin = p.getInt("sleepMin", -1).takeIf { it >= 0 },
+            sleepGoalMin = p.getInt("sleepGoalMin", -1).takeIf { it > 0 },
             effortPct = p.getInt("effort", -1).takeIf { it >= 0 },
             heartRate = hr,
             heartRateStale = hrStale,
@@ -363,12 +369,10 @@ internal object HrDisplay {
  * The key spans every field any of the three widgets renders, so "nothing changed" means none of them
  * had anything to show — a narrower per-widget gate would be a different, visible trade.
  *
- * The APPEARANCE is in the key even though it is not in the snapshot. The widgets read
- * `theme.appearance` themselves at composition, and nothing refreshes them when it changes — today a
- * theme flip reaches the screen only because every push updated unconditionally. Leaving it out would
- * have meant a widget sat in the wrong colours until something unrelated moved, which is a regression
- * this gate would have introduced rather than a cost it inherited. Resolved through [WidgetTheme] so it
- * cannot disagree with what the widgets themselves decide.
+ * The STYLE (theme, light or dark, goals, language) is in the key even though it is not in the snapshot.
+ * The widgets read it themselves at composition, so leaving it out could leave one in the wrong colours
+ * until something unrelated moved. Resolved through [WidgetTheme] so it cannot disagree with what the
+ * widgets themselves decide.
  *
  * `updatedAtMs` is the one field held OUT, and it is the reason this gate needed thought rather than a
  * port. All three widgets display it, so including it would mean the key changed on every push and the
@@ -383,17 +387,17 @@ internal object RenderedGate {
     /** True when [visible] differs from what was last sent. The first call after a process start always
      *  admits: the widgets may be showing something an earlier process left them. */
     @Synchronized
-    fun changed(visible: WidgetSnapshot, dark: Boolean): Boolean {
+    fun changed(visible: WidgetSnapshot, style: String): Boolean {
         val newest = visible.hrSeries.lastOrNull()
         // The stress curve joins the key (#2040). Without it a pass that scored a fresh hour, and
         // changed nothing else, would be declined here as "nothing the widgets display changed" and the
         // curve would sit an hour behind whatever unrelated value moved next.
         val newestStress = visible.stressSeries.lastOrNull { it.level != null }
-        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|" +
+        val key = "${visible.recoveryPct}|${visible.sleepMin}|${visible.sleepGoalMin}|${visible.effortPct}|" +
             "${visible.batteryPct}|${visible.connected}|${visible.heartRate}|" +
             "${visible.heartRateStale}|${visible.hrSeries.size}|${newest?.ts}|${newest?.bpm}|" +
             "${visible.stressSeries.size}|${newestStress?.ts}|${newestStress?.level}|" +
-            "$dark"
+            style
         val differs = key != last
         last = key
         return differs
@@ -417,7 +421,7 @@ internal object PushGate {
     private var lastPushAtMs = 0L
 
     private fun keyOf(snap: WidgetSnapshot): String =
-        // Rest + Effort join the change-key (#516) so a freshly-scored 2x2 score lands immediately, the
+        // Sleep and effort join the change-key (#516) so a freshly-scored night lands immediately, the
         // same way recovery does — not waiting out the HR refresh window.
         // Stress is deliberately NOT in this key. Two producers push snapshots and only one of them
         // scores stress, so keying on the curve would make the count alternate between N and 0 as the
@@ -426,7 +430,7 @@ internal object PushGate {
         // instead, and covers it better: it reads back what was STORED, so it sees the same thing
         // whichever producer last wrote. A curve that arrives while this gate is closed waits at most
         // HR_REFRESH_MS, against an hourly score.
-        "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|" +
+        "${snap.recoveryPct}|${snap.sleepMin}|${snap.effortPct}|" +
             "${snap.batteryPct?.div(5)}|${snap.connected}|${snap.heartRate != null}"
 
     fun admit(snap: WidgetSnapshot): Boolean =

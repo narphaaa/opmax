@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -31,7 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -75,7 +76,7 @@ class BodyLinks(
     val metric: (String) -> Unit,
     val stress: () -> Unit,
     val breathe: () -> Unit,
-    val journal: () -> Unit,
+    val helps: () -> Unit,
     val dashboard: () -> Unit,
     val everything: () -> Unit,
 )
@@ -121,7 +122,7 @@ fun BodyScreen(viewModel: AppViewModel, links: BodyLinks) {
             listOf(
                 { ToolTile(Icons.Rounded.Air, R.string.nav_breathe, it, links.breathe) },
                 { ToolTile(Icons.Rounded.Spa, R.string.nav_stress, it, links.stress) },
-                { ToolTile(Icons.AutoMirrored.Rounded.MenuBook, R.string.body_journal, it, links.journal) },
+                { ToolTile(Icons.Rounded.Lightbulb, R.string.helps_title, it, links.helps) },
                 { ToolTile(Icons.Rounded.BarChart, R.string.body_dashboard, it, links.dashboard) },
                 { ToolTile(Icons.Rounded.MoreHoriz, R.string.body_everything, it, links.everything) },
             ),
@@ -134,7 +135,11 @@ fun BodyScreen(viewModel: AppViewModel, links: BodyLinks) {
 internal fun BodyChecks(checks: List<Pair<BodyStat, Verdict>>, opens: Boolean) {
     val c = LookStore.colors
     val off = looksOff(checks.map { it.second })
-    val icon = if (off > 0) Icons.Rounded.PriorityHigh else Icons.Rounded.Check
+    val icon = when {
+        off > 0 -> Icons.Rounded.PriorityHigh
+        checks.all { it.second == Verdict.NO_DATA || it.second == Verdict.LEARNING } -> Icons.Rounded.HourglassEmpty
+        else -> Icons.Rounded.Check
+    }
     CardHead(
         icon,
         when {

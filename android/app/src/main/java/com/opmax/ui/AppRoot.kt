@@ -30,7 +30,6 @@ import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BugReport
@@ -68,7 +67,6 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,7 +83,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -489,7 +486,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
     var showUpdatesInbox by remember { mutableStateOf(false) }
     // #984: the changelog sheet a What's New inbox row opens. Held here (not inside the inbox) so it
     // survives the inbox sheet closing — the tap dismisses the inbox and presents this over the app.
-    var showWhatsNewFromInbox by remember { mutableStateOf(false) }
+    var showWhatsNew by remember { mutableStateOf(false) }
 
     // #1836: an overlay container, not a bottomBar slot. The slot sat OUTSIDE the screen content, so a
     // screen's own backdrop (LiquidScreenSky / BackgroundImageBackdrop) stopped where the bar began and
@@ -662,6 +659,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                                 },
                                 importHistory = { nav.navigate(Destination.DataSources.route) },
                                 history = { nav.openHomeTab(HomeTab.HISTORY) },
+                                helps = { nav.navigate(HELPS_ROUTE) },
+                                recap = { nav.navigate(RECAP_ROUTE) },
                             ),
                         )
                     } else {
@@ -677,7 +676,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                             metric = { key -> nav.navigate("stat/$key") },
                             stress = { nav.navigate(Destination.Stress.route) },
                             breathe = { nav.navigate(Destination.Breathe.route) },
-                            journal = { nav.navigate(Destination.Insights.route) },
+                            helps = { nav.navigate(HELPS_ROUTE) },
                             dashboard = { nav.navigate(DETAILED_HOME_ROUTE) },
                             everything = { nav.navigate(Destination.More.route) },
                         ),
@@ -685,7 +684,15 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 }
                 composable(Destination.Stat.route) { entry ->
                     val key = entry.arguments?.getString("key").orEmpty()
-                    StatScreen(viewModel, key) { nav.navigate("vital_detail/$key") }
+                    StatScreen(
+                        viewModel, key,
+                        StatLinks(
+                            sleep = { nav.navigate(Destination.Night.route) },
+                            metric = { other -> nav.navigate("stat/$other") },
+                            helps = { nav.navigate(HELPS_ROUTE) },
+                            more = { nav.navigate("vital_detail/$key") },
+                        ),
+                    )
                 }
                 composable(Destination.Night.route) { NightScreen(viewModel) { nav.navigate(Destination.Sleep.route) } }
                 composable(Destination.Heart.route) {
@@ -697,6 +704,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         onMore = { nav.navigate(Destination.Live.route) },
                     )
                 }
+                composable(HELPS_ROUTE) { HelpsScreen(viewModel) { nav.navigate(Destination.Insights.route) } }
+                composable(RECAP_ROUTE) { RecapScreen(viewModel) }
                 composable(Destination.Look.route) { LookScreen() }
                 composable(Destination.Goals.route) { GoalsScreen() }
                 composable(Destination.Live.route) {
@@ -758,6 +767,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                             HistoryLinks(
                                 sleep = { nav.navigate(Destination.Night.route) },
                                 metric = { key -> nav.navigate("stat/$key") },
+                                recap = { nav.navigate(RECAP_ROUTE) },
                                 more = { nav.navigate(ALL_TRENDS_ROUTE) },
                             ),
                         )
@@ -812,12 +822,18 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Settings.route) {
                     SettingsScreen(
                         viewModel,
-                        onOpenLook = { nav.navigate(Destination.Look.route) },
-                        onOpenGoals = { nav.navigate(Destination.Goals.route) },
-                        onOpenTestCentre = { nav.navigate(Destination.TestCentre.route) },
-                        onOpenBackupSync = { nav.navigate(Destination.BackupSync.route) },
-                        onOpenSelfHostedPush = { nav.navigate(Destination.SelfHostedPush.route) },
-                        onOpenStepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
+                        SettingsLinks(
+                            whatsNew = { showWhatsNew = true },
+                            look = { nav.navigate(Destination.Look.route) },
+                            goals = { nav.navigate(Destination.Goals.route) },
+                            notifications = { nav.navigate(Destination.Notifications.route) },
+                            alarms = { nav.navigate(Destination.SmartAlarm.route) },
+                            importHistory = { nav.navigate(Destination.DataSources.route) },
+                            testCentre = { nav.navigate(Destination.TestCentre.route) },
+                            backupSync = { nav.navigate(Destination.BackupSync.route) },
+                            selfHostedPush = { nav.navigate(Destination.SelfHostedPush.route) },
+                            stepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
+                        ),
                     )
                 }
                 composable(Destination.StepsCalibration.route) {
@@ -942,7 +958,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         // one Settings › About opens — so it gets handled here rather than through the
                         // route table. Before this it fell to `else` and the tap did nothing at all.
                         if (key == UpdateStore.WHATS_NEW_DEEP_LINK) {
-                            showWhatsNewFromInbox = true
+                            showWhatsNew = true
                         } else {
                             val route = when (key) {
                                 "trends" -> Destination.Trends.route
@@ -958,20 +974,6 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         updateStore.restoreRequest = cardId
                     },
                 )
-            }
-        }
-
-        // #984: the changelog a What's New inbox row opens. Full-screen Dialog, the same idiom
-        // Settings > About uses for this sheet — What's New is not a nav destination, so it cannot be
-        // reached through the route table the other deep-link keys use.
-        if (showWhatsNewFromInbox) {
-            Dialog(
-                onDismissRequest = { showWhatsNewFromInbox = false },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
-            ) {
-                Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-                    WhatsNewSheet(onClose = { showWhatsNewFromInbox = false })
-                }
             }
         }
 
@@ -1014,6 +1016,9 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     BottomBarStyleStore.barHeight = with(density) { it.height.toDp() }
                 },
         )
+
+        // Last, so it covers the bar too. Opened from its inbox row (#984) and from Settings, About.
+        if (showWhatsNew) WhatsNewPage(onClose = { showWhatsNew = false })
     }
 }
 
@@ -1442,3 +1447,5 @@ private const val DETAILED_HOME_ROUTE = "today_detailed"
 /** The full Workouts and Trends pages, opened from the simple ones. */
 private const val ALL_WORKOUTS_ROUTE = "workouts_all"
 private const val ALL_TRENDS_ROUTE = "trends_all"
+private const val HELPS_ROUTE = "helps"
+private const val RECAP_ROUTE = "recap"

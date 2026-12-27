@@ -40,7 +40,7 @@ import kotlin.math.roundToInt
 // the two always agree.
 
 /** Where History can send you. */
-class HistoryLinks(val sleep: () -> Unit, val metric: (String) -> Unit, val more: () -> Unit)
+class HistoryLinks(val sleep: () -> Unit, val metric: (String) -> Unit, val recap: () -> Unit, val more: () -> Unit)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,8 +55,10 @@ fun HistoryScreen(viewModel: AppViewModel, links: HistoryLinks) {
         HomeTitle(null, stringResource(R.string.nav_history)) {
             RoundButton(Icons.Rounded.IosShare, stringResource(R.string.history_share)) { sharing = true }
         }
+        val goal = rememberSleepGoal(viewModel, row, days)
+        rememberRecap(viewModel, days, goal, lastMonday(logicalDayNow()))?.let { RecapRow(it, links.recap) }
         SpanChoice(Span.entries, span) { span = it }
-        SleepHistory(days, rememberSleepGoal(viewModel, row, days), span, links.sleep)
+        SleepHistory(days, goal, span, links.sleep)
         RecoveryHistory(days, span) { links.metric(HERO_CHARGE_METRIC_KEY) }
         ActivityHistory(days, rememberTodayEffort(viewModel, row), span) { links.metric(HERO_EFFORT_METRIC_KEY) }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { HomeLink(stringResource(R.string.more_detail), links.more) }

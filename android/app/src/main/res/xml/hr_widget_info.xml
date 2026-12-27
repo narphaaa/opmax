@@ -5,6 +5,7 @@
      the widget on a schedule that has nothing to do with when a heart rate arrived. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_hr_description"
+    android:previewLayout="@layout/widget_preview_heart"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:targetCellWidth="4"

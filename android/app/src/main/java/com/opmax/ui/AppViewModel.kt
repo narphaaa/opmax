@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.opmax.R
 import com.opmax.BuildConfig
 import com.opmax.OpmaxApplication
 import com.opmax.alarm.SmartAlarmScheduler
@@ -21,10 +22,8 @@ import com.opmax.analytics.DayCycleIntelligenceIntegration
 import com.opmax.analytics.CircadianEngine
 import com.opmax.analytics.V5HealthSignals
 import com.opmax.analytics.RegistryDayOwnerSource
-import com.opmax.analytics.RestScorer
 import com.opmax.analytics.RouteMath
 import com.opmax.analytics.SleepMark
-import com.opmax.analytics.SleepMarkType
 import com.opmax.analytics.Sport
 import com.opmax.analytics.Calories
 import com.opmax.analytics.StrainScorer
@@ -51,9 +50,7 @@ import com.opmax.ingest.LiftingImporter
 import com.opmax.notif.IllnessAlertNotifier
 import com.opmax.notif.ScheduledReportNotifier
 import com.opmax.notif.StrainTargetNotifier
-import com.opmax.notif.ScheduledReportPolicy
-import com.opmax.notif.scorePctOrNull
-import com.opmax.protocol.CommandNumber
+import com.opmax.notif.morningMessage
 import com.opmax.widget.WidgetSnapshot
 import com.opmax.widget.WidgetSnapshotStore
 import kotlinx.coroutines.Dispatchers
@@ -216,27 +213,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Reconnect the active ring on the user's request from the Live console (#2305). Routed through the
      *  coordinator so it can only ever reach the ring that is the live source. */
     fun reconnectOuraRing() = opmaxApp.sourceCoordinator.reconnectActiveRing()
-
-    /** WHOOP-style day streak (#569): consecutive local days that carry a Charge score, computed on
-     *  device from the merged daily metrics. A day "qualifies" when its [com.opmax.data.DailyMetric] has a
-     *  non-null `recovery`. Pure math lives in [com.opmax.analytics.StreakCalculator] (Swift/Kotlin twin). */
-    val streaks: StateFlow<com.opmax.analytics.StreakCalculator.Streaks> =
-        repository.daysMergedFlow(opmaxApp.activeDeviceId)
-            .map { days ->
-                val nowSec = System.currentTimeMillis() / 1000L
-                val tz = java.util.TimeZone.getDefault().getOffset(nowSec * 1000L) / 1000L
-                val today = com.opmax.analytics.AnalyticsEngine.dayString(nowSec, tz)
-                com.opmax.analytics.StreakCalculator.streaks(
-                    dayKeys = days.map { it.day },
-                    qualified = days.map { it.recovery != null },
-                    today = today,
-                )
-            }
-            .stateIn(
-                viewModelScope,
-                kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000L),
-                com.opmax.analytics.StreakCalculator.Streaks(0, 0),
-            )
 
     /** #1410: record an `APP_VERSION_CHANGED` event on the first launch after an update. `"noop-app"` is a
      *  synthetic, non-strap deviceId sentinel (strap ids are BLE UUIDs, so it can't collide). */
@@ -1068,20 +1044,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // the persisted edge replaced, and reinstating it would bring the cold start back.
                 // A loading/error emission with fewer than 14 days cannot establish a real clear.
                 if (days.size >= 14) IllnessAlertNotifier.onEvaluated(appContext, _healthAlert.value)
-                // Morning recap (#517) — opt-in, default OFF. Once today's row carries a banked night
-                // (totalSleepMin != null), post a one-per-day Charge + Rest recap. recovery == Charge;
-                // Rest is recomputed from the night's totals via RestScorer (the same single source of
-                // truth Trends/Insights use). The notifier's persisted day gate makes this safe to call
-                // on every republish. Honest: a night with only one of the two scores omits the other.
+                // Morning message (#517), once a day when last night is in. The notifier's persisted day
+                // gate makes this safe to call on every republish.
                 _today.value?.let { todayRow ->
                     if (todayRow.totalSleepMin != null) {
+                        val sleepGoal = sleepGoalFor(repository, todayRow, days)
                         ScheduledReportNotifier.onMorning(
                             context = appContext,
                             // Key the once-per-recap gate on the banked NIGHT's day, not the calendar day —
                             // otherwise the midnight rollover re-fires last night's recap for late-nighters (#567).
                             reportDay = todayRow.day,
-                            chargePct = todayRow.recovery.scorePctOrNull(),
-                            restPct = RestScorer.restFromDaily(todayRow).scorePctOrNull(),
+                            message = morningMessage(todayRow, sleepGoal, HomeGoalStore.goals, java.time.LocalDate.now(), days),
                         )
                     }
                     // #593: once-a-day optimal-strain-reached nudge. Convert the stored 0-100 Effort to the
@@ -1142,9 +1115,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         appContext,
                         WidgetSnapshot(
                             recoveryPct = anchorRow?.recovery?.roundToInt(),
-                            // Rest = the sleep_performance composite from THIS row's banked stage figures
-                            // (pure, honest-null until last night is scored); Effort = the 0–100 strain. (#516)
-                            restPct = anchorRow?.let { RestScorer.restFromDaily(it)?.roundToInt() },
+                            sleepMin = anchorRow?.totalSleepMin?.roundToInt(),
+                            sleepGoalMin = sleepGoalFor(repository, anchorRow, days).roundToInt(),
                             effortPct = anchorRow?.strain?.roundToInt(),
                             heartRate = live.heartRate,
                             // The ACTIVE device's charge (#2075): a ring reports its own and does not
@@ -2147,27 +2119,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  and hand it to the notifier, which applies the strictly-newer gate. avgHr is omitted when absent —
      *  never invented. No-op when the toggle is off (gated inside the notifier). */
     private fun maybeNotifyWorkout(row: WorkoutRow) {
-        // Effort is the workout's stored 0–100 strain, shown on the user's chosen scale (0–100 or 0–21).
-        // A session with no scored strain still gets a summary (duration + HR), but without an Effort line.
-        val scale = UnitPrefs.effortScale(appContext)
-        val durMin = ((row.durationS ?: (row.endTs - row.startTs).toDouble()) / 60.0).roundToInt()
-        val (title, body) = if (row.strain != null) {
-            ScheduledReportPolicy.workoutCopy(
-                sportLabel = WorkoutEditing.displaySport(row.sport),
-                effortDisplay = UnitFormatter.effortDisplay(row.strain, scale),
-                effortMaxLabel = UnitFormatter.effortScaleMax(scale),
-                durationLabel = ScheduledReportPolicy.durationLabel(durMin),
-                avgHr = row.avgHr,
-            )
-        } else {
-            // No strain: a leaner summary that still tells the user the session landed.
-            val pieces = buildList {
-                add(ScheduledReportPolicy.durationLabel(durMin))
-                row.avgHr?.let { add("avg $it bpm") }
-            }
-            "Workout logged: ${WorkoutEditing.displaySport(row.sport)}" to
-                (pieces.joinToString(" · ") + ". Summarised after your strap synced.")
-        }
+        val title = uiString(R.string.message_workout, WorkoutEditing.displaySport(row.sport))
+        val body = listOfNotNull(
+            homeDuration(row.minutes),
+            effortWord(row.strain)?.let { uiString(it.labelRes) },
+            row.avgHr?.let { uiString(R.string.message_average_bpm, it) },
+        ).joinToString(" · ")
         ScheduledReportNotifier.onWorkout(appContext, row.startTs, title, body)
     }
 
@@ -2727,6 +2684,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * when the strap isn't ready or a session is already running. Progress is unknowable from the
      * protocol, so the UI shows an indeterminate indicator + live.syncChunksThisSession, never a percent. */
     fun syncNow() = ble.syncNow()
+
+    /** Pulling Today down: get what the strap has saved, or look for the strap when it isn't connected. */
+    fun refreshFromPull() {
+        val state = live.value
+        when {
+            state.connected -> syncNow()
+            state.scanning || state.connecting || !ble.activeDeviceIsWhoop -> Unit
+            OpmaxPrefs.lastDevice(appContext) != null && canUseBluetooth(appContext) -> connect()
+        }
+    }
 
     /** Force an immediate Fitness Age recompute from stored history , the not-ready card's refresh button.
      *  Light (no raw-HR rescoring), so it returns fast and works even when the strap is offline. Applies the

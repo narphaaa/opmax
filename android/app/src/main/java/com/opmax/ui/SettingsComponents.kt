@@ -1,9 +1,7 @@
 package com.opmax.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,111 +14,87 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.opmax.R
 
-// MARK: - Advanced disclosure (S3, ports SettingsView's SettingsDisclosureGroup)
+// MARK: - Section card (ports SettingsView's private SettingsSection)
 
-/**
- * A collapsible group that tucks the lower-frequency settings sections behind one tap. It is NOT a
- * section card itself (the cards it wraps keep their own [SettingsSection] chrome). It's a header row
- * plus a default-collapsed reveal, modelled on the Test Centre "Advanced" group. Nothing is removed:
- * collapsed simply means the wrapped sections aren't composed until the row is tapped open. A custom
- * header (not Material's ExposedDropdown / accordion) keeps it on Opmax's near-black instrument look.
- */
+/** The small print under a setting. Two lines of it, and the rest when you tap. */
 @Composable
-internal fun SettingsDisclosureGroup(
-    title: String,
-    subtitle: String,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (expanded) 0f else -90f,
-        label = uiString(R.string.l10n_settings_screen_advancedchevron_f22dfa01),
-    )
-    val disclosureStateDescription = uiString(
-        if (expanded) R.string.settings_disclosure_expanded else R.string.settings_disclosure_collapsed,
-    )
-    val headerInteraction = remember { MutableInteractionSource() }
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .liquidPress(headerInteraction)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(
-                    interactionSource = headerInteraction,
-                    indication = null,
-                    onClick = onToggle,
-                )
-                .semantics {
-                    contentDescription = title
-                    stateDescription = disclosureStateDescription
-                },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = OpmaxType.title2, color = Palette.textPrimary)
-                Text(subtitle, style = OpmaxType.subhead, color = Palette.textSecondary)
-            }
+internal fun FinePrint(text: String, modifier: Modifier = Modifier, style: TextStyle = OpmaxType.footnote) {
+    val c = LookStore.colors
+    var open by rememberSaveable(text) { mutableStateOf(false) }
+    var long by remember(text) { mutableStateOf(false) }
+    Row(
+        modifier.then(if (long) Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { open = !open } else Modifier),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text,
+            style = style,
+            color = c.dim,
+            maxLines = if (open) Int.MAX_VALUE else 2,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow) long = true },
+            modifier = Modifier.weight(1f, fill = long),
+        )
+        if (long) {
             Icon(
-                Icons.Filled.KeyboardArrowDown,
+                Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
-                tint = Palette.textTertiary,
-                modifier = Modifier.size(22.dp).rotate(chevronRotation),
+                tint = c.ink,
+                modifier = Modifier.size(18.dp).rotate(if (open) 180f else 0f),
             )
-        }
-        if (expanded) {
-            content()
         }
     }
 }
 
-// MARK: - Section card (ports SettingsView's private SettingsSection)
-
-/**
- * A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb, then
- * content. A faint brand-green wash anchors the card to Opmax's neutral chrome (mirrors macOS).
- */
+/** A card inside a settings page: icon and title, a line about it, then the controls. The page's only card has no title. */
 @Composable
 internal fun SettingsCard(
-    icon: ImageVector,
-    title: String,
+    icon: ImageVector?,
+    title: String?,
     blurb: String,
     content: @Composable () -> Unit,
 ) {
-    OpmaxCard(padding = 20.dp, tint = Palette.accent) {
+    val c = LookStore.colors
+    HomeCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Overline("Settings")
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-                    Text(title, style = OpmaxType.title2, color = Palette.textPrimary)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (icon != null && title != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RowIcon(icon)
+                        Text(title, style = HomeType.title(21), color = c.ink)
+                    }
                 }
+                FinePrint(blurb, style = HomeType.small)
             }
-            Text(blurb, style = OpmaxType.subhead, color = Palette.textSecondary)
             content()
         }
     }
@@ -147,7 +121,7 @@ internal fun SettingsToggleRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = OpmaxType.subhead, color = Palette.textPrimary)
-            Text(detail, style = OpmaxType.footnote, color = Palette.textTertiary)
+            FinePrint(detail)
         }
         Switch(
             checked = checked,
@@ -216,7 +190,7 @@ internal fun SettingsNoteRow(icon: ImageVector, iconTint: Color, text: String) {
         verticalAlignment = Alignment.Top,
     ) {
         Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp))
-        Text(text, style = OpmaxType.footnote, color = Palette.textSecondary)
+        FinePrint(text)
     }
 }
 

@@ -11,6 +11,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -31,7 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontFamily
@@ -39,7 +41,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -49,14 +50,11 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Storage
@@ -65,7 +63,6 @@ import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -106,12 +103,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -528,14 +523,9 @@ class ProfileStore(private val prefs: SharedPreferences) {
 // MARK: - Screen
 
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     vm: AppViewModel,
-    onOpenLook: () -> Unit = {},
-    onOpenGoals: () -> Unit = {},
-    onOpenTestCentre: () -> Unit = {},
-    onOpenBackupSync: () -> Unit = {},
-    onOpenSelfHostedPush: () -> Unit = {},
-    onOpenStepsCalibration: () -> Unit = {},
+    links: SettingsLinks = SettingsLinks(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -613,7 +603,6 @@ fun SettingsScreen(
     // "What's New" changelog sheet, reachable any time from About (mirrors the macOS
     // Settings → About "What's new" button). Persistence/gating lives in OpmaxRoot; this
     // is a manual re-open and writes nothing.
-    var showWhatsNew by remember { mutableStateOf(false) }
 
     // "How your scores work" explainer sheet, reachable any time from About (macOS/iOS parity).
     var showScoringGuide by remember { mutableStateOf(false) }
@@ -638,15 +627,6 @@ fun SettingsScreen(
     // estimated-vs-phone table + a manual coefficient override. Full-screen Dialog like the guide above.
     var showStepsCalibration by remember { mutableStateOf(false) }
     var dayCycleMode by remember { mutableStateOf(OpmaxPrefs.dayCycleMode(context)) }
-
-    // Whether the "Advanced" disclosure (experimental probes, diagnostics, raw-sensor export, Trends
-    // report) is expanded. Default FALSE so a first-run user lands on the everyday sections instead of
-    // the full wall of cards (S3); nothing is removed, every section stays one tap away by expanding.
-    // Persisted to the same key the iOS @AppStorage uses ("noop.settingsAdvancedOpen"); SharedPreferences
-    // isn't reactive, so the Switch-style toggle drives a local state that writes straight through.
-    var advancedOpen by remember {
-        mutableStateOf(SettingsDisclosurePrefs.read(OpmaxPrefs.of(context)))
-    }
 
     // EXPERIMENTAL WHOOP 5/MG protocol probes (off by default). Mirrors the macOS @AppStorage toggle;
     // SharedPreferences isn't reactive, so the Switch drives a local mutableState that the store reads.
@@ -808,7 +788,7 @@ fun SettingsScreen(
                         "Backup exported. The backup archive is too large to restore safely — " +
                             "restoring it will ask you to confirm."
                     } else {
-                        "Backup exported. Copy this file to your new phone and use Import there to restore everything."
+                        uiString(R.string.backup_done)
                     }
                     Toast.makeText(context, note, Toast.LENGTH_LONG).show()
                 },
@@ -905,107 +885,24 @@ fun SettingsScreen(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) setBackgroundFromUri(uri) }
 
-    ScreenScaffold(
-        title = uiString(R.string.l10n_settings_screen_settings_c7f73bb5),
-        subtitle = "Your numbers, your strap, and how Opmax works. All on this phone.",
-        // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the static time-of-day sky settles
-        // into the theme canvas behind the top of the list, exactly like the liquid Today. This is a long,
-        // scroll-heavy list with NO hero gauge, so the liquid finish here is just the sky + liquidPress on
-        // the tappable rows. Gated on the same day-cycle background pref Today reads, so turning that off
-        // returns Settings to the plain dark canvas too.
-        topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
-        // Sky-behind-cards fills the viewport so the transparent cards reveal the sky the whole way
-        // down (Today / Trends / Sleep / metric-detail parity - same two prefs, same two behaviours).
-        fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
-    ) {
+    var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    BackHandler(page != null) { page = page?.parent }
+    // Each page keeps its own scroll position, so Back lands where you were.
+    val scrolls = rememberSaveableStateHolder()
+    scrolls.SaveableStateProvider(page?.name ?: "LIST") { HomePage {
+        HomeTitle(null, stringResource(page?.title ?: R.string.nav_settings), back = true)
         // Read the revision counter so every profile write recomposes this subtree
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
 
-        HomeRows(
-            listOf(
-                {
-                    HomeRow(
-                        uiString(R.string.look_title), uiString(R.string.look_detail),
-                        onClick = onOpenLook, trailing = { RowArrow() },
-                    )
-                },
-                {
-                    HomeRow(
-                        uiString(R.string.goals_title), uiString(R.string.goals_detail),
-                        onClick = onOpenGoals, trailing = { RowArrow() },
-                    )
-                },
-            ),
-        )
+        if (page == null) SettingsList(links) { page = it }
 
-        // --- Profile photo (optional, on-device) ---
-        // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
-        // SettingsView `profilePhotoCard` (person.crop.circle, the offline blurb). A large avatar + a
-        // Choose/Change button and, once set, a Remove. Local-only and honest: the picked image is
-        // downscaled and kept on this phone, never uploaded. Reads ProfileAvatarStore.hasAvatar
-        // (snapshot state) so the controls update the instant a photo is set or cleared.
-        // Day streak (#569): consecutive days with a Charge score, computed on-device from your own
-        // history. Uses OpmaxCard directly (not SettingsSection) to keep the wiring self-contained.
-        val streaks by vm.streaks.collectAsStateWithLifecycle()
-        OpmaxCard(tint = Palette.chargeColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(uiString(R.string.settings_streak_title), style = OpmaxType.subhead, color = Palette.textPrimary)
-                Text(
-                    pluralStringResource(R.plurals.settings_streak_run, streaks.current, streaks.current),
-                    style = OpmaxType.subhead, color = Palette.chargeColor,
-                )
-                Text(
-                    pluralStringResource(R.plurals.settings_streak_longest, streaks.longest, streaks.longest),
-                    style = OpmaxType.footnote, color = Palette.textSecondary,
-                )
-            }
-        }
-
-        SettingsCard(
-            icon = Icons.Outlined.AccountCircle,
-            title = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb),
-            blurb = "Optional. Add a photo for the avatar in the top-left. Stored only on this phone. Opmax is offline, so it's never uploaded.",
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                ProfileAvatar(size = 64.dp, contentDescription = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OpmaxButton(
-                            text = if (ProfileAvatarStore.hasAvatar) "Change photo" else "Choose photo",
-                            kind = OpmaxButtonKind.Secondary,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                avatarPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                )
-                            },
-                        )
-                        if (ProfileAvatarStore.hasAvatar) {
-                            OpmaxButton(
-                                text = uiString(R.string.l10n_settings_screen_remove_photo_c8f5eda8),
-                                kind = OpmaxButtonKind.Tertiary,
-                                modifier = Modifier.weight(1f),
-                                onClick = { ProfileAvatarStore.clearAvatar(context) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
+        if (page == SettingsPage.YOU) {
         // --- Profile ---
         SettingsCard(
-            icon = Icons.Outlined.Person,
-            title = uiString(R.string.l10n_settings_screen_profile_ff4fc027),
-            blurb = "These power your heart-rate zones, calorie estimates and recovery baselines. Keep them accurate.",
+            icon = null,
+            title = null,
+            blurb = uiString(R.string.say_you),
         ) {
             Column {
                 SettingsFormRow(label = uiString(R.string.l10n_settings_screen_age_ff9f1ff3)) {
@@ -1058,7 +955,7 @@ fun SettingsScreen(
                 }
                 if (weightFromHc) {
                     val syncedDay = profile.healthConnectWeightDay
-                    Text(
+                    FinePrint(
                         text = if (syncedDay != null) {
                             uiString(
                                 R.string.l10n_settings_screen_weight_from_health_connect_caption_5ca6ea7d,
@@ -1067,8 +964,6 @@ fun SettingsScreen(
                         } else {
                             uiString(R.string.l10n_settings_screen_weight_from_health_connect_none_dd3f4884)
                         },
-                        style = OpmaxType.caption,
-                        color = Palette.textTertiary,
                     )
                 }
                 SettingsRowDivider()
@@ -1211,10 +1106,8 @@ fun SettingsScreen(
                 }
                 if (profile.hasCustomHrZones) {
                     Spacer(Modifier.height(6.dp))
-                    Text(
+                    FinePrint(
                         text = uiString(R.string.l10n_settings_screen_custom_hr_zones_hint_f7fa3bae),
-                        style = OpmaxType.footnote,
-                        color = Palette.textTertiary,
                     )
                     profile.hrZoneThresholds?.forEachIndexed { index, value ->
                         SettingsRowDivider()
@@ -1243,10 +1136,8 @@ fun SettingsScreen(
                         onPlus = { mutate { profile.stepTicksPerStep = ProfileStore.steppedStepScale(profile.stepTicksPerStep, up = true) } },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_counter_ticks_per_step_leave_at_3ce8c1d5),
-                    style = OpmaxType.footnote,
-                    color = Palette.textTertiary,
                 )
                 SettingsRowDivider()
                 // Tap-through to the WHOOP 4.0 steps-ESTIMATE calibration (a SEPARATE thing from the 5/MG
@@ -1269,7 +1160,7 @@ fun SettingsScreen(
                         .clickable(
                             interactionSource = stepsRowInteraction,
                             indication = null,
-                        ) { onOpenStepsCalibration() }
+                        ) { links.stepsCalibration() }
                         .semantics {
                             contentDescription =
                                 uiString(R.string.l10n_settings_screen_steps_estimate_calibration_stepssummary_opens_the_d6fbf995, stepsSummary)
@@ -1291,44 +1182,67 @@ fun SettingsScreen(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_for_a_whoop_4_0_which_df865854),
-                    style = OpmaxType.footnote,
-                    color = Palette.textTertiary,
                 )
             }
         }
+        }
 
-        // --- Daily cycle ---
-        SettingsCard(
-            icon = Icons.Filled.Autorenew,
-            title = uiString(R.string.settings_day_cycle_title),
-            blurb = uiString(R.string.settings_day_cycle_description),
-        ) {
-            Column {
-                SettingsFormRow(label = uiString(R.string.settings_day_cycle_starts)) {
-                    SegmentedPillControl(
-                        items = listOf(DayCycleMode.SLEEP_ONSET, DayCycleMode.MIDNIGHT),
-                        selection = dayCycleMode,
-                        label = {
-                            if (it == DayCycleMode.SLEEP_ONSET) uiString(R.string.settings_day_cycle_sleep)
-                            else uiString(R.string.settings_day_cycle_midnight)
-                        },
-                        onSelect = {
-                            dayCycleMode = it
-                            vm.setDayCycleMode(it)
+        if (page == SettingsPage.UNITS) {
+        HomeCard(padding = 20.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // App-owned UI language. Recreates the Activity on change so every composable + non-composable
+                // resource lookup switches together. Sits above the theme controls because it re-words them all.
+                val languages = AppLanguage.entries
+                val languageLabels = languages.map {
+                    if (it == AppLanguage.SYSTEM) uiString(R.string.settings_language_system)
+                    else it.autonym
+                }
+                SettingsFormRow(label = uiString(R.string.settings_language)) {
+                    WheelPickerField(
+                        value = languageLabels[languages.indexOf(appLanguage)],
+                        accessibility = uiString(R.string.settings_language),
+                        options = languageLabels,
+                        selectedIndex = languages.indexOf(appLanguage),
+                        dialogTitle = uiString(R.string.settings_choose_language),
+                        onSelected = { index ->
+                            val selected = languages[index]
+                            if (selected != appLanguage) {
+                                appLanguage = selected
+                                AppLanguagePrefs.set(context, selected)
+                                context.hostingActivity()?.recreate()
+                            }
                         },
                     )
                 }
-                Text(
-                    text = if (dayCycleMode == DayCycleMode.SLEEP_ONSET) {
-                        uiString(R.string.settings_day_cycle_sleep_description)
-                    } else {
-                        uiString(R.string.settings_day_cycle_midnight_description)
-                    },
-                    style = OpmaxType.footnote,
-                    color = Palette.textTertiary,
-                )
+                SettingsRowDivider()
+                // #1821: Clock format. Sits with Language because it is an app-owned display CONVENTION, and
+                // like Language it offers "System default" - which here means the device's own 12/24h switch,
+                // not the region default that was silently deciding this for everyone. Twin of the Apple row.
+                SettingsFormRow(label = uiString(R.string.l10n_settings_screen_clock_04f6b3ea)) {
+                    SegmentedPillControl(
+                        items = listOf(
+                            ClockFormatPreference.SYSTEM,
+                            ClockFormatPreference.TWELVE_HOUR,
+                            ClockFormatPreference.TWENTY_FOUR_HOUR,
+                        ),
+                        selection = clockFormat,
+                        label = {
+                            when (it) {
+                                ClockFormatPreference.TWELVE_HOUR ->
+                                    uiString(R.string.l10n_settings_screen_12_hour_41c18ba0)
+                                ClockFormatPreference.TWENTY_FOUR_HOUR ->
+                                    uiString(R.string.l10n_settings_screen_24_hour_18e86819)
+                                else -> uiString(R.string.settings_language_system)
+                            }
+                        },
+                        onSelect = {
+                            clockFormat = it
+                            ClockPrefs.setPreference(context, it)
+                        },
+                    )
+                }
             }
         }
 
@@ -1461,11 +1375,87 @@ fun SettingsScreen(
                         ),
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_effort_exponential_scale_desc),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
+            }
+        }
+
+        // --- Daily cycle ---
+        SettingsCard(
+            icon = Icons.Filled.Autorenew,
+            title = uiString(R.string.settings_day_cycle_title),
+            blurb = uiString(R.string.settings_day_cycle_description),
+        ) {
+            Column {
+                SettingsFormRow(label = uiString(R.string.settings_day_cycle_starts)) {
+                    SegmentedPillControl(
+                        items = listOf(DayCycleMode.SLEEP_ONSET, DayCycleMode.MIDNIGHT),
+                        selection = dayCycleMode,
+                        label = {
+                            if (it == DayCycleMode.SLEEP_ONSET) uiString(R.string.settings_day_cycle_sleep)
+                            else uiString(R.string.settings_day_cycle_midnight)
+                        },
+                        onSelect = {
+                            dayCycleMode = it
+                            vm.setDayCycleMode(it)
+                        },
+                    )
+                }
+                FinePrint(
+                    text = if (dayCycleMode == DayCycleMode.SLEEP_ONSET) {
+                        uiString(R.string.settings_day_cycle_sleep_description)
+                    } else {
+                        uiString(R.string.settings_day_cycle_midnight_description)
+                    },
+                )
+            }
+        }
+        }
+
+        if (page == SettingsPage.EXTRA_LOOK) {
+        // --- Profile photo (optional, on-device) ---
+        // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
+        // SettingsView `profilePhotoCard` (person.crop.circle, the offline blurb). A large avatar + a
+        // Choose/Change button and, once set, a Remove. Local-only and honest: the picked image is
+        // downscaled and kept on this phone, never uploaded. Reads ProfileAvatarStore.hasAvatar
+        // (snapshot state) so the controls update the instant a photo is set or cleared.
+        SettingsCard(
+            icon = Icons.Outlined.AccountCircle,
+            title = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb),
+            blurb = uiString(R.string.say_photo),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ProfileAvatar(size = 64.dp, contentDescription = uiString(R.string.l10n_settings_screen_profile_photo_33f385bb))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OpmaxButton(
+                            text = if (ProfileAvatarStore.hasAvatar) "Change photo" else "Choose photo",
+                            kind = OpmaxButtonKind.Secondary,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                avatarPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            },
+                        )
+                        if (ProfileAvatarStore.hasAvatar) {
+                            OpmaxButton(
+                                text = uiString(R.string.l10n_settings_screen_remove_photo_c8f5eda8),
+                                kind = OpmaxButtonKind.Tertiary,
+                                modifier = Modifier.weight(1f),
+                                onClick = { ProfileAvatarStore.clearAvatar(context) },
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -1475,58 +1465,6 @@ fun SettingsScreen(
             title = uiString(R.string.l10n_settings_screen_appearance_41def7a0),
             blurb = uiString(R.string.settings_appearance_detail),
         ) {
-            // App-owned UI language. Recreates the Activity on change so every composable + non-composable
-            // resource lookup switches together. Sits above the theme controls because it re-words them all.
-            val languages = AppLanguage.entries
-            val languageLabels = languages.map {
-                if (it == AppLanguage.SYSTEM) uiString(R.string.settings_language_system)
-                else it.autonym
-            }
-            SettingsFormRow(label = uiString(R.string.settings_language)) {
-                WheelPickerField(
-                    value = languageLabels[languages.indexOf(appLanguage)],
-                    accessibility = uiString(R.string.settings_language),
-                    options = languageLabels,
-                    selectedIndex = languages.indexOf(appLanguage),
-                    dialogTitle = uiString(R.string.settings_choose_language),
-                    onSelected = { index ->
-                        val selected = languages[index]
-                        if (selected != appLanguage) {
-                            appLanguage = selected
-                            AppLanguagePrefs.set(context, selected)
-                            context.hostingActivity()?.recreate()
-                        }
-                    },
-                )
-            }
-            SettingsRowDivider()
-            // #1821: Clock format. Sits with Language because it is an app-owned display CONVENTION, and
-            // like Language it offers "System default" - which here means the device's own 12/24h switch,
-            // not the region default that was silently deciding this for everyone. Twin of the Apple row.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_clock_04f6b3ea)) {
-                SegmentedPillControl(
-                    items = listOf(
-                        ClockFormatPreference.SYSTEM,
-                        ClockFormatPreference.TWELVE_HOUR,
-                        ClockFormatPreference.TWENTY_FOUR_HOUR,
-                    ),
-                    selection = clockFormat,
-                    label = {
-                        when (it) {
-                            ClockFormatPreference.TWELVE_HOUR ->
-                                uiString(R.string.l10n_settings_screen_12_hour_41c18ba0)
-                            ClockFormatPreference.TWENTY_FOUR_HOUR ->
-                                uiString(R.string.l10n_settings_screen_24_hour_18e86819)
-                            else -> uiString(R.string.settings_language_system)
-                        }
-                    },
-                    onSelect = {
-                        clockFormat = it
-                        ClockPrefs.setPreference(context, it)
-                    },
-                )
-            }
-            SettingsRowDivider()
             // #2346: how heavy the numeral over a gauge is drawn. A reporter found the Today gauges "too
             // much in your face"; bold display numerals are the house style on BOTH platforms, so this is
             // a preference rather than a defect and Bold stays the default. Only the WEIGHT is offered:
@@ -1727,10 +1665,8 @@ fun SettingsScreen(
                         style = OpmaxType.subhead,
                         color = Palette.textPrimary,
                     )
-                    Text(
+                    FinePrint(
                         uiString(R.string.l10n_settings_screen_shows_a_soft_sunrise_day_dusk_2d20b417),
-                        style = OpmaxType.footnote,
-                        color = Palette.textTertiary,
                     )
                 }
                 Switch(
@@ -1763,10 +1699,8 @@ fun SettingsScreen(
                         style = OpmaxType.subhead,
                         color = if (showDayCycleBackground) Palette.textPrimary else Palette.textTertiary,
                     )
-                    Text(
+                    FinePrint(
                         uiString(R.string.l10n_settings_screen_extends_the_sky_behind_the_whole_39bb82cc),
-                        style = OpmaxType.footnote,
-                        color = Palette.textTertiary,
                     )
                 }
                 Switch(
@@ -1798,10 +1732,8 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Transparent cards", style = OpmaxType.subhead, color = Palette.textPrimary)
-                    Text(
+                    FinePrint(
                         "Let the background show through every card. Tune how much just below.",
-                        style = OpmaxType.footnote,
-                        color = Palette.textTertiary,
                     )
                 }
                 Switch(
@@ -1841,10 +1773,8 @@ fun SettingsScreen(
                         color = Palette.accent,
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_how_see_through_the_cards_heart_436105b9),
-                    style = OpmaxType.footnote,
-                    color = Palette.textTertiary,
                 )
                 Slider(
                     // The slider shows TRANSPARENCY (0 = solid, 1 = fully clear); we store the OPACITY.
@@ -1957,7 +1887,7 @@ fun SettingsScreen(
             // bar updates live underneath the sheet - the whole point is seeing it against your own screen.
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(uiString(R.string.l10n_settings_screen_bar_transparency_3f648fbb), style = OpmaxType.subhead, color = Palette.textPrimary)
-                Text(uiString(R.string.l10n_settings_screen_how_see_through_the_bar_is_ddb0c208), style = OpmaxType.footnote, color = Palette.textTertiary)
+                FinePrint(uiString(R.string.l10n_settings_screen_how_see_through_the_bar_is_ddb0c208))
                 Slider(
                     value = BottomBarStyleStore.opacityStep.toFloat(),
                     // Live while dragging, persisted once on release: a drag emits a value per frame, and
@@ -1987,8 +1917,7 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Outlined.Image,
             title = "Background image",
-            blurb = "Optional. Use your own photo behind every tab, in place of the day-cycle sky. " +
-                "Stored only on this phone. Pair it with Transparent cards above to let it show through.",
+            blurb = uiString(R.string.say_background),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2073,12 +2002,14 @@ fun SettingsScreen(
                 )
             }
         }
+        }
 
+        if (page == SettingsPage.STRAP) {
         // --- Strap ---
         SettingsCard(
-            icon = Icons.Filled.Sensors,
-            title = uiString(R.string.l10n_settings_screen_strap_02b88eeb),
-            blurb = "Opmax pairs directly with your WHOOP over Bluetooth: no WHOOP app, no cloud.",
+            icon = null,
+            title = null,
+            blurb = uiString(R.string.say_strap),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
@@ -2143,13 +2074,11 @@ fun SettingsScreen(
                     var nameDraft5 by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(uiString(R.string.l10n_settings_screen_strap_name_350de547), style = OpmaxType.subhead, color = Palette.textPrimary)
-                        Text(
+                        FinePrint(
                             uiString(
                                 if (fiveMgRenameUnlocked) R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341
                                 else R.string.l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c,
                             ),
-                            style = OpmaxType.footnote,
-                            color = Palette.textTertiary,
                         )
                         if (fiveMgRenameUnlocked) {
                             OutlinedTextField(
@@ -2200,10 +2129,8 @@ fun SettingsScreen(
                     var nameDraft by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(uiString(R.string.l10n_settings_screen_strap_name_350de547), style = OpmaxType.subhead, color = Palette.textPrimary)
-                        Text(
+                        FinePrint(
                             uiString(R.string.l10n_settings_screen_rename_your_strap_s_bluetooth_name_6032668b),
-                            style = OpmaxType.footnote,
-                            color = Palette.textTertiary,
                         )
                         OutlinedTextField(
                             value = nameDraft,
@@ -2249,10 +2176,8 @@ fun SettingsScreen(
                             style = OpmaxType.subhead,
                             color = Palette.textPrimary,
                         )
-                        Text(
+                        FinePrint(
                             uiString(R.string.l10n_settings_screen_keeps_streaming_from_your_strap_with_d31b4af9),
-                            style = OpmaxType.footnote,
-                            color = Palette.textTertiary,
                         )
                     }
                     Switch(
@@ -2286,10 +2211,8 @@ fun SettingsScreen(
                             style = OpmaxType.subhead,
                             color = Palette.textPrimary,
                         )
-                        Text(
+                        FinePrint(
                             stringResource(R.string.fast_history_sync_desc),
-                            style = OpmaxType.footnote,
-                            color = Palette.textTertiary,
                         )
                     }
                     Switch(
@@ -2325,10 +2248,8 @@ fun SettingsScreen(
                             style = OpmaxType.subhead,
                             color = Palette.textPrimary,
                         )
-                        Text(
+                        FinePrint(
                             stringResource(R.string.fast_link_phy_desc),
-                            style = OpmaxType.footnote,
-                            color = Palette.textTertiary,
                         )
                     }
                     Switch(
@@ -2415,13 +2336,11 @@ fun SettingsScreen(
                                 // Only the vendor-named variant survives: the row no longer appears on a
                                 // phone that isn't one of these, so the generic "some phones" wording had
                                 // no reachable caller.
-                                Text(
+                                FinePrint(
                                     uiString(
                                         R.string.keep_alive_needed_vendor,
                                         android.os.Build.MANUFACTURER,
                                     ),
-                                    style = OpmaxType.footnote,
-                                    color = Palette.textTertiary,
                                 )
                                 // A SEPARATE, explicit link to the vendor's auto-start screen, which the
                                 // generic whitelist cannot reach. One extra tap by choice — never
@@ -2483,10 +2402,8 @@ fun SettingsScreen(
                             style = OpmaxType.subhead,
                             color = Palette.textPrimary,
                         )
-                        Text(
+                        FinePrint(
                             uiString(R.string.l10n_settings_screen_keeps_the_detailed_beat_to_beat_87b78edd),
-                            style = OpmaxType.footnote,
-                            color = Palette.textTertiary,
                         )
                     }
                     Switch(
@@ -2520,10 +2437,8 @@ fun SettingsScreen(
                                 style = OpmaxType.subhead,
                                 color = Palette.textPrimary,
                             )
-                            Text(
+                            FinePrint(
                                 uiString(R.string.l10n_settings_screen_runs_the_continuous_hrv_stream_only_3fed47c5),
-                                style = OpmaxType.footnote,
-                                color = Palette.textTertiary,
                             )
                         }
                         Switch(
@@ -2576,10 +2491,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_whole_night_is_opmax_s_default_fbfff434),
-                    style = OpmaxType.footnote,
-                    color = Palette.textTertiary,
                 )
 
                 // Diagnostics: export the strap connection log so people can attach it to a bug report.
@@ -2646,31 +2559,31 @@ fun SettingsScreen(
                 }
             }
         }
+        }
 
-        // Lower-frequency sections collapse behind a single default-closed disclosure (S3) so the
-        // screen opens at the everyday handful instead of the full wall of cards. Nothing is removed;
-        // the experimental probes, diagnostics, raw-capture export and Trends report all stay one tap
-        // away. Mirrors the iOS SettingsView "Advanced" disclosure and the Test Centre Advanced group.
-        SettingsDisclosureGroup(
-            title = uiString(R.string.l10n_settings_screen_advanced_4d064726),
-            subtitle = "Experimental probes, diagnostics, raw-sensor export, and the Trends report. Tucked away to keep the everyday screen tidy.",
-            expanded = advancedOpen,
-            onToggle = { advancedOpen = !advancedOpen; SettingsDisclosurePrefs.write(OpmaxPrefs.of(context), advancedOpen) },
-        ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
+        if (page == SettingsPage.ADVANCED) {
+        SettingsRows(
+            SettingsEntry(Icons.Filled.Brightness6, R.string.set_extra_look, R.string.set_extra_look_detail) { page = SettingsPage.EXTRA_LOOK },
+            SettingsEntry(Icons.Filled.BugReport, R.string.nav_test_centre, R.string.set_tests_detail, links.testCentre),
+            SettingsEntry(Icons.Filled.CloudSync, R.string.nav_self_hosted_push, R.string.push_settings_row_detail, links.selfHostedPush),
+        )
+
+        // Learns your usual recovery again. If the first nights were odd (ill, or a new strap), what
+        // counts as usual is off for a couple of weeks. Nothing is deleted.
         SettingsCard(
-            icon = Icons.Filled.CloudSync,
-            title = uiString(R.string.nav_self_hosted_push),
-            blurb = uiString(R.string.push_settings_row_detail),
+            icon = Icons.Filled.Favorite,
+            title = uiString(R.string.home_recovery),
+            blurb = uiString(R.string.set_relearn_detail),
         ) {
             OpmaxButton(
-                text = uiString(R.string.nav_self_hosted_push),
-                leadingIcon = Icons.Filled.CloudSync,
+                text = uiString(R.string.set_relearn),
+                leadingIcon = Icons.Filled.Autorenew,
                 kind = OpmaxButtonKind.Secondary,
                 fullWidth = true,
-                onClick = onOpenSelfHostedPush,
+                onClick = { showRecalibrateConfirm = true },
             )
         }
+
         // --- Experimental · WHOOP 5 / MG --- (hidden when the user is confidently on a 4.0, #22)
         // Developer-only 5/MG controls now live in Test Centre. Keep the implementation below during
         // the compatibility transition, but never render a second copy in everyday Settings.
@@ -2710,10 +2623,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_on_a_5_mg_connection_opmax_4557c8f8),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // --- Broadcast heart rate (turn the strap into a standard BLE HR sensor). (#181) ---
@@ -2747,10 +2658,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_makes_your_whoop_5_0_mg_b26b94c7),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // --- Ask Android to pair — the explicit createBond() experiment. (#1635) ---
@@ -2852,10 +2761,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_opmax_has_always_hoped_that_writing_19967036),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // --- ECG raw-data gate — an opt-in device-config WRITE with a mandatory read-back. (#891) ---
@@ -2889,10 +2796,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_ecg_gate_blurb),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
                 if (ecgRawData) {
                     Text(
@@ -2962,10 +2867,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_whoop_5_mg_straps_hand_a_b8b239e6),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
                 if (deepData) {
                     OpmaxButton(
@@ -2975,12 +2878,10 @@ fun SettingsScreen(
                         enabled = live.encryptedBond && live.worn,
                         onClick = { vm.ble.enableWhoop5DeepData() },
                     )
-                    Text(
+                    FinePrint(
                         if (!live.encryptedBond) "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Opmax first (a live-HR-only link can't carry the unlock)."
                         else if (!live.worn) "Put the strap on first. The deep stream is on-wrist only."
                         else "Wear the strap, tap once, then let it sync and share your strap log.",
-                        style = OpmaxType.caption,
-                        color = Palette.textTertiary,
                     )
                     // #174: the undo. Offered whenever the flags may be set — which is any time the
                     // opt-in has been on, not only right after a send, because the flags persist across
@@ -2993,11 +2894,9 @@ fun SettingsScreen(
                         enabled = live.encryptedBond && r22DisableReport != WhoopBleClient.WAITING_DEVICE_CONFIG_PROBE,
                         onClick = { vm.ble.disableWhoop5DeepData() },
                     )
-                    Text(
+                    FinePrint(
                         if (!live.encryptedBond) uiString(R.string.l10n_settings_screen_r22disable_needs_bond)
                         else uiString(R.string.l10n_settings_screen_r22disable_reason),
-                        style = OpmaxType.caption,
-                        color = Palette.textTertiary,
                     )
                     // Live R22 telemetry (#174): proof of what the strap is doing right now. The threshold
                     // and the number are both driven off the sequence itself — they were hardcoded to 15
@@ -3020,10 +2919,8 @@ fun SettingsScreen(
                             color = Palette.textSecondary,
                         )
                     } else if (live.r22FlagsAccepted >= r22FlagCount) {
-                        Text(
+                        FinePrint(
                             uiString(R.string.l10n_settings_screen_flags_accepted_but_the_enable_sequence_542b2595),
-                            style = OpmaxType.caption,
-                            color = Palette.textTertiary,
                         )
                     }
 
@@ -3060,10 +2957,8 @@ fun SettingsScreen(
                     }
                 }
 
-                Text(
+                FinePrint(
                     uiString(R.string.raw_diag_moved),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
             }
         }
@@ -3074,7 +2969,7 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Filled.Science,
             title = uiString(R.string.l10n_settings_screen_diagnostics_3af2279f),
-            blurb = "A read-only export of the decoded sensor streams Opmax already stores. Works on any strap. Nothing is written to your device, and nothing is uploaded.",
+            blurb = uiString(R.string.say_diagnostics),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // --- Sleep staging (V2) — the DEFAULT engine after the 44-subject benchmark; toggle off to
@@ -3108,10 +3003,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_a_transparent_cardiorespiratory_recipe_that_recovers_eebe00c2),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // --- Motion-aware wake refinement (#364 follow-up) — OFF by default. ---
@@ -3144,10 +3037,8 @@ fun SettingsScreen(
                         },
                     )
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // --- #103/queue-11a: Blood Oxygen strap estimate — OFF by default. ---
@@ -3188,7 +3079,7 @@ fun SettingsScreen(
                         ),
                     )
                 }
-                Text(
+                FinePrint(
                     "Surfaces your strap's nightly SpO₂ estimate in the Blood Oxygen tile when no " +
                         "calibrated percentage is available: a WHOOP 5.0/MG's @82 candidate byte, or an " +
                         "Oura ring's own reading with each sample capped at 100% first (the ring's raw " +
@@ -3197,8 +3088,6 @@ fun SettingsScreen(
                         "opposite on some; the Oura one has only been checked against a few nights so " +
                         "far. Shown as an 'estimate' and never fed into recovery or illness scoring. Off " +
                         "by default.",
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // --- #463: Personal daytime-stress baseline — OFF by default. ---
@@ -3240,8 +3129,6 @@ fun SettingsScreen(
                         "(how your days usually run, Oura-style) instead of the day's own calm hours. The " +
                         "cutoff is tuned from a single-subject reference so far, so it's an alternative lens, " +
                         "not the default. HR-only; never fed into recovery or illness scoring. Off by default.",
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // Diagnostics: dump the decoded per-sample sensor streams (last 24h) to one long-format
@@ -3254,10 +3141,8 @@ fun SettingsScreen(
                     fullWidth = true,
                     onClick = { scope.launch { RawSensorExport.export(context, vm.repo, vm.activeStrapId) } },
                 )
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
 
                 // Haptic clock (#460): buzz the current time on the strap as a sequence of buzzes. No-ops
@@ -3275,30 +3160,24 @@ fun SettingsScreen(
                         vm.ble.buzzTimeNow(is24h = ClockPrefs.uses24Hour(context))
                     },
                 )
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_feel_the_current_time_as_a_8ca41db1),
-                    style = OpmaxType.caption,
-                    color = Palette.textTertiary,
                 )
             }
         }
+        }
 
-        // --- Trends report (#436) — shareable offline PDF over a date range. Self-contained
-        // card (its own OpmaxCard + range picker + CTA), so it drops in without a SettingsSection wrapper.
-        TrendsReportExportSection(vm)
-        } // end Advanced disclosure content Column
-        } // end SettingsDisclosureGroup("Advanced")
-
+        if (page == SettingsPage.HEALTH) {
         // --- Health & wellness (v5 opt-in toggles) ---
         SettingsCard(
-            icon = Icons.Filled.Science,
-            title = uiString(R.string.l10n_settings_screen_health_wellness_93475778),
-            blurb = "Optional, on-device wellness signals. Each is off by default, computed only on this phone from data you already have, and never a medical diagnosis.",
+            icon = null,
+            title = null,
+            blurb = uiString(R.string.say_extras),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_illness_heads_up_97e10035),
-                    detail = "Watches your resting heart rate, HRV and skin temperature for the pattern that often shows up before you feel unwell, and surfaces a gentle heads-up. An observation about your own numbers, not a diagnosis.",
+                    detail = uiString(R.string.say_illness),
                     checked = illnessWatch,
                     onCheckedChange = {
                         illnessWatch = it
@@ -3318,7 +3197,7 @@ fun SettingsScreen(
                     // Twin of the iOS Automations "Show cycle awareness" toggle.
                     SettingsToggleRow(
                         title = uiString(R.string.l10n_settings_screen_show_cycle_awareness_59709019),
-                        detail = "Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time.",
+                        detail = uiString(R.string.say_cycle_show),
                         checked = !cycleHidden,
                         onCheckedChange = { show ->
                             cycleHidden = !show
@@ -3330,7 +3209,7 @@ fun SettingsScreen(
                     if (!cycleHidden) {
                         SettingsToggleRow(
                             title = uiString(R.string.l10n_settings_screen_cycle_awareness_ffb94783),
-                            detail = "Reads a coarse menstrual-cycle phase from your nightly skin-temperature shift, on this device only. Awareness only: not contraception, not a fertility predictor, not a medical service.",
+                            detail = uiString(R.string.say_cycle),
                             checked = cycleTracking,
                             onCheckedChange = {
                                 cycleTracking = it
@@ -3342,7 +3221,7 @@ fun SettingsScreen(
                 }
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_hydration_tracking_579a2b32),
-                    detail = "Adds a simple fluid log with a daily goal that adjusts to your effort. Tap to add a sip, cup or bottle and watch a progress ring fill. On this phone only. Nothing is synced.",
+                    detail = uiString(R.string.say_water),
                     checked = hydrationTracking,
                     onCheckedChange = {
                         hydrationTracking = it
@@ -3352,7 +3231,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_auto_detect_workouts_bed4cf2a),
-                    detail = "After a sync, Opmax looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.",
+                    detail = uiString(R.string.say_find_workouts),
                     checked = autoDetectWorkouts,
                     onCheckedChange = {
                         autoDetectWorkouts = it
@@ -3366,13 +3245,13 @@ fun SettingsScreen(
                     checked = journalReminder,
                     onCheckedChange = {
                         journalReminder = it
-                        OpmaxPrefs.setJournalReminderEnabled(context, it)
+                        DiaryStore.setOnToday(context, it)
                     },
                 )
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_keep_screen_on_during_a_workout_42d27284),
-                    detail = "Holds the screen awake while you're recording a workout, so your live heart rate stays visible without the phone dimming. Only applies during a recording. The screen sleeps normally the rest of the time. Leaving it on does use a bit more battery, and means your unlocked screen stays visible for the whole workout, so flip it off if that's a concern.",
+                    detail = uiString(R.string.say_screen_on),
                     checked = workoutKeepScreenOn,
                     onCheckedChange = {
                         workoutKeepScreenOn = it
@@ -3384,7 +3263,7 @@ fun SettingsScreen(
                 // gates the Today entry so anyone can wave the beta away here with one flip.
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_live_sessions_beta_2ca3a97f),
-                    detail = "Silence-first strap coaching during workouts.",
+                    detail = uiString(R.string.say_live),
                     checked = liveSessionsBeta,
                     onCheckedChange = {
                         liveSessionsBeta = it
@@ -3394,7 +3273,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_stress_check_ins_haptic_bf2746ba),
-                    detail = "Lets Opmax notice a fresh HRV dip while you're still and offer a minute to breathe. \"Stress\" here is an autonomic proxy from your own baseline, never a diagnosis. The strap gives one light confirming buzz; no push notification.",
+                    detail = uiString(R.string.say_stress),
                     checked = stressCheckIn,
                     onCheckedChange = {
                         stressCheckIn = it
@@ -3406,7 +3285,7 @@ fun SettingsScreen(
                 if (stressCheckIn) {
                     SettingsToggleRow(
                         title = uiString(R.string.l10n_settings_screen_offer_a_breath_automatically_6c709dee),
-                        detail = "When a dip is detected, surface the check-in card on its own (rate-limited, quiet-hours aware). Off keeps it manual.",
+                        detail = uiString(R.string.say_breath),
                         checked = stressAutoNudge,
                         onCheckedChange = {
                             stressAutoNudge = it
@@ -3417,7 +3296,7 @@ fun SettingsScreen(
                 SettingsRowDivider()
                 SettingsToggleRow(
                     title = uiString(R.string.l10n_settings_screen_rhythm_experimental_12d357da),
-                    detail = "An experimental picture of your beat-to-beat timing: a Poincaré scatter and plain regularity stats from quiet resting windows. Not an ECG and not a diagnosis; you'll read a short disclaimer and accept before it turns on.",
+                    detail = uiString(R.string.say_rhythm),
                     checked = rhythmEnabled,
                     onCheckedChange = {
                         // Enabling here just un-gates the experimental item; the screen itself still shows
@@ -3433,55 +3312,6 @@ fun SettingsScreen(
                 )
             }
         }
-
-        // --- Test Centre (the diagnostic home, #507/#509) ---
-        // A nav row into the Test Centre: the single home for the diagnostic, log and test controls (spec
-        // section 7). The strap log, recalibrate, scheduled export and experimental toggles also live there
-        // on the same bindings, so this is a faster door to the full set without growing this screen.
-        SettingsCard(
-            icon = Icons.Filled.BugReport,
-            title = uiString(R.string.l10n_settings_screen_test_centre_37b36828),
-            blurb = "Turn on a test for the thing that's wrong, wear the strap, then tap Report. Your strap log, recalibrate, scheduled export and experimental probes all live here too.",
-        ) {
-            OpmaxButton(
-                text = uiString(R.string.l10n_settings_screen_open_test_centre_a7fbe4e9),
-                leadingIcon = Icons.Filled.BugReport,
-                kind = OpmaxButtonKind.Secondary,
-                fullWidth = true,
-                onClick = onOpenTestCentre,
-            )
-        }
-
-        // --- Charge (Recovery) advanced ---
-        // A manual reset for the personal Charge baseline. If a bad first week poisons it — worn while
-        // sick, or the first few nights read high (a common cold-start artefact) — the baseline anchors
-        // off and holds your Charge wrong for a couple of weeks while the rolling average catches up.
-        // Recalibrate re-learns it from tonight onward. Writes now-seconds to BOTH noop.hrvBaselineEpoch
-        // and noop.recoveryBaselineEpoch (so HRV plus resting HR / respiration / skin temp re-anchor);
-        // foldHistory drops every night before that epoch and re-seeds. Mirrors the iOS/Mac button.
-        SettingsCard(
-            icon = Icons.Filled.Favorite,
-            title = uiString(R.string.l10n_settings_screen_charge_d4e1aee4),
-            blurb = "Charge is Opmax's daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.",
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(uiString(R.string.l10n_settings_screen_recalibrate_charge_baseline_52a05a26), style = OpmaxType.subhead, color = Palette.textPrimary)
-                    Text(
-                        uiString(R.string.l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0),
-                        style = OpmaxType.footnote,
-                        color = Palette.textTertiary,
-                    )
-                }
-                OpmaxButton(
-                    text = uiString(R.string.l10n_settings_screen_recalibrate_charge_baseline_52a05a26),
-                    leadingIcon = Icons.Filled.Autorenew,
-                    kind = OpmaxButtonKind.Secondary,
-                    fullWidth = true,
-                    modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_settings_screen_recalibrate_charge_baseline_52a05a26) },
-                    onClick = { showRecalibrateConfirm = true },
-                )
-            }
         }
 
         backupFailure?.let { failure ->
@@ -3577,10 +3407,10 @@ fun SettingsScreen(
             AlertDialog(
                 onDismissRequest = { showRecalibrateConfirm = false },
                 containerColor = Palette.surfaceOverlay,
-                title = { Text(uiString(R.string.l10n_settings_screen_recalibrate_your_charge_baseline_018e3846), style = OpmaxType.title2, color = Palette.textPrimary) },
+                title = { Text(uiString(R.string.set_relearn), style = OpmaxType.title2, color = Palette.textPrimary) },
                 text = {
                     Text(
-                        uiString(R.string.l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d),
+                        uiString(R.string.set_relearn_detail),
                         style = OpmaxType.subhead,
                         color = Palette.textSecondary,
                     )
@@ -3605,11 +3435,11 @@ fun SettingsScreen(
                             vm.syncNow()
                             Toast.makeText(
                                 context,
-                                "Charge baseline reset. Opmax will re-learn it from tonight. Your history stays, and it takes a few nights to settle.",
+                                uiString(R.string.set_relearn_done),
                                 Toast.LENGTH_LONG,
                             ).show()
                         },
-                    ) { Text(uiString(R.string.l10n_settings_screen_recalibrate_aaa989ea), style = OpmaxType.body, color = Palette.accent) }
+                    ) { Text(uiString(R.string.set_relearn_yes), style = OpmaxType.body, color = Palette.accent) }
                 },
                 dismissButton = {
                     TextButton(onClick = { showRecalibrateConfirm = false }) {
@@ -3619,24 +3449,19 @@ fun SettingsScreen(
             )
         }
 
+        if (page == SettingsPage.DATA) {
         SettingsCard(
             icon = Icons.Filled.Storage,
             title = uiString(R.string.l10n_settings_screen_backup_restore_a1616284),
-            blurb = "Move all your Opmax data to another phone. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces this phone's data with a backup.",
+            blurb = uiString(R.string.say_backup),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                // Three equal-width buttons share the row (each takes a third via weight) — mirrors the
-                // iOS Backup card's three fullWidth OpmaxButtonStyle buttons. The busy spinner sits BELOW
-                // the row (not inside it) so it never steals a button's share of the width.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OpmaxButton(
-                        text = uiString(R.string.l10n_settings_screen_export_0a116345),
+                        text = uiString(R.string.backup_save),
                         kind = OpmaxButtonKind.Primary,
                         enabled = !backupBusy,
-                        modifier = Modifier.weight(1f),
+                        fullWidth = true,
                         onClick = {
                             backupBusy = true
                             exportLauncher.launch("opmax-backup-${java.time.LocalDate.now()}.opmaxbak")
@@ -3644,10 +3469,10 @@ fun SettingsScreen(
                     )
 
                     OpmaxButton(
-                        text = uiString(R.string.l10n_settings_screen_import_4834caf8),
+                        text = uiString(R.string.backup_open),
                         kind = OpmaxButtonKind.Secondary,
                         enabled = !backupBusy,
-                        modifier = Modifier.weight(1f),
+                        fullWidth = true,
                         onClick = {
                             backupBusy = true
                             importLauncher.launch(arrayOf("*/*"))
@@ -3655,10 +3480,10 @@ fun SettingsScreen(
                     )
 
                     OpmaxButton(
-                        text = uiString(R.string.l10n_settings_screen_export_csv_6bce63a3),
+                        text = uiString(R.string.backup_csv),
                         kind = OpmaxButtonKind.Secondary,
                         enabled = !backupBusy,
-                        modifier = Modifier.weight(1f),
+                        fullWidth = true,
                         onClick = {
                             backupBusy = true
                             csvExportLauncher.launch("opmax-export-${java.time.LocalDate.now()}.zip")
@@ -3670,11 +3495,7 @@ fun SettingsScreen(
                     OpmaxBusyRow()
                 }
 
-                SettingsNoteRow(
-                    icon = Icons.Filled.Info,
-                    iconTint = Palette.textTertiary,
-                    text = uiString(R.string.l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae),
-                )
+                FinePrint(uiString(R.string.backup_note))
 
                 // #644: .opmaxbak is a plain ZIP, not an encrypted container — anyone who gets the file
                 // can open it in any archive tool. Surface that plainly, right next to the Export
@@ -3708,22 +3529,28 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Filled.CloudSync,
             title = uiString(R.string.l10n_settings_screen_automatic_backups_8a772f3c),
-            blurb = "Have Opmax save a dated backup to a folder every day (around 1am) and keep the last several - so if data ever corrupts, restore the newest. Point the folder at Drive/Dropbox for off-device copies. Off until you switch it on.",
+            blurb = uiString(R.string.say_auto_backup),
         ) {
             OpmaxButton(
                 text = uiString(R.string.l10n_settings_screen_set_up_automatic_backups_00b4780c),
                 leadingIcon = Icons.Filled.CloudSync,
                 kind = OpmaxButtonKind.Primary,
                 fullWidth = true,
-                onClick = onOpenBackupSync,
+                onClick = links.backupSync,
             )
         }
 
+        // --- Trends report (#436) — shareable offline PDF over a date range. Self-contained
+        // card (its own OpmaxCard + range picker + CTA), so it drops in without a SettingsSection wrapper.
+        TrendsReportExportSection(vm)
+        }
+
+        if (page == SettingsPage.ABOUT) {
         // --- About ---
         SettingsCard(
-            icon = Icons.Filled.Info,
-            title = uiString(R.string.l10n_settings_screen_about_6b21fb79),
-            blurb = "Opmax: all your data, none of the cloud.",
+            icon = null,
+            title = null,
+            blurb = uiString(R.string.say_about),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
@@ -3759,10 +3586,8 @@ fun SettingsScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(uiString(R.string.l10n_settings_screen_project_home_source_994627c1), style = OpmaxType.body, color = Palette.textPrimary)
-                        Text(
+                        FinePrint(
                             uiString(R.string.l10n_settings_screen_github_code_releases_issues_and_the_50b41e25),
-                            style = OpmaxType.caption,
-                            color = Palette.textTertiary,
                         )
                     }
                 }
@@ -3837,10 +3662,8 @@ fun SettingsScreen(
                                 style = OpmaxType.subhead,
                                 color = Palette.textPrimary,
                             )
-                            Text(
+                            FinePrint(
                                 uiString(R.string.l10n_settings_screen_once_a_day_opmax_asks_github_5683aad3),
-                                style = OpmaxType.footnote,
-                                color = Palette.textTertiary,
                             )
                         }
                         Switch(
@@ -3897,9 +3720,8 @@ fun SettingsScreen(
                         }
                     }
 
-                    Text(
+                    FinePrint(
                         uiString(R.string.l10n_settings_screen_checks_github_for_the_latest_version_c10a81e2),
-                        style = OpmaxType.footnote, color = Palette.textTertiary,
                     )
                 }
 
@@ -3921,7 +3743,7 @@ fun SettingsScreen(
                         .clickable(
                             interactionSource = whatsNewInteraction,
                             indication = null,
-                        ) { showWhatsNew = true }
+                        ) { links.whatsNew() }
                         .padding(horizontal = 14.dp, vertical = 12.dp)
                         .semantics { contentDescription = uiString(R.string.l10n_settings_screen_what_s_new_in_opmax_appchangelog_d26fb453, AppChangelog.CURRENT_VERSION) },
                 ) {
@@ -4061,10 +3883,8 @@ fun SettingsScreen(
                     SettingsAttributionRow(repo = "my-whoop", note = "WHOOP 4.0 protocol")
                     SettingsAttributionRow(repo = "goose", note = "WHOOP 5.0 protocol")
                 }
-                Text(
+                FinePrint(
                     uiString(R.string.l10n_settings_screen_open_source_ble_reverse_engineering_work_40062271),
-                    style = OpmaxType.footnote,
-                    color = Palette.textTertiary,
                 )
 
                 SettingsRowDivider()
@@ -4108,18 +3928,6 @@ fun SettingsScreen(
                 }
             }
         }
-
-        // What's new sheet, opened from the About row above. Full-screen Dialog so it
-        // covers the whole screen like the macOS .sheet; closing just hides it.
-        if (showWhatsNew) {
-            Dialog(
-                onDismissRequest = { showWhatsNew = false },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
-            ) {
-                Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-                    WhatsNewSheet(onClose = { showWhatsNew = false })
-                }
-            }
         }
 
         // Scoring guide sheet, opened from the About row above. Same full-screen Dialog idiom.
@@ -4157,7 +3965,7 @@ fun SettingsScreen(
                 }
             }
         }
-    }
+    } }
 }
 
 /** sRGB [Color] for an HSV triple, via the framework converter (Material3 ships no HSV colour helper). */

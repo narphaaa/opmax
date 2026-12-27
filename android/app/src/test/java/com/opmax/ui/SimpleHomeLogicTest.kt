@@ -87,7 +87,8 @@ class SimpleHomeLogicTest {
         assertEquals(0.5f, half.progress, 0.001f)
         val over = activityRead(90.0, 80.0) as ActivityRead.Goal
         assertTrue(over.met)
-        assertEquals(100, over.percent)
+        // The same number History and the week show for the day, so never cut off at 100.
+        assertEquals(135, over.percent)
     }
 
     // The sentence at the top

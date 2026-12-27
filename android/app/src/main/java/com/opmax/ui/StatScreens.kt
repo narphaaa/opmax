@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -46,9 +45,12 @@ import kotlinx.coroutines.withContext
 // The pages behind the cards on Today and Body: one stat, last night, and the heart. Each is a number and a
 // picture first. The older, fuller page is one tap further for anyone who wants it.
 
+/** Where a stat page can send you. */
+class StatLinks(val sleep: () -> Unit, val metric: (String) -> Unit, val helps: () -> Unit, val more: () -> Unit)
+
 /** One stat: the number now, where it sits against normal, and how it has moved. */
 @Composable
-fun StatScreen(viewModel: AppViewModel, key: String, onMore: () -> Unit) {
+fun StatScreen(viewModel: AppViewModel, key: String, links: StatLinks) {
     val context = LocalContext.current
     val c = LookStore.colors
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
@@ -121,6 +123,13 @@ fun StatScreen(viewModel: AppViewModel, key: String, onMore: () -> Unit) {
             val weekly = fitness == FitnessStat.VO2_MAX || fitness == FitnessStat.FITNESS_AGE
             val adding = fitness == FitnessStat.STEPS || fitness == FitnessStat.CALORIES
             if (key == HERO_CHARGE_METRIC_KEY) {
+                val baselines by viewModel.chargeBaselines.collectAsStateWithLifecycle()
+                val recovery = row?.recovery
+                val reasons = remember(baselines, row) { topReasons(recoveryChargeDrivers(baselines, row)) }
+                if (recovery != null) Reasons(recovery, reasons, links.sleep, links.metric)
+                HomeCard(onClick = links.helps) {
+                    HomeRow(stringResource(R.string.helps_title), leading = { RowIcon(Icons.Rounded.Lightbulb) }, trailing = { OpenBadge() })
+                }
                 Over { RecoveryHistory(days, it) }
             } else if (loaded.readings.isNotEmpty()) {
                 val points = remember(loaded) { loaded.readings.map { ChartPoint(it.day, it.value) } }
@@ -144,7 +153,7 @@ fun StatScreen(viewModel: AppViewModel, key: String, onMore: () -> Unit) {
                 }
             }
         }
-        More(onMore)
+        More(links.more)
     }
 }
 

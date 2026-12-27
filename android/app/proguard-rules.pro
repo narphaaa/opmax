@@ -1,28 +1,30 @@
-# Opmax — R8 / ProGuard rules.
+# Opmax: R8 rules.
 #
-# The app is offline and reflection-light. Room generates its own keep rules, and
-# Compose ships consumer rules, so this file is mostly empty by design. Add keeps
-# here only if a release build strips something the BLE/protocol layer needs at runtime.
-#
-# NOTE: release currently ships UNMINIFIED (build.gradle.kts) because R8 crashed it at
-# runtime even with broad keeps — so these rules are dormant until minify is re-enabled.
+# R8 only removes code it can see is never used. Anything looked up by name at runtime has to be listed
+# here. Most libraries bring their own list (Room, WorkManager, Glance, Health Connect, Compose).
 
-# Keep Room-generated database implementation classes (Room embeds its own rules too,
-# but this is an explicit safety net for the *_Impl classes it generates).
--keep class com.opmax.data.** { *; }
+# The source is public, so hiding names gains nothing. Keeping them means crash reports are readable, and
+# the worker names WorkManager has saved on the phone still match after an update.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
 
-# Protocol enums are matched by Int rawValue via fromRaw(...); keep their members so a
-# future reflective/serialized path can't be broken by minification. They are small.
--keep class com.opmax.protocol.** { *; }
+# Built by name.
+-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * extends androidx.lifecycle.ViewModel { <init>(...); }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
 
-# Tink (pulled in by androidx.security:security-crypto for the encrypted AI-key store)
-# references errorprone annotations that aren't on the runtime classpath. They're
-# compile-time only and safe to ignore under R8.
+# The lifecycle library finds this one Compose function by name. Without it the app closes on its first screen
+# with "CompositionLocal LocalLifecycleOwner not present".
+-keep class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {
+    public static androidx.compose.runtime.ProvidableCompositionLocal getLocalLifecycleOwner();
+}
+
+# Tink (the encrypted store for ring keys and the push token) reads its message fields by name.
+-keepclassmembers class * extends com.google.crypto.tink.shaded.protobuf.GeneratedMessageLite { <fields>; }
+
+# Only used while Tink itself is being compiled.
 -dontwarn com.google.errorprone.annotations.CanIgnoreReturnValue
 -dontwarn com.google.errorprone.annotations.CheckReturnValue
 -dontwarn com.google.errorprone.annotations.Immutable
 -dontwarn com.google.errorprone.annotations.RestrictedApi
-
-# Preserve line numbers for readable stack traces, then hide the original source file name.
--keepattributes SourceFile,LineNumberTable
--renamesourcefileattribute SourceFile

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.5 · Opmax gets to know you
+
+- What helps you: tap what you did yesterday and see which things lift your recovery and which hurt it.
+- Today changes with the day. In the evening it says when to be asleep by.
+- Last week on one page, every Monday, with one thing to try. You can share it.
+- New home screen widgets that follow your theme.
+- Settings is one short list instead of a long scroll.
+- Setup, Today and Body are now translated into every language the app has.
+- Starts faster, scrolls smoother and is a much smaller download.
+- Fixed: the permission screen no longer flashes up every time the app opens.
+- Fixed: Today and your week now agree when you pass your activity goal.
+
 ## 1.0.4 · Charts that explain themselves
 
 - New Workouts and History pages.

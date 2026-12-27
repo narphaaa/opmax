@@ -29,9 +29,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -43,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -50,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -60,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -91,19 +97,36 @@ internal object HomeType {
 
 private val CardShape = RoundedCornerShape(28.dp)
 
-/** A scrolling page. Leaves room for the tab bar at the bottom. */
+/** A scrolling page. Leaves room for the tab bar at the bottom. With [onRefresh], pulling it down syncs. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HomePage(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(LookStore.colors.bg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp)
-            .padding(top = 14.dp, bottom = 24.dp + BottomBarStyleStore.barHeightForContent()),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        content = content,
-    )
+internal fun HomePage(onRefresh: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val c = LookStore.colors
+    val page: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier
+                .fillMaxSize()
+                .background(c.bg)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp)
+                .padding(top = 14.dp, bottom = 24.dp + BottomBarStyleStore.barHeightForContent()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
+    }
+    if (onRefresh == null) return page(Modifier)
+    val pull = rememberPullToRefreshState()
+    LaunchedEffect(pull.isRefreshing) {
+        if (!pull.isRefreshing) return@LaunchedEffect
+        onRefresh()
+        // How far along a sync is can't be known, and the line under the picture says it is running.
+        delay(900)
+        pull.endRefresh()
+    }
+    Box(Modifier.nestedScroll(pull.nestedScrollConnection).clipToBounds()) {
+        page(Modifier)
+        PullToRefreshContainer(pull, Modifier.align(Alignment.TopCenter), containerColor = c.card, contentColor = c.ink)
+    }
 }
 
 @Composable
@@ -314,12 +337,32 @@ internal fun GoalBand(
             .padding(horizontal = 18.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        CardHead(icon, title, opens = onClick != null, colors.ink) { if (done) TickBadge() }
+        CardHead(icon, title, opens = onClick != null, colors.ink)
         Column(Modifier.padding(top = 10.dp)) {
-            Text(value, style = HomeType.title(if (big) 54 else 30).copy(lineHeight = 1.1.em), color = colors.ink)
+            // The tick sits by the number, where there is always room. Up by the title it cut the title in two.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(value, style = HomeType.title(if (big) 54 else 30).copy(lineHeight = 1.1.em), color = colors.ink)
+                if (done) TickBadge(if (big) 32.dp else 24.dp)
+            }
             Text(detail, style = HomeType.small, color = colors.ink)
         }
     }
+}
+
+/** One line that gets a little smaller instead of breaking a word in half. Some languages have long names for things. */
+@Composable
+internal fun OneLine(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    var shrink by remember(text, style) { mutableStateOf(1f) }
+    Text(
+        text,
+        style = style.copy(fontSize = style.fontSize * shrink),
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (it.hasVisualOverflow && shrink > 0.65f) shrink *= 0.94f },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -372,6 +415,30 @@ internal fun Sunrise(recovery: Double?, roughness: Float, modifier: Modifier = M
         drawPath(hill(w, h, horizon + h * 0.13f, swing * 0.8f, seed + 4, bumps), c.card)
     }
 }
+
+/** The evening picture: the same hills after dark, in the theme's own night colours. */
+@Composable
+internal fun NightSky(modifier: Modifier = Modifier, height: Dp = 150.dp) {
+    val night = LookStore.look.dark
+    val card = LookStore.colors.card
+    Canvas(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
+        val w = size.width
+        val h = size.height
+        val horizon = h * 0.72f
+        val radius = h * 0.17f
+        drawRect(night.sleep)
+        NIGHT_STARS.forEachIndexed { i, (x, y) -> drawCircle(night.dim, (if (i % 3 == 0) 2f else 1.3f).dp.toPx(), Offset(w * x, h * y)) }
+        val moon = Offset(w * 0.66f, h * 0.32f)
+        drawCircle(night.ink, radius, moon)
+        drawCircle(night.sleep, radius * 0.86f, moon + Offset(radius * 0.52f, -radius * 0.22f))
+        drawPath(hill(w, h, horizon, h * 0.055f, 3, 5), night.hill)
+        drawPath(hill(w, h, horizon + h * 0.13f, h * 0.045f, 7, 5), card)
+    }
+}
+
+private val NIGHT_STARS = listOf(
+    0.08f to 0.22f, 0.16f to 0.46f, 0.24f to 0.14f, 0.33f to 0.36f, 0.42f to 0.18f, 0.49f to 0.44f, 0.55f to 0.1f, 0.8f to 0.16f, 0.86f to 0.42f, 0.94f to 0.24f,
+)
 
 /** A smooth line of bumps from edge to edge, closed along the bottom. The same [seed] always gives the same hill. */
 private fun hill(w: Float, h: Float, base: Float, swing: Float, seed: Int, bumps: Int) = Path().apply {

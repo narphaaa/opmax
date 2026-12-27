@@ -490,19 +490,7 @@
     ],
     [
       "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
-      "Let the background show through every card. Tune how much just below."
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
       "Manual override"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
-      "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Opmax first (a live-HR-only link can't carry the unlock)."
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
-      "Put the strap on first. The deep stream is on-wrist only."
     ],
     [
       "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
@@ -550,19 +538,11 @@
     ],
     [
       "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
-      "Surfaces your strap's nightly SpO₂ estimate in the Blood Oxygen tile when no "
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
       "Tile"
     ],
     [
       "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
       "Transparent cards"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/SettingsScreen.kt",
-      "Wear the strap, tap once, then let it sync and share your strap log."
     ],
     [
       "android/app/src/main/java/com/opmax/ui/SkinTempCardsScreen.kt",
@@ -795,42 +775,6 @@
     [
       "android/app/src/main/java/com/opmax/ui/WorkoutsScreen.kt",
       "strain (0-21)"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxCompactGlanceWidget.kt",
-      "$it%"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxCompactGlanceWidget.kt",
-      "Connected"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxCompactGlanceWidget.kt",
-      "Open Opmax to connect"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxCompactGlanceWidget.kt",
-      "♥ $it"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxGlanceWidget.kt",
-      "$it%"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxGlanceWidget.kt",
-      "Connected"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxGlanceWidget.kt",
-      "Open Opmax to connect"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxGlanceWidget.kt",
-      "♥ $it"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/widget/OpmaxGlanceWidget.kt",
-      "⚡ $it%"
     ]
   ],
   "ios": [

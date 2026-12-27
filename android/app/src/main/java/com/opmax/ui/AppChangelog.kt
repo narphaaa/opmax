@@ -2,29 +2,12 @@ package com.opmax.ui
 
 import androidx.annotation.StringRes
 import com.opmax.R
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.ui.graphics.vector.ImageVector
 
-// MARK: - AppChangelog (ported byte-for-byte from Strand/System/AppChangelog.swift)
-//
-// Single source of truth for the in-app "What's New" sheet and the expectation-setting
-// copy used in onboarding. Mirrored from the macOS `AppChangelog` enum so every surface
-// — macOS, Android, the repo CHANGELOG.md — tells the exact same story.
-//
-// Icon mapping (SF Symbol → Material, all verified to resolve in material-icons-extended):
-//   flask           → Icons.Outlined.Science        (independent / experimental)
-//   checkmark.seal  → Icons.Outlined.VerifiedUser   (the supported path)
-//   hourglass       → Icons.Outlined.HourglassEmpty (scores build over time)
-//   lock.shield     → Icons.Outlined.Shield         (everything stays on-device)
-
+/** What's New, the same words as the iPhone app and CHANGELOG.md. Written by Tools/appchangelog-gen.py. */
 object AppChangelog {
 
     /** Bump with `versionName`; a test checks they match. What's New opens once for each new one. */
-    const val CURRENT_VERSION = "1.0.4"
+    const val CURRENT_VERSION = "1.0.5"
 
     data class Release(
         val version: String,
@@ -37,6 +20,20 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "1.0.5",
+            titleRes = R.string.l10n_app_changelog_opmax_gets_to_know_you_7c28bce5,
+            date = "December 2026",
+            items = listOf(
+                "What helps you: Tap what you did yesterday. See what lifts your recovery and what hurts it.",
+                "A Today that changes: In the evening it says when to be asleep by.",
+                "Last week on one page: Every Monday, ready to share.",
+                "New widgets: On your home screen, in your theme.",
+                "Short Settings: One list, each thing on its own page.",
+                "Your language: Setup, Today and Body in all nine.",
+                "Faster: Opens quicker, scrolls smoother, and less than half the download.",
+            ),
+        ),
         Release(
             version = "1.0.4",
             titleRes = R.string.l10n_app_changelog_charts_that_explain_themselves_e64cebc9,
@@ -89,39 +86,6 @@ object AppChangelog {
                 "It tells you when another app is using your strap, before the two split your nights between them.",
                 "Coming from another app? Export a backup there and import it here. Everything comes with you.",
             ),
-        ),
-    )
-
-    /**
-     * Expectation-setting points shown during onboarding and at the top of "What's New". This is the
-     * “what is this and what should I expect” story, so people don't have to go read GitHub.
-     */
-    data class Expectation(
-        val icon: ImageVector,
-        val title: String,
-        val body: String,
-    )
-
-    val expectations: List<Expectation> get() = listOf(
-        Expectation(
-            icon = Icons.Outlined.Science,
-            title = uiString(R.string.l10n_app_changelog_independent_and_experimental_f9b65317),
-            body = uiString(R.string.onboarding_expectation_independent_body),
-        ),
-        Expectation(
-            icon = Icons.Outlined.VerifiedUser,
-            title = uiString(R.string.l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d),
-            body = uiString(R.string.onboarding_expectation_whoop_support_body),
-        ),
-        Expectation(
-            icon = Icons.Outlined.HourglassEmpty,
-            title = uiString(R.string.l10n_app_changelog_your_scores_build_over_a_few_41388c54),
-            body = uiString(R.string.onboarding_expectation_scores_body),
-        ),
-        Expectation(
-            icon = Icons.Outlined.Shield,
-            title = uiString(R.string.l10n_app_changelog_everything_stays_on_your_device_575125e9),
-            body = uiString(R.string.onboarding_expectation_local_body),
         ),
     )
 }

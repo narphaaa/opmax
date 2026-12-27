@@ -9,27 +9,42 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.opmax.R
+import com.opmax.data.DailyMetric
+import com.opmax.ui.ActivityRead
+import com.opmax.ui.HomeGoal
+import com.opmax.ui.HomeLine
 import com.opmax.ui.OpmaxPrefs
 import com.opmax.ui.appLaunchIntent
-import kotlin.math.roundToInt
+import com.opmax.ui.homeDuration
+import com.opmax.ui.homeLine
+import com.opmax.ui.lastMonday
+import com.opmax.ui.lineText
+import com.opmax.ui.percentText
+import com.opmax.ui.recap
+import com.opmax.ui.recoveryRead
+import com.opmax.ui.sleepRead
+import com.opmax.ui.uiString
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
 
 // MARK: - Scheduled report notifications (#517)
 //
 // Two opt-in, default-OFF system notifications, no AI involved:
-//   1. A MORNING RECAP (Charge + Rest) once a fresh night has been processed.
-//   2. A POST-WORKOUT SUMMARY (Effort + duration + avg HR) when a newly synced workout is first seen.
+//   1. A MORNING MESSAGE (sleep, recovery and what to do about it) once a fresh night has been processed.
+//   2. A POST-WORKOUT SUMMARY (time, effort and heart rate) when a newly synced workout is first seen.
 //
 // Neither is alarm-precise: Opmax reads the strap over BLE and scores on a ~15-minute analytics pass, so a
-// report lands when the next sync + pass completes — NOT the instant you wake or finish a session. The copy
-// is honest about that timing ("after your strap synced"). Everything is on-device.
+// report lands when the next sync + pass completes — NOT the instant you wake or finish a session.
+// Everything is on-device.
 //
-// The pure [ScheduledReportPolicy] + the copy builders are JVM-testable (the CallAlertPolicy idiom); the
+// The pure [ScheduledReportPolicy] and [morningMessage] are JVM-testable (the CallAlertPolicy idiom); the
 // notifier wires them to a real channel + the persisted dedupe markers in OpmaxPrefs. Call sites:
 //   - morning recap: the AppViewModel days collector, when a new local-day row with a banked night appears.
 //   - post-workout: after loadWorkouts(), when the newest workout start-ts is newer than the last fired.
 // Both gates survive process death, so the app-open and (future) background call sites can't double-post.
 
-/** Pure, JVM-testable policy + copy for the scheduled reports — no Android types, so the logic is pinned
+/** Pure, JVM-testable policy for the scheduled reports — no Android types, so the logic is pinned
  *  by ScheduledReportPolicyTest independently of the notification plumbing. */
 object ScheduledReportPolicy {
 
@@ -85,48 +100,6 @@ object ScheduledReportPolicy {
         newestWorkoutTs: Long?,
         lastWorkoutTs: Long,
     ): Boolean = enabled && newestWorkoutTs != null && newestWorkoutTs > lastWorkoutTs
-
-    /** Title + body for the morning recap. Charge and Rest are each optional (a night can produce one
-     *  without the other); absent ones are simply omitted — never shown as 0 or a guess. Returns null when
-     *  neither is present (the caller shouldn't have been asked to build copy, but stay honest). */
-    fun morningCopy(chargePct: Int?, restPct: Int?): Pair<String, String>? {
-        val parts = ArrayList<String>(2)
-        chargePct?.let { parts.add("Charge $it") }
-        restPct?.let { parts.add("Rest $it") }
-        if (parts.isEmpty()) return null
-        val title = "Good morning: last night's recap"
-        val body = parts.joinToString(" · ") +
-            ". Recovery from your strap, scored after it synced this morning."
-        return title to body
-    }
-
-    /** Title + body for the post-workout summary. [effortDisplay] is already formatted on the user's
-     *  chosen scale ("0–100" or "0–21"); [durationLabel] is e.g. "42 min". avgHr is optional — a session
-     *  with no usable HR omits it rather than inventing one. */
-    fun workoutCopy(
-        sportLabel: String,
-        effortDisplay: String,
-        effortMaxLabel: String,
-        durationLabel: String,
-        avgHr: Int?,
-    ): Pair<String, String> {
-        val title = "Workout logged: $sportLabel"
-        val pieces = ArrayList<String>(3)
-        pieces.add("Effort $effortDisplay/$effortMaxLabel")
-        pieces.add(durationLabel)
-        avgHr?.let { pieces.add("avg $it bpm") }
-        val body = pieces.joinToString(" · ") + ". Summarised after your strap synced."
-        return title to body
-    }
-
-    /** "42 min" / "1 h 8 min" from a whole-minute duration; clamps a 0/negative span to "under a minute"
-     *  so a mis-timed session never reads as "0 min". */
-    fun durationLabel(minutes: Int): String = when {
-        minutes <= 0 -> "under a minute"
-        minutes < 60 -> "$minutes min"
-        minutes % 60 == 0 -> "${minutes / 60} h"
-        else -> "${minutes / 60} h ${minutes % 60} min"
-    }
 }
 
 object ScheduledReportNotifier {
@@ -137,18 +110,17 @@ object ScheduledReportNotifier {
     private const val WORKOUT_NOTIF_ID = 4209
 
     /**
-     * Post the morning recap if enabled and not already posted today. [chargePct]/[restPct] are the
-     * just-computed Charge/Rest for the night (either may be null). No-op on every path that fails the
+     * Post the morning message if enabled and not already posted today. No-op on every path that fails the
      * policy, so the caller can fire it freely each time the days collector republishes.
      */
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    fun onMorning(context: Context, reportDay: String, chargePct: Int?, restPct: Int?) {
+    internal fun onMorning(context: Context, reportDay: String, message: MorningMessage?) {
         // reportDay is the banked night's day (the resolved today-row's `day`), NOT LocalDate.now() — the
         // calendar day rolls at midnight while the row still resolves to last night's until a new night is
         // banked, which re-fired the recap at the start of a new day for late-nighters (#567).
         if (!ScheduledReportPolicy.shouldNotifyMorning(
                 enabled = OpmaxPrefs.morningReportEnabled(context),
-                chargeOrRestPresent = chargePct != null || restPct != null,
+                chargeOrRestPresent = message != null,
                 lastNotifiedDay = OpmaxPrefs.reportMorningDay(context),
                 reportDay = reportDay,
                 // The clock the floor compares against. Read here rather than inside the policy, so the policy
@@ -156,11 +128,11 @@ object ScheduledReportNotifier {
                 nowMinuteOfDay = java.time.LocalTime.now().let { it.hour * 60 + it.minute },
             )
         ) return
-        val copy = ScheduledReportPolicy.morningCopy(chargePct, restPct) ?: return
+        if (message == null) return
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
-            post(context, MORNING_NOTIF_ID, copy.first, copy.second)
+            post(context, MORNING_NOTIF_ID, message.title(), message.body())
             // Mark fired only after a successful post, so a notifications-disabled night still notifies
             // once they're re-enabled while the same night's row is showing.
             OpmaxPrefs.setReportMorningDay(context, reportDay)
@@ -228,18 +200,39 @@ object ScheduledReportNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         runCatching {
             val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
             mgr.createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL_ID, "Daily reports",
+                    CHANNEL_ID, uiString(R.string.message_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "A morning recap and post-workout summary, after your strap syncs."
+                    description = uiString(R.string.message_channel_detail)
                 },
             )
         }
     }
 }
 
-/** Round a 0–100 score to a whole number for display, or null if absent (never fabricate a 0). */
-internal fun Double?.scorePctOrNull(): Int? = this?.roundToInt()
+/** The night in one line, and what to do about it. The same words Today opens with. */
+internal data class MorningMessage(val sleepMin: Double, val recovery: Double?, val line: HomeLine?, val recap: Boolean) {
+    fun title(): String = when (recovery) {
+        null -> uiString(R.string.message_morning_sleep, homeDuration(sleepMin))
+        else -> uiString(R.string.message_morning, homeDuration(sleepMin), percentText(recovery))
+    }
+
+    fun body(): String = listOfNotNull(
+        uiString(line?.let { lineText(it) } ?: R.string.message_morning_waiting),
+        if (recap) uiString(R.string.message_recap) else null,
+    ).joinToString("\n")
+}
+
+/** Null until last night is in. On a Monday with enough nights behind it, it mentions the week too. */
+internal fun morningMessage(row: DailyMetric, sleepGoal: Double, goals: List<HomeGoal>, today: LocalDate, days: List<DailyMetric>): MorningMessage? {
+    val sleep = row.totalSleepMin ?: return null
+    return MorningMessage(
+        sleep,
+        row.recovery,
+        // Nothing has been done yet this early, so there is no activity to talk about.
+        recoveryRead(row.recovery)?.let { homeLine(goals, sleepRead(sleep, sleepGoal), it, ActivityRead.NoGoal) },
+        recap = today.dayOfWeek == DayOfWeek.MONDAY && recap(days, emptyList(), lastMonday(today), sleepGoal, ZoneId.systemDefault()) != null,
+    )
+}

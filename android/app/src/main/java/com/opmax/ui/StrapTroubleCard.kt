@@ -39,7 +39,7 @@ import com.opmax.ble.strapTrouble
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private fun canUseBluetooth(context: Context) = blePermissions().all {
+internal fun canUseBluetooth(context: Context) = blePermissions().all {
     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
 }
 

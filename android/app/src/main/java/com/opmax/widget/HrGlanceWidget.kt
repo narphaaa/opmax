@@ -2,7 +2,6 @@ package com.opmax.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +38,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.opmax.R
+import com.opmax.ui.LookColors
 import com.opmax.ui.MainActivity
 import com.opmax.ui.uiString
 import java.text.DateFormat
@@ -60,9 +60,10 @@ import java.util.Date
 class HrGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
-        val dark = WidgetTheme.isDark(context)
-        provideContent { HrWidgetContent(snap, dark) }
+        provideContent {
+            val (snap, colors) = WidgetRefresh.fresh { WidgetRefresh.snapshot(context) to WidgetTheme.colors(context) }
+            HrWidgetContent(snap, colors)
+        }
     }
 
     /** Same defence as [OpmaxGlanceWidget.onCompositionError]: swap Glance's built-in error layout for
@@ -80,14 +81,10 @@ class HrGlanceWidget : GlanceAppWidget() {
     }
 }
 
-// Local widget colours, mirroring the siblings rather than reading Palette: Glance composes outside the
-// app theme, so every widget in this package carries its own copy on purpose.
-/** The card colour as a raw Color, so the renderer can paint it as the bitmap's ground. */
-private fun hrSurfaceColor(dark: Boolean) = if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA)
-
-private fun hrSurface(dark: Boolean) = ColorProvider(hrSurfaceColor(dark))
-private fun hrTextPrimary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-private fun hrTextSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+// The theme picked in the app.
+private fun hrSurface(c: LookColors) = ColorProvider(c.card)
+private fun hrTextPrimary(c: LookColors) = ColorProvider(c.ink)
+private fun hrTextSecondary(c: LookColors) = ColorProvider(c.dim)
 
 /** Card padding, both sides. The chart and the axis under it must subtract the SAME figure or the
  *  labels drift out of line with the trace they annotate. */
@@ -112,23 +109,19 @@ private const val HR_CHART_TARGET_DP = 92f
 private fun hrChartWidthDp(widthDp: Float): Float =
     (widthDp - HR_CARD_PADDING_DP - HR_SCALE_COLUMN_DP).coerceAtLeast(24f)
 
-/** The trace tint. A heart reads red in this app's language, not the screenshot's blue.
- *
- *  These are the HR ZONE-5 hexes: `StrandPalette.zone5` on the Apple side resolves to exactly this
- *  pair, so the two widgets are one colour rather than two approximations. Kept as a local literal for
- *  the same reason every other colour in this package is — Glance composes outside the app theme. */
-private fun hrAccent(dark: Boolean) = if (dark) Color(0xFFE0662F) else Color(0xFFC84E1E)
+/** The same red as the heart rate drawings in the app. */
+private fun hrAccent(c: LookColors) = c.heart
 
 @Composable
-private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
+private fun HrWidgetContent(snap: WidgetSnapshot, c: LookColors) {
     val size = LocalSize.current
     val stats = HrTrace.stats(snap.hrSeries)
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(hrSurface(dark))
-            .cornerRadius(16.dp)
+            .background(hrSurface(c))
+            .cornerRadius(24.dp)
             .padding(14.dp)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
@@ -139,13 +132,13 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 provider = ImageProvider(R.drawable.ic_stat_heart),
                 contentDescription = null,
                 modifier = GlanceModifier.width(14.dp).height(14.dp),
-                colorFilter = ColorFilter.tint(ColorProvider(hrAccent(dark))),
+                colorFilter = ColorFilter.tint(ColorProvider(hrAccent(c))),
             )
             Spacer(GlanceModifier.width(6.dp))
             Text(
                 text = uiString(R.string.l10n_opmax_glance_widget_heart_rate_410aa15c),
                 style = TextStyle(
-                    color = hrTextPrimary(dark), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    color = hrTextPrimary(c), fontSize = 13.sp, fontWeight = FontWeight.Medium,
                 ),
             )
         }
@@ -167,11 +160,19 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             }
             ?: hrLabel
 
+        if (snap.heartRate == null && snap.hrSeries.isEmpty()) {
+            // Same as the stress widget: nothing yet is one line in the middle, not a dash above an empty card.
+            Box(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), contentAlignment = Alignment.Center) {
+                Text(text = uiString(R.string.home_status_away), style = TextStyle(color = hrTextSecondary(c), fontSize = 15.sp))
+            }
+            return@Column
+        }
+
         Row(verticalAlignment = Alignment.Vertical.Bottom) {
             Text(
                 text = snap.heartRate?.toString() ?: "—",
                 style = TextStyle(
-                    color = if (snap.heartRateStale) hrTextSecondary(dark) else hrTextPrimary(dark),
+                    color = if (snap.heartRateStale) hrTextSecondary(c) else hrTextPrimary(c),
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -183,7 +184,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     // The existing unit resource, not a literal. The audit did not flag one here, but it
                     // has known blind spots and the string already exists translated.
                     text = uiString(R.string.today_unit_bpm),
-                    style = TextStyle(color = hrTextSecondary(dark), fontSize = 12.sp),
+                    style = TextStyle(color = hrTextSecondary(c), fontSize = 12.sp),
                 )
             }
             if (stats != null) {
@@ -192,9 +193,9 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 // what separates it from the unit label sitting next to it.
                 Text(
                     text = uiString(R.string.l10n_hr_glance_widget_min_lo_max_hi_ef900e49, stats.min, stats.max),
-                    style = TextStyle(color = hrTextPrimary(dark), fontSize = 11.sp),
+                    style = TextStyle(color = hrTextPrimary(c), fontSize = 11.sp),
                     modifier = GlanceModifier
-                        .background(ColorProvider(hrAccent(dark).copy(alpha = 0.18f)))
+                        .background(ColorProvider(hrAccent(c).copy(alpha = 0.18f)))
                         .cornerRadius(10.dp)
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
@@ -206,9 +207,9 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         // few minutes — a void reads as broken where a shorter widget reads as new.
         if (snap.hrSeries.isNotEmpty()) {
             Spacer(GlanceModifier.height(8.dp))
-            HrTraceImage(snap, dark, widthDp = size.width.value, stats = stats,
+            HrTraceImage(snap, c, widthDp = size.width.value, stats = stats,
                          modifier = GlanceModifier.defaultWeight())
-            HrTimeAxis(snap, dark, hasScale = stats != null && stats.max > stats.min)
+            HrTimeAxis(snap, c, hasScale = stats != null && stats.max > stats.min)
         }
 
         if (snap.updatedAtMs > 0) {
@@ -223,7 +224,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ) {
                 Text(
                     text = uiString(R.string.l10n_hr_glance_widget_updated_time_1b5feedb, time),
-                    style = TextStyle(color = hrTextSecondary(dark), fontSize = 10.sp),
+                    style = TextStyle(color = hrTextSecondary(c), fontSize = 10.sp),
                 )
             }
         }
@@ -240,7 +241,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
 @Composable
 private fun HrTraceImage(
     snap: WidgetSnapshot,
-    dark: Boolean,
+    c: LookColors,
     widthDp: Float,
     // Passed in rather than recomputed: the caller already scanned the series for it, and a second scan
     // per render also meant two places deciding what the scale describes.
@@ -271,9 +272,9 @@ private fun HrTraceImage(
             points = HrTrace.points(snap.hrSeries, wPx.toFloat(), hPx.toFloat()),
             widthPx = wPx,
             heightPx = hPx,
-            lineColor = hrAccent(dark).toArgb(),
-            fillTopColor = hrAccent(dark).copy(alpha = 0.35f).toArgb(),
-            backgroundColor = hrSurfaceColor(dark).toArgb(),
+            lineColor = hrAccent(c).toArgb(),
+            fillTopColor = hrAccent(c).copy(alpha = 0.35f).toArgb(),
+            backgroundColor = c.card.toArgb(),
             strokePx = 2f * density,
         )
     }.getOrNull()
@@ -286,7 +287,7 @@ private fun HrTraceImage(
         // exactly. Counting them sizes the saving a future cache would take; nothing is skipped here.
         // Keyed by the PLACED WIDGET, not globally: two HR widgets would otherwise answer for each
         // other, and two of the same size would make each one's necessary draw look like a repeat.
-        if (HrTraceSeen.repeat(glanceInstance, snap.hrSeries, wPx, hPx, dark)) {
+        if (HrTraceSeen.repeat(glanceInstance, snap.hrSeries, wPx, hPx, c.hashCode())) {
             WidgetTelemetry.noteRedundantRender()
         }
     }
@@ -332,7 +333,7 @@ private fun HrTraceImage(
                 ticks.forEachIndexed { i, tick ->
                     Text(
                         text = tick.toString(),
-                        style = TextStyle(color = hrTextSecondary(dark), fontSize = 10.sp),
+                        style = TextStyle(color = hrTextSecondary(c), fontSize = 10.sp),
                         modifier = GlanceModifier.semantics { contentDescription = spoken[i] },
                     )
                     if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
@@ -353,7 +354,7 @@ private fun HrTraceImage(
  * times would suggest a span that was never sampled.
  */
 @Composable
-private fun HrTimeAxis(snap: WidgetSnapshot, dark: Boolean, hasScale: Boolean) {
+private fun HrTimeAxis(snap: WidgetSnapshot, c: LookColors, hasScale: Boolean) {
     val ticks = HrTrace.timeTicks(snap.hrSeries)
     if (ticks.isEmpty()) return
     // Under a minute of history names one instant, and one label pinned to the left edge reads as a
@@ -365,7 +366,7 @@ private fun HrTimeAxis(snap: WidgetSnapshot, dark: Boolean, hasScale: Boolean) {
         ticks.forEachIndexed { i, ts ->
             Text(
                 text = fmt.format(Date(ts * 1000)),
-                style = TextStyle(color = hrTextSecondary(dark), fontSize = 9.sp),
+                style = TextStyle(color = hrTextSecondary(c), fontSize = 9.sp),
             )
             if (i < ticks.size - 1) Spacer(GlanceModifier.defaultWeight())
         }

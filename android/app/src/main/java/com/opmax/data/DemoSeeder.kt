@@ -1,5 +1,6 @@
 package com.opmax.data
 
+import com.opmax.ui.DiaryTag
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -235,11 +236,12 @@ object DemoSeeder {
                 )
             }
 
-            // --- journal answers for the recent 40 days ---
-            if (i >= DAYS - 40) {
-                journal.add(JournalEntry(WHOOP, day, "Any alcohol?", rng.nextDouble() < 0.18))
-                journal.add(JournalEntry(WHOOP, day, "Caffeine after 4pm?", rng.nextDouble() < 0.30))
-                journal.add(JournalEntry(WHOOP, day, "Felt stressed?", rng.nextDouble() < 0.28))
+            // --- diary answers for the recent 40 days, but not today, so Today asks. Alcohol falls on low
+            // recoveries more often than not, so there is a pattern to find ---
+            if (i in DAYS - 40 until DAYS - 1) {
+                journal.add(JournalEntry(WHOOP, day, DiaryTag.ALCOHOL.question, rng.nextDouble() < if (recovery < 40) 0.55 else 0.08))
+                journal.add(JournalEntry(WHOOP, day, DiaryTag.CAFFEINE.question, rng.nextDouble() < 0.30))
+                journal.add(JournalEntry(WHOOP, day, DiaryTag.STRESS.question, rng.nextDouble() < 0.28))
             }
         }
 

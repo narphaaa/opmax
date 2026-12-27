@@ -84,7 +84,7 @@ internal sealed interface ActivityRead {
     /** [progress] is 1 at the goal and can go past it. */
     data class Goal(val progress: Float) : ActivityRead {
         val met: Boolean get() = progress >= 1f
-        val percent: Int get() = (progress * 100).toInt().coerceIn(0, 100)
+        val percent: Int get() = (progress * 100).toInt().coerceAtLeast(0)
     }
 }
 
