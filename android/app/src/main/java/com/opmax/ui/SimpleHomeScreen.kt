@@ -113,6 +113,7 @@ private data class StrapStatus(
     val scanning: Boolean,
     val syncing: Boolean,
     val lastSyncAt: Long?,
+    val paired: Boolean,
 )
 
 /** Where Today can send you. */
@@ -125,7 +126,6 @@ class HomeLinks(
     val health: () -> Unit,
     val heart: () -> Unit,
     val breathe: () -> Unit,
-    val workouts: () -> Unit,
     val activeWorkout: () -> Unit,
     val importHistory: () -> Unit,
     val history: () -> Unit,
@@ -144,7 +144,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
     val activeWorkout by viewModel.activeWorkout.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
     val strap by remember {
-        derivedStateOf { StrapStatus(live.connected, live.scanning || live.connecting, live.backfilling, live.lastSyncAt) }
+        derivedStateOf { StrapStatus(live.connected, live.scanning || live.connecting, live.backfilling, live.lastSyncAt, live.bonded) }
     }
 
     var nowSec by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }
@@ -158,6 +158,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
     val today = logicalDayNow()
     val row = todaysRow(latestRow, today.toString(), LocalDate.now().toString())
     val dayKey = row?.day ?: today.toString()
+    val shownDay = remember(dayKey) { LocalDate.parse(dayKey) }
 
     var wakeTimes by remember { mutableStateOf<List<Long>>(emptyList()) }
     LaunchedEffect(days) {
@@ -188,16 +189,20 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
         )?.let { (Baselines.minNightsSeed - it).coerceAtLeast(1) }
     }
     val reasons = remember(baselines, row) { if (recovery == null) emptyList() else topReasons(recoveryChargeDrivers(baselines, row)) }
-    val week = remember(days, today, sleepGoal, effort) { weekGlance(days, today, sleepGoal, effort, Locale.getDefault()) }
+    val week = remember(days, shownDay, sleepGoal, effort) { weekGlance(days, shownDay, sleepGoal, effort) }
 
     val line = recoveryRead(recovery)?.let { homeLine(goals, sleepRead(asleepMin, sleepGoal), it, activity) }
     val headline = homeHeadline(line, asleepMin != null, nightsLeft, strap.syncing, strap.connected)
 
     val trouble = rememberStrapTrouble(viewModel, nowSec)
 
+    // Out here so it stays open when the card that opened it makes way for the running workout.
+    var starting by remember { mutableStateOf(false) }
+    if (starting) StartWorkoutSheet(viewModel, onDismiss = { starting = false })
+
     HomePage {
         HomeTitle(
-            today.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
+            shownDay.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
             stringResource(R.string.nav_today),
         ) {
             if (HomeGoal.FITNESS in goals || HomeGoal.CALM in goals) HeartPill(viewModel, strap.connected, links.heart)
@@ -205,7 +210,7 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
         }
 
         HomeCard {
-            Sunrise(recovery, if (asleepMin == null) 0.06f else roughness(row?.efficiency), height = 170.dp)
+            Sunrise(recovery, if (asleepMin == null) 0.06f else roughness(row.efficiency), height = 170.dp)
             Text(
                 headlineText(headline, asleepMin, sleepGoal),
                 style = HomeType.title(32),
@@ -249,11 +254,22 @@ fun SimpleHomeScreen(viewModel: AppViewModel, links: HomeLinks) {
         HomeCard(onClick = links.history, padding = 18.dp) {
             CardHead(Icons.Rounded.CalendarMonth, stringResource(R.string.home_week), opens = true)
             Spacer(Modifier.height(10.dp))
-            WeekGrid(week, stringResource(R.string.home_week_spoken))
+            val usual = remember(days, today) { usual(days.mapNotNull { d -> d.recovery?.let { ChartPoint(d.day, it) } }, today) }
+            val goal = stringResource(R.string.chart_goal)
+            WeekGrid(
+                week,
+                buildMap {
+                    put(HomeBand.SLEEP, "$goal ${homeDuration(sleepGoal)}")
+                    if (usual != null) put(HomeBand.RECOVERY, "${stringResource(R.string.chart_usual)} ${percentText(usual)}")
+                    put(HomeBand.ACTIVITY, "$goal 100%")
+                },
+            )
         }
         if (recovery != null) Reasons(recovery, reasons, links)
         if (HomeGoal.SLEEP in goals) Tonight(bedtimeTonight(wakeTimes, sleepGoal, ZoneId.systemDefault()), sleepGoal, links.sleep)
-        if (HomeGoal.FITNESS in goals && activeWorkout == null) TodaysWorkout(activity, recoveryRead(recovery), links.workouts)
+        if (HomeGoal.FITNESS in goals && activeWorkout == null) {
+            WorkoutAdvice(row, days, effort) { StartButton(strap.paired, links.devices) { starting = true } }
+        }
         if (HomeGoal.CALM in goals) {
             HeartToday(viewModel, days, links.heart)
             HomeButton(stringResource(R.string.home_breathe), links.breathe, quiet = true)
@@ -467,30 +483,6 @@ internal fun Tonight(bedtime: Bedtime?, goal: Double, onClick: (() -> Unit)? = n
         CardHead(Icons.Rounded.Bedtime, stringResource(R.string.home_tonight), opens = onClick != null)
         Spacer(Modifier.height(12.dp))
         NightBar(bedtime.asleepBy.format(format), homeDuration(goal), bedtime.wake.format(format))
-    }
-}
-
-@Composable
-private fun TodaysWorkout(activity: ActivityRead, recovery: RecoveryRead?, onStart: () -> Unit) {
-    val done = (activity as? ActivityRead.Goal)?.met == true
-    val (title, lit) = when {
-        done -> R.string.home_goal_met to 3
-        recovery == RecoveryRead.HIGH -> R.string.home_workout_hard to 3
-        recovery == RecoveryRead.STEADY -> R.string.home_workout_steady to 2
-        recovery == RecoveryRead.LOW -> R.string.home_workout_easy to 1
-        else -> R.string.home_workout_unknown to 0
-    }
-    HomeCard(padding = 18.dp) {
-        CardHead(HomeBand.ACTIVITY.icon, stringResource(R.string.home_workout_title), opens = false)
-        Row(
-            Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (done) TickBadge(40.dp) else Steps(lit)
-            Text(stringResource(title), style = HomeType.title(26), color = LookStore.colors.ink)
-        }
-        HomeButton(stringResource(R.string.home_workout_start), onStart)
     }
 }
 

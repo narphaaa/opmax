@@ -12,7 +12,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.json.JSONArray
@@ -193,27 +192,39 @@ internal fun bedtimeTonight(wakeTimes: List<Long>, goalMin: Double, zone: ZoneId
 /** "7h", not "7h 0m". */
 internal fun homeDuration(minutes: Double): String = durationText(minutes).removeSuffix(" 0m")
 
-/** One day of the week picture. Null means there is nothing to draw, or that it was a rest day. */
-internal data class WeekDay(val letter: String, val sleep: Float?, val recovery: Float?, val activity: Float?) {
+/** One day of the week picture. Null means there is nothing to draw. A [rest] day has no activity goal. */
+internal data class WeekDay(
+    val date: LocalDate,
+    val sleepMin: Double?,
+    val sleep: Float?,
+    val recovery: Float?,
+    val activity: Float?,
+    val rest: Boolean,
+) {
     fun level(band: HomeBand): Float? = when (band) {
         HomeBand.SLEEP -> sleep
         HomeBand.RECOVERY -> recovery
         HomeBand.ACTIVITY -> activity
     }
+
+    fun text(band: HomeBand): String? = if (band == HomeBand.SLEEP) sleepMin?.let { barDuration(it) } else level(band)?.let { percent(it) }
 }
 
 /** The seven days up to [today]. [todayEffort] is the live figure, which today's saved row can lag behind. */
-internal fun weekGlance(days: List<DailyMetric>, today: LocalDate, sleepGoal: Double, todayEffort: Double?, locale: Locale): List<WeekDay> {
+internal fun weekGlance(days: List<DailyMetric>, today: LocalDate, sleepGoal: Double, todayEffort: Double?): List<WeekDay> {
     val byDay = days.associateBy { it.day }
     return (6L downTo 0L).map { ago ->
         val date = today.minusDays(ago)
         val row = byDay[date.toString()]
         val effort = if (ago == 0L) todayEffort else row?.strain
+        val read = effort?.let { activityRead(it, row?.recovery) }
         WeekDay(
-            letter = date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+            date = date,
+            sleepMin = row?.totalSleepMin,
             sleep = row?.totalSleepMin?.let { (it / sleepGoal).toFloat() },
             recovery = row?.recovery?.let { (it / 100).toFloat() },
-            activity = effort?.let { (activityRead(it, row?.recovery) as? ActivityRead.Goal)?.progress },
+            activity = (read as? ActivityRead.Goal)?.progress,
+            rest = read is ActivityRead.RestDay,
         )
     }
 }
@@ -332,8 +343,14 @@ internal fun verdict(stat: BodyStat, banding: VitalBands.Result, value: Double?,
     }
 }
 
-internal fun verdict(stat: BodyStat, vital: Vital): Verdict =
-    verdict(stat, vital.banding, vital.value, vital.sparkline.dropLast(1))
+internal fun verdict(stat: BodyStat, vital: Vital): Verdict {
+    val value = vital.value
+    val normal = vital.banding.range
+    // A resting heart of 49.6 is written as 50, so next to "normal is 50 to 61" it can't be called unusual.
+    val onEdge = value != null && normal != null && vital.format(value).let { it == vital.format(normal.start) || it == vital.format(normal.endInclusive) }
+    val verdict = verdict(stat, vital.banding, value, vital.sparkline.dropLast(1))
+    return if (onEdge && verdict in setOf(Verdict.BETTER, Verdict.WORSE, Verdict.UNUSUAL)) Verdict.NORMAL else verdict
+}
 
 internal fun looksOff(verdicts: Collection<Verdict>): Int = verdicts.count { it == Verdict.WORSE || it == Verdict.UNUSUAL }
 

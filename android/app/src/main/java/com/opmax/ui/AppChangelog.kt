@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 object AppChangelog {
 
     /** Bump with `versionName`; a test checks they match. What's New opens once for each new one. */
-    const val CURRENT_VERSION = "1.0.3"
+    const val CURRENT_VERSION = "1.0.4"
 
     data class Release(
         val version: String,
@@ -37,6 +37,16 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "1.0.4",
+            titleRes = R.string.l10n_app_changelog_charts_that_explain_themselves_e64cebc9,
+            date = "December 2026",
+            items = listOf(
+                "New Workouts and History pages.",
+                "Every bar has its own number and day, and every line says what it is.",
+                "Your week on Today shows the numbers, not just colours.",
+            ),
+        ),
         Release(
             version = "1.0.3",
             titleRes = R.string.l10n_app_changelog_no_more_ai_coach_c278d2a7,

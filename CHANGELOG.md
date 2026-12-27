@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 · Charts that explain themselves
+
+- New Workouts and History pages.
+- Every bar has its own number and day, and every line says what it is.
+- Your week on Today shows the numbers, not just colours.
+
 ## 1.0.3 · No more AI Coach
 
 - The AI Coach is gone, along with its tab, widget and morning message.

@@ -5,10 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -46,22 +42,23 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.opmax.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -132,7 +129,6 @@ internal fun StatTile(
     val c = LookStore.colors
     Column(
         modifier.fillMaxWidth().opens(RoundedCornerShape(24.dp), onClick).background(c.card).padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { RowIcon(icon) }
@@ -180,30 +176,6 @@ internal fun RangeGauge(value: Double, normal: ClosedFloatingPointRange<Double>,
         drawCircle(dot, 6.dp.toPx(), Offset(x, y))
     }
 }
-
-/** A few days as bars, today darkest. [goal] is drawn as a dashed line. */
-@Composable
-internal fun MiniBars(values: List<Double?>, color: Color, modifier: Modifier = Modifier, goal: Double? = null) {
-    val c = LookStore.colors
-    Canvas(modifier.fillMaxWidth().height(34.dp)) {
-        val top = maxOf(values.maxOf { it ?: 0.0 }, goal ?: 0.0).takeIf { it > 0 } ?: 1.0
-        val slot = size.width / values.size
-        val wide = minOf(slot * 0.62f, 14.dp.toPx())
-        values.forEachIndexed { i, v ->
-            val h = (size.height * (v ?: 0.0) / top).toFloat().coerceAtLeast(3.dp.toPx())
-            drawRoundRect(
-                if (v == null) c.track else if (i == values.lastIndex) color else color.copy(alpha = 0.45f),
-                Offset(slot * i + (slot - wide) / 2, size.height - h), Size(wide, h), CornerRadius(4.dp.toPx()),
-            )
-        }
-        goal?.let { goalLine((size.height * (1 - it / top)).toFloat(), c.dim) }
-    }
-}
-
-private fun DrawScope.goalLine(y: Float, color: Color) = drawLine(
-    color, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(),
-    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
-)
 
 /** A line of values with a dot on the last one. */
 @Composable
@@ -262,8 +234,9 @@ internal fun PushRow(icon: ImageVector, name: String, points: Int, biggest: Int,
     ) {
         RowIcon(icon)
         Text(name, style = HomeType.strong, color = c.ink, modifier = Modifier.weight(1f))
+        Text(signedPercent(points), style = HomeType.strong, color = c.ink)
         // Bigger text needs the room more than the bar does, or a long word splits in two.
-        val barWidth = (112 / LocalDensity.current.fontScale).coerceIn(56f, 112f).dp
+        val barWidth = (80 / LocalDensity.current.fontScale).coerceIn(44f, 80f).dp
         Canvas(Modifier.width(barWidth).height(18.dp)) {
             val middle = size.width / 2
             val reach = middle * abs(points) / biggest.coerceAtLeast(1)
@@ -300,22 +273,6 @@ private fun NightEnd(icon: ImageVector, time: String, tint: Color) {
     }
 }
 
-/** Three steps, like phone signal: one lit is easy, three is hard. */
-@Composable
-internal fun Steps(lit: Int) {
-    val c = LookStore.colors
-    Canvas(Modifier.size(width = 54.dp, height = 40.dp)) {
-        repeat(3) { i ->
-            val h = size.height * (i + 1) / 3
-            val wide = 14.dp.toPx()
-            drawRoundRect(
-                if (i < lit) c.activityFill else c.track,
-                Offset(i * 20.dp.toPx(), size.height - h), Size(wide, h), CornerRadius(5.dp.toPx()),
-            )
-        }
-    }
-}
-
 internal val HomeBand.icon: ImageVector
     get() = when (this) {
         HomeBand.SLEEP -> Icons.Rounded.Bedtime
@@ -323,115 +280,62 @@ internal val HomeBand.icon: ImageVector
         HomeBand.ACTIVITY -> Icons.AutoMirrored.Rounded.DirectionsRun
     }
 
-/** The last seven days, one row for each band. Each square fills up the same way the band on Today does. */
+/**
+ * The last seven days, one row for each band. Each square fills up the same way the band on Today does and has
+ * its number in it. [aims] says what a full square, or a normal one, would be.
+ */
 @Composable
-internal fun WeekGrid(week: List<WeekDay>, description: String) {
+internal fun WeekGrid(week: List<WeekDay>, aims: Map<HomeBand, String>) {
     val c = LookStore.colors
-    val bands = HomeBand.entries
-    val fills = bands.map { bandColors(it) }
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            bands.forEach {
-                Box(Modifier.size(width = 24.dp, height = 34.dp), contentAlignment = Alignment.CenterStart) {
-                    Icon(it.icon, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+    val rest = stringResource(R.string.chart_rest)
+    val today = stringResource(R.string.chart_today)
+    // Seven numbers share one row, so past this they would be cut off rather than bigger.
+    val shrink = (1.15f / LocalDensity.current.fontScale).coerceAtMost(1f)
+    val number = HomeType.small.copy(fontSize = 12.sp * shrink, fontWeight = FontWeight.SemiBold)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HomeBand.entries.forEach { band ->
+            val colors = bandColors(band)
+            val name = stringResource(bandTitle(band))
+            val aim = aims[band]
+            val texts = week.map { it.text(band) ?: if (band == HomeBand.ACTIVITY && it.rest) rest else null }
+            val spoken = listOfNotNull(name, aim).joinToString(", ") + ". " +
+                week.zip(texts).filter { it.second != null }.joinToString(", ") { (day, text) -> "${shortDay(day.date)} $text" }
+            Column(
+                Modifier.clearAndSetSemantics { contentDescription = spoken },
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(band.icon, contentDescription = null, tint = c.dim, modifier = Modifier.size(16.dp))
+                    Text(name, style = HomeType.small, color = c.ink, modifier = Modifier.weight(1f))
+                    if (aim != null) Text(aim, style = HomeType.small, color = c.dim)
                 }
-            }
-        }
-        week.forEachIndexed { i, day ->
-            val today = i == week.lastIndex
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    day.letter,
-                    style = HomeType.small,
-                    color = if (today) c.ink else c.dim,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.height(24.dp),
-                )
-                Canvas(Modifier.fillMaxWidth().height(114.dp)) {
-                    val tall = 34.dp.toPx()
-                    val round = CornerRadius(10.dp.toPx())
-                    bands.forEachIndexed { row, band ->
-                        val y = row * 40.dp.toPx()
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    week.forEachIndexed { i, day ->
                         val level = day.level(band)
-                        if (level == null) {
-                            drawCircle(c.usual, 3.dp.toPx(), Offset(size.width / 2, y + tall / 2))
-                            return@forEachIndexed
+                        Box(
+                            Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(10.dp)).drawBehind {
+                                drawRect(if (level == null) c.track else colors.base)
+                                val h = size.height * (level ?: 0f).coerceIn(0f, 1f)
+                                drawRect(colors.fill, Offset(0f, size.height - h), Size(size.width, h))
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(texts[i] ?: "–", style = number, color = if (level == null) c.dim else colors.ink, maxLines = 1, softWrap = false)
                         }
-                        val box = Path().apply {
-                            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, y, size.width, y + tall, round))
-                        }
-                        drawPath(box, fills[row].base)
-                        val h = tall * level.coerceIn(0f, 1f)
-                        clipTo(box) { drawRect(fills[row].fill, Offset(0f, y + tall - h), Size(size.width, h)) }
                     }
                 }
             }
         }
-    }
-}
-
-private inline fun DrawScope.clipTo(path: Path, crossinline draw: DrawScope.() -> Unit) {
-    drawContext.canvas.save()
-    drawContext.canvas.clipPath(path)
-    draw()
-    drawContext.canvas.restore()
-}
-
-internal class ChartPoint(val day: String, val value: Double)
-
-/**
- * Days as bars. Drag across it to read one. [normal] is shaded behind, [goal] is a dashed line, and with
- * [fromZero] off the bars start just under the lowest one, so small changes in a heart rate can be seen.
- */
-@Composable
-internal fun DayChart(
-    points: List<ChartPoint>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    color: Color,
-    fromZero: Boolean,
-    description: String,
-    normal: ClosedFloatingPointRange<Double>? = null,
-    goal: Double? = null,
-) {
-    val c = LookStore.colors
-    Canvas(
-        Modifier
-            .fillMaxWidth()
-            .height(190.dp)
-            .semantics { contentDescription = description }
-            .pointerInput(points.size) {
-                fun read(x: Float) = onSelect((x / size.width * points.size).toInt().coerceIn(0, points.lastIndex))
-                // Only sideways drags are taken, so the page can still be scrolled from on top of the chart.
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    read(down.position.x)
-                    awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume(); read(change.position.x) }
-                        ?.let { drag -> horizontalDrag(drag.id) { it.consume(); read(it.position.x) } }
-                }
-            },
-    ) {
-        val high = maxOf(points.maxOf { it.value }, normal?.endInclusive ?: 0.0, goal ?: 0.0)
-        val lowest = minOf(points.minOf { it.value }, normal?.start ?: Double.MAX_VALUE)
-        val low = if (fromZero) 0.0 else lowest - (high - lowest).coerceAtLeast(0.5) * 0.25
-        val span = (high - low).takeIf { it > 0 } ?: 1.0
-        fun y(v: Double) = (size.height * (1 - (v - low) / span)).toFloat()
-        normal?.let {
-            drawRoundRect(
-                c.track, Offset(0f, y(it.endInclusive)), Size(size.width, y(it.start) - y(it.endInclusive)), CornerRadius(8.dp.toPx()),
-            )
+        Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            week.forEachIndexed { i, day ->
+                val last = i == week.lastIndex
+                Text(
+                    if (last) today else shortDay(day.date),
+                    style = number.copy(fontWeight = FontWeight.Normal), color = if (last) c.ink else c.dim,
+                    textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f),
+                )
+            }
         }
-        val slot = size.width / points.size
-        val wide = (slot * 0.64f).coerceAtMost(26.dp.toPx())
-        points.forEachIndexed { i, p ->
-            val top = y(p.value).coerceAtMost(size.height - 4.dp.toPx())
-            drawRoundRect(
-                if (i == selected) c.ink else color,
-                Offset(slot * i + (slot - wide) / 2, top), Size(wide, size.height - top), CornerRadius(minOf(wide / 2, 8.dp.toPx())),
-            )
-        }
-        goal?.let { goalLine(y(it), c.ink) }
     }
 }
 
@@ -466,3 +370,10 @@ internal fun LookColors.stage(stage: Stage): Color = when (stage) {
 }
 
 internal fun percent(share: Float) = "${(share * 100).roundToInt()}%"
+
+/** "+6%" or "−4%", with a proper minus sign. */
+internal fun signedPercent(points: Int): String = when {
+    points > 0 -> "+$points%"
+    points < 0 -> "−${-points}%"
+    else -> "0%"
+}

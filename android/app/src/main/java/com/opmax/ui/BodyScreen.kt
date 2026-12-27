@@ -174,8 +174,14 @@ internal fun BodyTile(stat: BodyStat, vital: Vital, modifier: Modifier, onClick:
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val normal = vital.banding.range
-            if (value != null && normal != null) RangeGauge(value, normal, verdict)
-            VerdictTag(verdict)
+            if (value != null && normal != null) {
+                RangeGauge(value, normal, verdict)
+                Text(
+                    stringResource(R.string.tile_normal, vital.format(normal.start), vital.format(normal.endInclusive)),
+                    style = HomeType.small, color = LookStore.colors.dim,
+                )
+            }
+            if (verdict != Verdict.NORMAL) VerdictTag(verdict)
         }
     }
 }
@@ -247,18 +253,50 @@ private fun FitnessTiles(viewModel: AppViewModel, days: List<DailyMetric>, onOpe
                     modifier, { onOpen(stat.key) },
                 ) {
                     when {
-                        stat == FitnessStat.VO2_MAX -> MiniLine(readings.takeLast(8).map { it.value })
-                        stat == FitnessStat.FITNESS_AGE && reading != null -> AgeLine(age, reading.value)
-                        stat == FitnessStat.FITNESS_AGE -> Unit
+                        reading == null || model == null -> Unit
+                        stat == FitnessStat.VO2_MAX -> {
+                            val recent = readings.takeLast(8)
+                            Caption(changeNote(recent.first(), reading, model.format)) { MiniLine(recent.map { it.value }) }
+                        }
+                        stat == FitnessStat.FITNESS_AGE -> Caption(stringResource(R.string.fitness_age_you, age)) { AgeLine(age, reading.value) }
                         else -> {
-                            val byDay = readings.associate { it.day to it.value }
-                            MiniBars((6L downTo 0L).map { byDay[today.minusDays(it).toString()] }, c.activityFill)
+                            val usual = remember(model) {
+                                val points = readings.map { ChartPoint(it.day, it.value) }
+                                usual(finishedDays(points, today), today)
+                            }
+                            if (usual != null) {
+                                Caption(stringResource(R.string.tile_usual_day, barCount(usual))) {
+                                    ShareBar((reading.value / usual.coerceAtLeast(1.0)).toFloat(), c.activityFill)
+                                }
+                            }
                         }
                     }
                 }
             }
         },
     )
+}
+
+/** A small picture and the line that says what it means. */
+@Composable
+private fun Caption(text: String, picture: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        picture()
+        Text(text, style = HomeType.small, color = LookStore.colors.dim)
+    }
+}
+
+/** How a weekly number has moved from the start of its little line to the end. */
+@Composable
+private fun changeNote(first: VitalReading, now: VitalReading, format: (Double) -> String): String {
+    if (first.day == now.day) return stringResource(R.string.tile_first)
+    val by = gap(now.value, first.value, decimals = 1)
+    val since = dayAndMonth(LocalDate.parse(first.day))
+    return when {
+        by > 0 -> stringResource(R.string.tile_up, format(by), since)
+        by < 0 -> stringResource(R.string.tile_down, format(-by), since)
+        else -> stringResource(R.string.tile_same, since)
+    }
 }
 
 private fun fitnessIcon(stat: FitnessStat): ImageVector = when (stat) {
@@ -356,7 +394,8 @@ private fun madeUpHeart(start: Long, now: Long): List<HrBucket> = (start until n
 private fun HeartEnd(icon: ImageVector, label: String, bpm: Int) {
     val c = LookStore.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(icon, contentDescription = label, tint = c.dim, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = c.dim, modifier = Modifier.size(18.dp))
+        Text(label, style = HomeType.small, color = c.dim)
         Text("$bpm", style = HomeType.live(24), color = c.ink)
     }
 }

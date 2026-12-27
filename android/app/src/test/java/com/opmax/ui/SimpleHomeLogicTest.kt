@@ -11,7 +11,6 @@ import com.opmax.data.SleepSession
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
-import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -180,9 +179,14 @@ class SimpleHomeLogicTest {
             DailyMetric(deviceId = "x", day = "2026-12-22", totalSleepMin = 240.0, recovery = 80.0, strain = 7 / 21.0 * 100),
             DailyMetric(deviceId = "x", day = "2026-12-23", totalSleepMin = 480.0, recovery = 20.0, strain = 90.0),
         )
-        val week = weekGlance(days, today, 480.0, 10.0, Locale.UK)
+        val week = weekGlance(days, today, 480.0, 10.0)
         assertEquals(7, week.size)
-        assertEquals("W", week.last().letter)
+        assertEquals(today, week.last().date)
+        assertEquals("8h\u00A000", week.last().text(HomeBand.SLEEP))
+        assertTrue("a rest day says so", week.last().rest)
+        assertNull("no number is made up for it", week.last().text(HomeBand.ACTIVITY))
+        assertEquals("50%", week[5].text(HomeBand.ACTIVITY))
+        assertEquals("80%", week[5].text(HomeBand.RECOVERY))
         assertEquals(1f, week.last().sleep!!, 0.001f)
         assertNull("a rest day has no goal to fill", week.last().activity)
         assertEquals(0.5f, week[5].sleep!!, 0.001f)
@@ -244,6 +248,16 @@ class SimpleHomeLogicTest {
         assertEquals(Verdict.LEARNING, verdict(BodyStat.RESTING_HEART, population, 50.0, emptyList()))
         assertEquals(Verdict.NORMAL, verdict(BodyStat.BLOOD_OXYGEN, population, 97.0, emptyList()))
         assertEquals(Verdict.NO_DATA, verdict(BodyStat.RESTING_HEART, population, null, emptyList()))
+    }
+
+    @Test fun aNumberThatReadsAsNormalIsCalledNormal() {
+        fun resting(value: Double) = Vital(
+            key = "rhr", label = "", unit = "bpm", value = value, format = { "%.0f".format(it) }, missingCaption = "",
+            banding = VitalBands.Result(VitalBands.Band.OUT_OF_RANGE, VitalBands.Basis.PERSONAL, 24, 50.2..61.0),
+            metricColor = androidx.compose.ui.graphics.Color.Red, sparkline = listOf(55.0, 56.0, value),
+        )
+        assertEquals("shown as 50, next to normal is 50 to 61", Verdict.NORMAL, verdict(BodyStat.RESTING_HEART, resting(49.6)))
+        assertEquals(Verdict.BETTER, verdict(BodyStat.RESTING_HEART, resting(48.0)))
     }
 
     @Test fun betterIsNotCountedAsLookingOff() {

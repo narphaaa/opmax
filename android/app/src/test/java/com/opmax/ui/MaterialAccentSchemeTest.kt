@@ -37,6 +37,7 @@ class MaterialAccentSchemeTest {
                 // Picking a chrome accent must not recolor metric or warning semantics.
                 assertEquals(tokens.metricPurple, scheme.secondary)
                 assertEquals(tokens.statusCritical, scheme.error)
+                assertEquals("a dialog is the same colour as a card", scheme.surface, scheme.surfaceTint)
             }
         }
     }

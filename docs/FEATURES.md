@@ -293,6 +293,12 @@ If no sleep sessions are imported, Opmax points you to Data Sources.
 
 Windows are taken relative to your latest recorded day and auto-widen on sparse data.
 
+**On Android this is the History tab**, which starts simpler: sleep, recovery and activity over a week, a
+month or three months. Every bar has its number and day under it, and the line across each chart says what it
+is ("Goal 8h", "Usual 47%"). "Usual" is your own average over the last 90 days. Days with nothing recorded are
+left out, and so are rest days for activity, since they have no goal. The arrow on a card opens that number on
+its own, and **More detail** opens the full Trends page.
+
 ---
 
 ## Workouts
@@ -307,6 +313,10 @@ Windows are taken relative to your latest recorded day and auto-widen on sparse 
   icons.
 - **All Sessions** — a uniform table: date/time, sport, duration, avg HR, kcal, distance, and a
   **source badge** (WHOOP or Apple) per row.
+
+**On Android the Workouts tab starts simpler too**: how hard to go today and why, a Start button, your time for
+each of the last seven days, and your latest four workouts as Easy, Medium or Hard. **See all** opens the full
+page above, and **+** adds a workout you did without the strap.
 
 ---
 

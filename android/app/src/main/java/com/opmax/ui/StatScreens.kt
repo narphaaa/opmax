@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,66 +39,12 @@ import com.opmax.analytics.StrainScorer
 import com.opmax.data.DailyMetric
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // The pages behind the cards on Today and Body: one stat, last night, and the heart. Each is a number and a
 // picture first. The older, fuller page is one tap further for anyone who wants it.
-
-private enum class Span(val days: Int, val labelRes: Int) {
-    WEEK(7, R.string.span_week),
-    MONTH(30, R.string.span_month),
-    QUARTER(90, R.string.span_quarter),
-}
-
-/** A card of days as bars, with the one being read written above it. */
-@Composable
-private fun HistoryCard(
-    points: List<ChartPoint>,
-    color: Color,
-    fromZero: Boolean,
-    format: (Double) -> String,
-    normal: ClosedFloatingPointRange<Double>? = null,
-    goal: Double? = null,
-    start: Span = Span.WEEK,
-) {
-    val c = LookStore.colors
-    var span by rememberSaveable { mutableStateOf(start) }
-    val today = LocalDate.now()
-    val shown = remember(points, span) { points.filter { it.day > today.minusDays(span.days.toLong()).toString() } }
-    var picked by remember(shown) { mutableIntStateOf(shown.lastIndex) }
-    HomeChoice(Span.entries, span, { stringResource(it.labelRes) }) { span = it }
-    HomeCard(padding = 18.dp) {
-        val point = shown.getOrNull(picked)
-        if (point == null) {
-            Text(stringResource(R.string.home_no_data), style = HomeType.strong, color = c.dim)
-            return@HomeCard
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(format(point.value), style = HomeType.title(26), color = c.ink, modifier = Modifier.weight(1f))
-            Text(dayName(point.day, today), style = HomeType.strong, color = c.dim)
-        }
-        Spacer(Modifier.height(12.dp))
-        DayChart(shown, picked, { picked = it }, color, fromZero, stringResource(R.string.chart_spoken, shown.size), normal, goal)
-        if (normal != null || goal != null) {
-            Box(Modifier.padding(top = 12.dp)) {
-                if (goal != null) Text("- -  " + stringResource(R.string.chart_goal), style = HomeType.small, color = c.dim) else Key(c.track, stringResource(R.string.chart_normal))
-            }
-        }
-    }
-}
-
-@Composable
-private fun dayName(day: String, today: LocalDate): String {
-    val date = runCatching { LocalDate.parse(day) }.getOrNull() ?: return day
-    return when (date) {
-        today -> stringResource(R.string.nav_today)
-        else -> date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))
-    }
-}
 
 /** One stat: the number now, where it sits against normal, and how it has moved. */
 @Composable
@@ -132,13 +77,15 @@ fun StatScreen(viewModel: AppViewModel, key: String, onMore: () -> Unit) {
         val loaded = model
         if (key == HERO_EFFORT_METRIC_KEY) {
             // Shown as a share of each day's goal, the same number as the band on Today.
-            val points = remember(days, effort) { activityPoints(days, today.toString(), effort) }
-            val now = points.lastOrNull()?.takeIf { it.day == today.toString() }
+            val now = remember(days, effort) {
+                val day = activityDay(days).toString()
+                activityPoints(days, day, effort).lastOrNull()?.takeIf { it.day == day }
+            }
             HomeCard(padding = 20.dp) {
                 BigNumber(now?.let { "${it.value.roundToInt()}%" } ?: "–", stringResource(R.string.home_activity_part), 60)
                 if (page != null) Meaning(page.meaning)
             }
-            HistoryCard(points, c.activityFill, fromZero = true, { "${it.roundToInt()}%" }, goal = 100.0)
+            Over { ActivityHistory(days, effort, it) }
         } else if (loaded != null) {
             val latest = if (fitness != null) currentReading(fitness, loaded.readings, today) else loaded.readings.lastOrNull()?.takeIf { it.day == row?.day }
             val vital = body?.second
@@ -172,26 +119,41 @@ fun StatScreen(viewModel: AppViewModel, key: String, onMore: () -> Unit) {
                 if (page != null) Meaning(page.meaning)
             }
             val weekly = fitness == FitnessStat.VO2_MAX || fitness == FitnessStat.FITNESS_AGE
-            // The gauge is always in Celsius, so its normal range only fits a chart that is too.
-            val fits = key != BodyStat.SKIN_TEMP.vitalKey || UnitPrefs.temperature(context) == TemperatureUnit.CELSIUS
-            if (loaded.readings.isNotEmpty()) {
-                HistoryCard(
-                    loaded.readings.map { ChartPoint(it.day, it.value) },
-                    color = when {
-                        key == HERO_CHARGE_METRIC_KEY -> c.recoveryFill
-                        fitness != null && !weekly -> c.activityFill
-                        else -> c.usual
-                    },
-                    fromZero = key == HERO_CHARGE_METRIC_KEY || (fitness != null && !weekly),
-                    format = { loaded.format(it) + if (unit == "%") "%" else if (unit.isEmpty()) "" else " $unit" },
-                    normal = normal.takeIf { fits },
-                    // One number a week, so a week of it would be a single bar.
-                    start = if (weekly) Span.QUARTER else Span.WEEK,
-                )
+            val adding = fitness == FitnessStat.STEPS || fitness == FitnessStat.CALORIES
+            if (key == HERO_CHARGE_METRIC_KEY) {
+                Over { RecoveryHistory(days, it) }
+            } else if (loaded.readings.isNotEmpty()) {
+                val points = remember(loaded) { loaded.readings.map { ChartPoint(it.day, it.value) } }
+                // Worked out once a week, so a week of days would be a single bar.
+                Over(if (weekly) listOf(Span.MONTH, Span.QUARTER) else Span.entries) {
+                    StatHistory(
+                        points, it,
+                        color = if (adding) c.activityFill else c.usual,
+                        show = if (unit == "%") { value -> loaded.format(value) + "%" } else loaded.format,
+                        unit = if (fitness != null || unit == "%") "" else unit,
+                        short = when {
+                            adding -> { value -> barCount(value) }
+                            unit == "%" -> { value -> loaded.format(value) + "%" }
+                            else -> loaded.format
+                        },
+                        adding = adding,
+                        // A change of 0.2 degrees can't be written the same way as a temperature.
+                        counted = key != BodyStat.SKIN_TEMP.vitalKey,
+                        compare = !weekly,
+                    )
+                }
             }
         }
         More(onMore)
     }
+}
+
+/** A choice of how far back to look, and the chart for it. */
+@Composable
+private fun Over(spans: List<Span> = Span.entries, chart: @Composable (Span) -> Unit) {
+    var span by rememberSaveable { mutableStateOf(spans.first()) }
+    SpanChoice(spans, span) { span = it }
+    chart(span)
 }
 
 /** One short line on what a stat is. The only sentence on the page. */
@@ -224,7 +186,7 @@ private fun statPage(key: String): StatPage? = when (key) {
 
 /** Today's activity so far, from the live heart rate when there is enough of it. */
 @Composable
-private fun rememberTodayEffort(viewModel: AppViewModel, row: DailyMetric?): Double? {
+internal fun rememberTodayEffort(viewModel: AppViewModel, row: DailyMetric?): Double? {
     val context = LocalContext.current
     val cycle by viewModel.activeDayCycle.collectAsStateWithLifecycle()
     var live by remember { mutableStateOf<Double?>(null) }
@@ -242,7 +204,6 @@ private fun rememberTodayEffort(viewModel: AppViewModel, row: DailyMetric?): Dou
 @Composable
 fun NightScreen(viewModel: AppViewModel, onMore: () -> Unit) {
     val context = LocalContext.current
-    val c = LookStore.colors
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
     val latestRow by viewModel.today.collectAsStateWithLifecycle()
     val today = logicalDayNow().toString()
@@ -286,10 +247,7 @@ fun NightScreen(viewModel: AppViewModel, onMore: () -> Unit) {
                 StageTotals(listOf(Stage.DEEP to row.deepMin, Stage.DREAM to row.remMin, Stage.LIGHT to row.lightMin, Stage.AWAKE to awake))
             }
         }
-        HistoryCard(
-            days.mapNotNull { d -> d.totalSleepMin?.let { ChartPoint(d.day, it) } },
-            c.sleepFill, fromZero = true, { homeDuration(it) }, goal = goal,
-        )
+        Over { SleepHistory(days, goal, it) }
         Tonight(remember(wakeTimes, goal) { bedtimeTonight(wakeTimes, goal, ZoneId.systemDefault()) }, goal)
         More(onMore)
     }
@@ -340,7 +298,6 @@ private fun StageTotals(totals: List<Pair<Stage, Double?>>) {
 @Composable
 fun HeartScreen(viewModel: AppViewModel, onStat: (String) -> Unit, onBreathe: () -> Unit, onConnect: () -> Unit, onMore: () -> Unit) {
     val context = LocalContext.current
-    val c = LookStore.colors
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
     val latestRow by viewModel.today.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()

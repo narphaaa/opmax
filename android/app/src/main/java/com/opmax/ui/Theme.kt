@@ -561,6 +561,8 @@ internal fun opmaxColorScheme(t: PaletteTokens, dark: Boolean): ColorScheme {
         onBackground = t.textPrimary,
         surface = t.surfaceRaised,
         onSurface = t.textPrimary,
+        // Material mixes this into raised surfaces. Its own is purple, which turned every dialog lilac.
+        surfaceTint = t.surfaceRaised,
         surfaceVariant = t.surfaceOverlay,
         onSurfaceVariant = t.textSecondary,
         outline = t.hairline,
@@ -572,6 +574,8 @@ internal fun opmaxColorScheme(t: PaletteTokens, dark: Boolean): ColorScheme {
 
 private val OpmaxMaterialTypography = Typography(
     displayLarge = OpmaxType.display(72f),
+    // Dialog titles. Left out, it is Roboto.
+    headlineSmall = OpmaxType.title1,
     titleLarge = OpmaxType.title1,
     titleMedium = OpmaxType.title2,
     titleSmall = OpmaxType.headline,

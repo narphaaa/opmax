@@ -656,7 +656,6 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                                 health = { nav.navigate(Destination.Health.route) },
                                 heart = { nav.navigate(Destination.Heart.route) },
                                 breathe = { nav.navigate(Destination.Breathe.route) },
-                                workouts = { nav.openHomeTab(HomeTab.WORKOUTS) },
                                 activeWorkout = {
                                     viewModel.openActiveWorkout()
                                     nav.navigate(Destination.Live.route)
@@ -725,7 +724,24 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 composable(Destination.Explore.route) { TrendsExploreScreen(viewModel) }
                 composable(Destination.Automations.route) { AutomationsScreen(viewModel) }
                 composable(Destination.SmartAlarm.route) { SmartAlarmScreen(viewModel) }
-                composable(Destination.Workouts.route) { WorkoutsScreen(viewModel) }
+                composable(Destination.Workouts.route) {
+                    if (HomeStyleStore.simple) {
+                        WorkoutsHomeScreen(
+                            viewModel,
+                            WorkoutLinks(
+                                active = {
+                                    viewModel.openActiveWorkout()
+                                    nav.navigate(Destination.Live.route)
+                                },
+                                connect = { nav.navigate(Destination.Devices.route) },
+                                all = { nav.navigate(ALL_WORKOUTS_ROUTE) },
+                            ),
+                        )
+                    } else {
+                        WorkoutsScreen(viewModel)
+                    }
+                }
+                composable(ALL_WORKOUTS_ROUTE) { WorkoutsScreen(viewModel) }
                 composable(Destination.Intelligence.route) { IntelligenceScreen(viewModel) }
 
                 // --- Placeholder routes (later waves fill these in) ---
@@ -735,7 +751,21 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         onBreathe = { nav.navigateTopLevel(Destination.Breathe.route) },
                     )
                 }
-                composable(Destination.Trends.route) { TrendsScreen(viewModel) }
+                composable(Destination.Trends.route) {
+                    if (HomeStyleStore.simple) {
+                        HistoryScreen(
+                            viewModel,
+                            HistoryLinks(
+                                sleep = { nav.navigate(Destination.Night.route) },
+                                metric = { key -> nav.navigate("stat/$key") },
+                                more = { nav.navigate(ALL_TRENDS_ROUTE) },
+                            ),
+                        )
+                    } else {
+                        TrendsScreen(viewModel)
+                    }
+                }
+                composable(ALL_TRENDS_ROUTE) { TrendsScreen(viewModel) }
                 composable(Destination.Insights.route) { InsightsScreen(viewModel, onOpenInsightsHub = { nav.navigateTopLevel(Destination.InsightsHub.route) }) }
                 composable(Destination.Compare.route) { CompareScreen(viewModel) }
                 composable(Destination.Health.route) {
@@ -1408,3 +1438,7 @@ fun ComingSoon(text: String, modifier: Modifier = Modifier) {
 
 /** The full dashboard, opened from the simple home screen. */
 private const val DETAILED_HOME_ROUTE = "today_detailed"
+
+/** The full Workouts and Trends pages, opened from the simple ones. */
+private const val ALL_WORKOUTS_ROUTE = "workouts_all"
+private const val ALL_TRENDS_ROUTE = "trends_all"
