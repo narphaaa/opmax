@@ -377,8 +377,18 @@ def _required_v3_exemptions(
     ):
         for identity in set(current_sets[name]) - set(base_sets[name]):
             required.add((f"add-{singular}", identity))
-    for name in ("function_pairs", "property_pairs", "constant_pairs"):
+    # A pair is only lost if one half is still here. When both are gone the feature was removed on both
+    # platforms, and nothing is left to keep in step.
+    for name, declared in (
+        ("function_pairs", "functions"),
+        ("property_pairs", "properties"),
+        ("constant_pairs", "constants"),
+    ):
+        here = set(current_sets[declared])
         for identity in set(base_sets[name]) - set(current_sets[name]):
+            swift, kotlin = identity.split("\u0000")
+            if f"swift\u0000{swift}" not in here and f"kotlin\u0000{kotlin}" not in here:
+                continue
             required.add((f"remove-{name[:-1].replace('_', '-')}", identity))
     for identity in current_findings - base_findings:
         required.add(("add-finding", identity))

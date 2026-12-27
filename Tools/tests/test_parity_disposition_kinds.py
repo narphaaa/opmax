@@ -24,7 +24,7 @@ class DispositionKindVocabularyTests(unittest.TestCase):
     EMPTY = {
         "unpaired_files": [], "unpaired_functions": [], "unpaired_properties": [],
         "unpaired_constants": [], "function_pairs": [], "property_pairs": [],
-        "constant_pairs": [],
+        "constant_pairs": [], "functions": [], "properties": [], "constants": [],
     }
 
     def _required_kinds(self) -> set[str]:
@@ -58,6 +58,17 @@ class DispositionKindVocabularyTests(unittest.TestCase):
     def test_property_kind_is_singular(self) -> None:
         self.assertIn("add-unpaired-property", self._required_kinds())
         self.assertNotIn("add-unpaired-propertie", self._required_kinds())
+
+    def test_a_pair_removed_from_both_platforms_needs_no_disposition(self) -> None:
+        swift, kotlin = "X.swift::a/1#1", "X.kt::a/1#1"
+        for pairs, declared in (("function_pairs", "functions"), ("property_pairs", "properties"),
+                                ("constant_pairs", "constants")):
+            base = {**self.EMPTY, pairs: [f"{swift}\0{kotlin}"]}
+            for left in ([], [f"swift\0{swift}"], [f"kotlin\0{kotlin}"], [f"swift\0{swift}", f"kotlin\0{kotlin}"]):
+                with self.subTest(pairs=pairs, left=left):
+                    required = parity_ratchet._required_v3_exemptions(
+                        base, {**self.EMPTY, declared: left}, set(), set())
+                    self.assertEqual(len(required), 1 if left else 0)
 
     def test_out_of_scope_twin_requires_excluded_swift_path(self) -> None:
         identity = "kotlin\0android/app/src/main/java/com/opmax/data/WhoopRepository.kt::hrUnionFingerprint/3#1"
