@@ -585,6 +585,14 @@
       "identity_sha256": "25be9f7f8824313239e9e2260aa30e2a728682c77b7f6e7cc776969ea9ae322c",
       "platform": "kotlin",
       "rationale": "Reads Room's database version so a backup from a newer app is refused. GRDB doesn't use that number."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/opmax/data/WhoopDatabase.kt::onOpen/1#1",
+      "identity_sha256": "7ebf9398dbcbea0ec305ee3f5d204ad21f137120fdd55a4c28f16458568166dc",
+      "platform": "kotlin",
+      "rationale": "Clears the chat of the removed AI Coach. Opmax for iPhone was never released, so nobody has one there."
     }
   ]
 }

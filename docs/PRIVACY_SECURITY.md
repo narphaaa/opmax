@@ -53,10 +53,9 @@ these are features, not a count of individual requests or destinations.
 
 | Path / platforms | Default and trigger | What is sent | Destination |
 | --- | --- | --- | --- |
-| AI Coach / macOS, iOS, Android (§1.1a) | Unconfigured initially; requests after provider setup for chat, model refresh or enabled briefs | Provider authentication when required; conversation text; health summaries only with data consent; optional chart attachment on Apple/Gemini | Chosen provider or Custom server |
-| Oura history import / opt-in macOS, iOS build (§1.1b) | Compiled out by default; user starts authorization/import | OAuth credentials, authorization/refresh tokens and history query parameters; no existing Opmax health data | `cloud.ouraring.com`, `api.ouraring.com` |
-| Update check / macOS, iOS, Android (§1.1c) | Automatic check **on by default**, at most daily after onboarding/Terms; manual check on tap | Public release `GET`; no health data or app-added user/account identifier | `api.github.com` |
-| Self-hosted push / Android (§1.1d) | Experimental, **off by default**; configured export after offload/launch or on tap; explicit connection test | Bearer authentication; capability `GET`; versioned health batches with local installation/device IDs on export | User-owned HTTP(S) endpoint |
+| Oura history import / opt-in macOS, iOS build (§1.1a) | Compiled out by default; user starts authorization/import | OAuth credentials, authorization/refresh tokens and history query parameters; no existing Opmax health data | `cloud.ouraring.com`, `api.ouraring.com` |
+| Update check / macOS, iOS, Android (§1.1b) | Automatic check **on by default**, at most daily after onboarding/Terms; manual check on tap | Public release `GET`; no health data or app-added user/account identifier | `api.github.com` |
+| Self-hosted push / Android (§1.1c) | Experimental, **off by default**; configured export after offload/launch or on tap; explicit connection test | Bearer authentication; capability `GET`; versioned health batches with local installation/device IDs on export | User-owned HTTP(S) endpoint |
 
 **Platform services are a separate boundary.** Apple's workout route view uses `MKMapView`
 (`Strand/Screens/WorkoutDetailView.swift`), which can load map data for the displayed region.
@@ -65,14 +64,13 @@ Opening a web link hands it to a browser; Apple Health/Health Connect and sidelo
 own network and sharing settings. This inventory does not promise those services are offline.
 
 For ordinary strap collection without Opmax's direct HTTP requests: turn off **Check automatically**
-in Settings → About, leave the AI Coach and self-hosted push unconfigured, use a default build
+in Settings → About, leave self-hosted push unconfigured, use a default build
 without the Oura cloud import, and do not tap the manual update check. This does not disable
 platform-service traffic such as the route map.
 
-Networking clients live in the app targets: `Strand/AI/`, `Strand/Oura/`, `Strand/System/UpdateChecker.swift`,
-and Android's `ai/`, `update/` and `push/` packages. The biometric pipeline and Swift packages under
-`Packages/` do not make runtime network requests; shared parsers such as `SseDeltas` only process
-already-received text. Android's Oura support is local BLE, with no equivalent to the cloud import.
+Networking clients live in the app targets: `Strand/Oura/`, `Strand/System/UpdateChecker.swift`,
+and Android's `update/` and `push/` packages. The biometric pipeline and Swift packages under
+`Packages/` do not make runtime network requests. Android's Oura support is local BLE, with no equivalent to the cloud import.
 
 The package manifests reference dependency *download* URLs that Swift Package Manager
 resolves at build time, never at runtime:
@@ -86,35 +84,7 @@ Packages/OpmaxLocalAccess/Package.swift → https://github.com/groue/GRDB.swift.
 GRDB.swift is the SQLite layer; ZIPFoundation is the archive reader used by the
 importers. Neither opens a socket.
 
-<a id="11a-the-ai-coach-optional-off-by-default-bring-your-own-key"></a>
-
-### 1.1a The AI Coach (optional, provider setup required)
-
-The AI Coach sends requests directly to the provider you choose:
-
-- **Unconfigured until you set it up.** Hosted providers (Anthropic, OpenAI and Google Gemini)
-  require your API key. A Custom OpenAI-compatible server requires an explicit Connect action;
-  its key is optional. A server on the same machine receives requests locally; a LAN or remote
-  server receives them over that network. "Self-hosted" does not necessarily mean on-device.
-- **What triggers a request.** Sending a question, refreshing the provider's model list, or
-  connecting a Custom server (which fetches its models). With data consent, opening an empty
-  Coach conversation can generate a brief. A separately enabled morning brief can also request
-  one without a chat question. Saving a hosted-provider key alone does not fetch models.
-- **What is sent.** Chat requests include your question and conversation context. With the
-  separate, default-off data consent, they also include compact summaries of recent metrics
-  and workouts. Additional on-device-signal summaries require another opt-in. On Apple,
-  Gemini can also receive a rendered chart when its default-off multimodal option is enabled
-  and you attach one. Model-list requests send authentication where required, without health
-  summaries. Scheduled briefs require provider configuration and data consent.
-- **What is not automatically attached.** Raw biometric streams, BLE frames and local device
-  identifiers. Text you type and charts you attach can contain personal information.
-- **Your provider, your relationship.** Opmax operates no intermediary. Provider retention and
-  processing policies apply to what you send. The conversation is also stored locally in Opmax.
-
-Code: `Strand/AI/AICoach.swift`, `Strand/AI/AIProvider.swift`, `Strand/AI/Providers/`,
-`Strand/System/CoachBriefScheduler.swift`; Android `com.opmax.ai` and `com.opmax.ui.CoachViewModel`.
-
-### 1.1b The Oura history import (compiled out by default, bring your own OAuth app)
+### 1.1a The Oura history import (compiled out by default, bring your own OAuth app)
 
 The Oura history import pulls your own historical Oura data into Opmax over Oura's official
 API — a one-time, foreground backfill you trigger yourself, not an ongoing background sync
@@ -149,13 +119,12 @@ API — a one-time, foreground backfill you trigger yourself, not an ongoing bac
   deletes the stored tokens plus every row this lane wrote — including the raw archive
   (`ouraRaw` table, see `docs/DATA_MODEL.md`).
 - **Tokens in the Keychain, not a plist.** The access/refresh tokens are stored via
-  `OuraTokenStore` as a single Keychain item (`kSecAttrAccessibleAfterFirstUnlock`), the
-  same pattern as the AI Coach's API key (`AIKeyStore`) — never UserDefaults, never on
+  `OuraTokenStore` as a single Keychain item (`kSecAttrAccessibleAfterFirstUnlock`) — never UserDefaults, never on
   disk in the clear.
 
 If you never build the lane in, your binary cannot call `ouraring.com` — the code is not there.
 
-### 1.1c The update check
+### 1.1b The update check
 
 Opmax is sideloaded on every platform — there is no App Store or Play Store to update it — so an install
 that is never told about a release simply runs an old build indefinitely. Two paths address that, and
@@ -179,7 +148,7 @@ manual button then remains the only way Opmax touches the network for this.
 Code: `Strand/System/UpdateChecker.swift` + `Strand/System/UpdateAvailability.swift` (Swift),
 `com.opmax.update.UpdateCheck` + `com.opmax.update.UpdateAvailability` (Android).
 
-### 1.1d Self-hosted push (Experimental, Android, off by default)
+### 1.1c Self-hosted push (Experimental, Android, off by default)
 
 Self-hosted push keeps a fresh one-way copy of selected rows on a machine the user controls. It is
 not an Opmax cloud, account, restore path, or two-way sync:
@@ -214,7 +183,7 @@ not an Opmax cloud, account, restore path, or two-way sync:
 The repository ships the Android client and protocol document, not a server. The feature remains
 Experimental and default-off under the boundary in [`SCOPE.md`](SCOPE.md).
 
-### 1.2 The macOS sandbox (and what it means for the AI Coach and the Oura import)
+### 1.2 The macOS sandbox (and what it means for the Oura import)
 
 On macOS the App Sandbox is the backstop. The app ships with a minimal entitlement set
 (`Strand/Resources/Strand.entitlements`):
@@ -236,12 +205,10 @@ That is the entire entitlement file. Four keys:
   your device."*
 - **`files.user-selected.read-write`** — lets the app read import files the user
   explicitly picks (and write the database in its own container).
-- **`network.client`** — outbound socket access. Added for the AI Coach on a
-  signed/sandboxed build, where the sandbox otherwise refuses any socket the app tries
-  to open (#128); the Oura history import (§1.1b) now relies on the same entitlement. The
-  ad-hoc distributed build applies **no** entitlements at all (unsigned build + ad-hoc
-  re-sign), so this key only matters for a signed/sandboxed build. The update check (§1.1c)
-  also uses outbound network access. The entitlement permits connections; feature code
+- **`network.client`** — outbound socket access, which a signed/sandboxed build needs for the
+  update check (§1.1b) and the Oura history import (§1.1a). The ad-hoc distributed build
+  applies **no** entitlements at all (unsigned build + ad-hoc re-sign), so this key only
+  matters for a signed/sandboxed build. The entitlement permits connections; feature code
   determines when they happen and what they carry.
 
 Notably **absent**:
@@ -600,17 +567,17 @@ dedicated source id `nutrition-csv`, alongside your other metrics and entirely o
 
 - **No Opmax account, no Opmax login.** Nothing to sign into with Opmax itself; Opmax
   issues no credentials of its own. The one exception is opt-in: the Oura history import
-  (§1.1b) has *you* sign into *your own* Oura account, at Oura's own login page, over
+  (§1.1a) has *you* sign into *your own* Oura account, at Oura's own login page, over
   OAuth — Opmax never sees your Oura password, only the resulting tokens, kept in the
   Keychain.
 - **No telemetry / analytics / crash reporting.** No third-party SDKs of that kind.
-- **No Opmax cloud, account sync, or operated remote backup.** The Oura history import (§1.1b) is
-  **inbound only**. Android self-hosted push (§1.1d) is the sole standing outbound export: off by
+- **No Opmax cloud, account sync, or operated remote backup.** The Oura history import (§1.1a) is
+  **inbound only**. Android self-hosted push (§1.1c) is the sole standing outbound export: off by
   default, one-way, and directed only to the endpoint the user configured and owns.
 - **No advertising identifiers, no tracking.**
 - **No WHOOP account or API credentials.** Opmax talks only to the strap over local
   BLE; it does not authenticate against, or pull from, any WHOOP server. (Oura is the
-  one account-based exception — see above and §1.1b.)
+  one account-based exception — see above and §1.1a.)
 
 ---
 
@@ -619,7 +586,7 @@ dedicated source id `nutrition-csv`, alongside your other metrics and entirely o
 | Surface | Risk | Mitigation | Where |
 |---------|------|------------|-------|
 | Process | Data exfiltration / network egress | Feature defaults, triggers, destinations and payloads are documented once in the [§1.1 inventory](#11-network-paths-canonical-inventory), including update checks and platform-service boundaries. No Opmax server, account or telemetry. Internet permission is not a destination allow-list. | App HTTP clients and source paths in §1.1 |
-| Oura history import | OAuth token / scope leakage, cross-account data mixing | Compiled out by default (`OURA_CLOUD_IMPORT`, §1.1b); tokens Keychain-only (`kSecAttrAccessibleAfterFirstUnlock`, never UserDefaults/plist); fixed OAuth scopes set at build time; raw + normalized rows partitioned under `deviceId = "oura-api"`; Oura's own scores kept reference-only (`ref_*`/`oura_*` metricSeries keys, never Opmax's Charge/Effort/Rest); `.cloudImport` is structurally priority-2 so it never seizes a WHOOP day; Forget Oura access purges tokens + every `oura-api` row incl. the raw archive | `Strand/Oura/OuraTokenStore.swift`, `Strand/Oura/OuraConnectModel.swift`, `Packages/WhoopStore/Sources/WhoopStore/OuraRawStore.swift` |
+| Oura history import | OAuth token / scope leakage, cross-account data mixing | Compiled out by default (`OURA_CLOUD_IMPORT`, §1.1a); tokens Keychain-only (`kSecAttrAccessibleAfterFirstUnlock`, never UserDefaults/plist); fixed OAuth scopes set at build time; raw + normalized rows partitioned under `deviceId = "oura-api"`; Oura's own scores kept reference-only (`ref_*`/`oura_*` metricSeries keys, never Opmax's Charge/Effort/Rest); `.cloudImport` is structurally priority-2 so it never seizes a WHOOP day; Forget Oura access purges tokens + every `oura-api` row incl. the raw archive | `Strand/Oura/OuraTokenStore.swift`, `Strand/Oura/OuraConnectModel.swift`, `Packages/WhoopStore/Sources/WhoopStore/OuraRawStore.swift` |
 | Filesystem | Broad disk access | Only `files.user-selected.read-write`; data stays in the sandbox container | `Strand.entitlements`, `Strand/Collect/StorePaths.swift` |
 | BLE frames | Malformed / adversarial packets | CRC8 + CRC32 (+ CRC16 for v5) gating; reject on failure | `WhoopProtocol/Framing.swift`, `Strand/BLE/FrameRouter.swift` |
 | BLE frames | Out-of-bounds reads from short/lying length | `nil`-returning bounds-checked readers; slice clamping; min-length guards | `WhoopProtocol/Interpreter.swift` |

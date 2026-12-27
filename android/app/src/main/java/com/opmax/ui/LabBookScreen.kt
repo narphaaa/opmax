@@ -84,7 +84,7 @@ import kotlin.math.sqrt
 // SELF-CONTAINED: reads/writes markers through `vm.repo` (the Lab Book DAO methods +
 // metricSeries projection). Raw readings store under the strap device id ("my-whoop");
 // every write also projects a daily series under LAB_BOOK_SOURCE_ID so Compare/Explore/
-// Coach see markers unchanged. The "Compare with a signal" surface reuses the same
+// see markers unchanged. The "Compare with a signal" surface reuses the same
 // Pearson idiom + restrained copy as the Compare screen.
 //
 // NON-CLINICAL (load-bearing): no word here asserts a clinical judgement; any reference

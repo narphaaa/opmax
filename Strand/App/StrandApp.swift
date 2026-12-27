@@ -22,10 +22,7 @@ struct StrandApp: App {
         // Foreground presentation: without a delegate, macOS suppresses a notification's banner while the
         // app is frontmost, so a reminder tested with Opmax open would show nothing. Mirrors iOS.
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
-        // K5: tapping a scheduled morning-brief notification routes to Coach via the shared NavRouter.
-        let router = NavRouter()
-        _router = StateObject(wrappedValue: router)
-        NotificationPresenter.shared.onCoachBriefTapped = { [weak router] in router?.openCoach() }
+        _router = StateObject(wrappedValue: NavRouter())
     }
 
     @StateObject private var model = AppModel()
@@ -53,7 +50,6 @@ struct StrandApp: App {
                 .environmentObject(model.profile)
                 .environmentObject(model.behavior)
                 .environmentObject(model.intelligence)
-                .environmentObject(model.coach)
                 .environmentObject(router)
                 .environmentObject(UpdateStore.shared)
                 // v5 L3: the shared stress check-in nudge surface, so the Breathe screen's passive

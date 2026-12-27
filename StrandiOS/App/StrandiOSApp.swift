@@ -80,17 +80,9 @@ struct StrandiOSApp: App {
         // is open, so a user testing the wind-down reminder with Opmax foregrounded sees nothing. Register
         // before the first scene so any early-fired notification is presented.
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
-        // K5: tapping a scheduled morning-brief notification routes to Coach via the shared NavRouter.
-        let router = NavRouter()
-        _router = StateObject(wrappedValue: router)
-        NotificationPresenter.shared.onCoachBriefTapped = { [weak router] in router?.openCoach() }
+        _router = StateObject(wrappedValue: NavRouter())
         let model = AppModel()
         _model = StateObject(wrappedValue: model)
-        CoachBriefScheduler.register(generateBrief: { [weak coach = model.coach] in
-            await coach?.generateBrief()
-        }, log: { [weak model] line in
-            model?.live.append(log: AppModel.stamped(line))
-        })
         // Settings → "Keep screen on while syncing". Wired once here, not as another modifier on `body`.
         SyncKeepAwake.shared.attach(to: model.live)
         // The strap-sync Live Activity (Lock Screen + Dynamic Island). Same placement, same reason — and
@@ -226,7 +218,6 @@ struct StrandiOSApp: App {
                 .environmentObject(model.profile)
                 .environmentObject(model.behavior)
                 .environmentObject(model.intelligence)
-                .environmentObject(model.coach)
                 .environmentObject(health)
                 .environmentObject(router)
                 .environmentObject(UpdateStore.shared)
@@ -347,8 +338,7 @@ struct StrandiOSApp: App {
         // safe no-op until the user opts in.
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active {
-                CoachBriefScheduler.activateIfEnabled { await model.coach.generateBrief() }
-                model.drainPendingIntents(router: router)
+                model.drainPendingIntents()
                 // iOS starts a Lift Log banner only for an app on screen, so a banner lost while Opmax was in
                 // the background comes back now, whether or not the strap is sending anything.
                 pushLiftActivity()

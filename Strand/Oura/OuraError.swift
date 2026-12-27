@@ -5,7 +5,6 @@
 import Foundation
 
 /// User-facing failure reasons for the Oura cloud-import lane, mapped to clear, non-crashing messages.
-/// Mirrors AICoachError's shape (LocalizedError + errorDescription).
 enum OuraError: LocalizedError, Equatable {
     case notConnected
     case authFailed(String)

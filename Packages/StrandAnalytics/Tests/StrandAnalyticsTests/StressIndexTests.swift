@@ -19,7 +19,7 @@ final class StressIndexTests: XCTestCase {
         XCTAssertEqual(comp!.moSec, 0.825, accuracy: 1e-9)
         XCTAssertEqual(comp!.aMoPercent, 59.09090909090909, accuracy: 1e-9)
         XCTAssertEqual(comp!.si, 223.82920110192836, accuracy: 1e-9)
-        XCTAssertEqual(StressIndex.stressIndex(rawRR: rr)!, 223.82920110192836, accuracy: 1e-9)
+        XCTAssertEqual(StressIndex.components(rawRR: rr)!.si, 223.82920110192836, accuracy: 1e-9)
     }
 
     // MARK: - Monotonicity: a tighter histogram (more rigid rhythm) raises SI
@@ -29,8 +29,8 @@ final class StressIndexTests: XCTestCase {
         // the rigid series: tall narrow peak + small range both push SI up.
         let broad: [Double] = (0..<30).map { 700.0 + Double($0 % 11) * 18.0 }   // spread ~700..880
         let rigid: [Double] = (0..<30).map { i in i % 6 == 0 ? 810.0 : 800.0 }  // nearly all 800
-        let siBroad = StressIndex.stressIndex(rawRR: broad)
-        let siRigid = StressIndex.stressIndex(rawRR: rigid)
+        let siBroad = StressIndex.components(rawRR: broad)?.si
+        let siRigid = StressIndex.components(rawRR: rigid)?.si
         XCTAssertNotNil(siBroad)
         XCTAssertNotNil(siRigid)
         XCTAssertGreaterThan(siRigid!, siBroad!, "a rigid, tightly-clustered rhythm has a higher Stress Index")
@@ -40,20 +40,20 @@ final class StressIndexTests: XCTestCase {
 
     func testTooFewBeatsReturnsNil() {
         let rr = Array(repeating: 800.0, count: StressIndex.minBeats - 1)
-        XCTAssertNil(StressIndex.stressIndex(rawRR: rr))
+        XCTAssertNil(StressIndex.components(rawRR: rr)?.si)
     }
 
     func testDegenerateRangeReturnsNil() {
         // All-equal beats: MxDMn == 0 → SI undefined → nil (never Infinity).
         let rr = Array(repeating: 800.0, count: 30)
-        XCTAssertNil(StressIndex.stressIndex(rawRR: rr))
+        XCTAssertNil(StressIndex.components(rawRR: rr)?.si)
     }
 
     func testRRIntervalOverloadMatchesRaw() {
         let raw: [Double] = [700, 720, 740, 760, 780, 800, 820, 840, 860, 800, 800,
                              800, 800, 820, 780, 800, 810, 790, 800, 800, 805, 795]
         let rr = raw.enumerated().map { RRInterval(ts: 1000 + $0.offset, rrMs: Int($0.element)) }
-        XCTAssertEqual(StressIndex.stressIndex(rr: rr)!, StressIndex.stressIndex(rawRR: raw)!, accuracy: 1e-9)
+        XCTAssertEqual(StressIndex.components(rr: rr)!.si, StressIndex.components(rawRR: raw)!.si, accuracy: 1e-9)
     }
 
     func testMostlyRejectedSpotCaptureReturnsNil() {

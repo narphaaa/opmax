@@ -87,7 +87,7 @@ is in [`IOS.md` → "Lessons from the fold-in"](IOS.md).
 
 Worked examples from recent releases: **#137** (workout re-score) — a pure `ManualWorkoutRescore`
 helper in `StrandAnalytics` + a Kotlin twin, both wired into each platform's `IntelligenceEngine`;
-**#131** (local-LLM AI Coach) — a provider abstraction added on both; **#140** (journal curation) —
+**#140** (journal curation) —
 shared model + per-client edit UI. Each is "one idea, ported deliberately."
 
 ## What is *not* shared (and why that's fine)

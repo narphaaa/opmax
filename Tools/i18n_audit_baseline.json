@@ -101,38 +101,6 @@
       "Trend"
     ],
     [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Bring your own API key. It is stored encrypted on this device and only used to "
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Fetching…"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Only if your server requires one"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Paste your ${provider.displayName} key"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Point the coach at any OpenAI-compatible server: a local model (Ollama, LM "
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Private by default: only your question and a short metrics summary are sent, "
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "Refresh models"
-    ],
-    [
-      "android/app/src/main/java/com/opmax/ui/CoachScreen.kt",
-      "The coach talks only to the server URL you set. Point it at a local model to "
-    ],
-    [
       "android/app/src/main/java/com/opmax/ui/CompareScreen.kt",
       "Add metric"
     ],
@@ -1785,18 +1753,6 @@
     [
       "Strand/Screens/WorkoutsView.swift",
       "of 21"
-    ],
-    [
-      "Strand/System/CoachBriefScheduler.swift",
-      "Coach brief unavailable"
-    ],
-    [
-      "Strand/System/CoachBriefScheduler.swift",
-      "Couldn't generate today's brief. Tap to try again in Coach."
-    ],
-    [
-      "Strand/System/CoachBriefScheduler.swift",
-      "Today's coaching brief"
     ],
     [
       "StrandiOSWidgets/StressWidget.swift",

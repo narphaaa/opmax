@@ -82,7 +82,7 @@ struct IOSDiagnostics {
     /// macOS: best-effort "is this a signed plus notarized build". Opmax's macOS build is intentionally
     /// unsigned/un-notarized for anonymity, so this is expected false; we report it honestly. nil off macOS.
     var macSigned: Bool? = nil
-    /// macOS: whether the App Sandbox is in effect (the AI-Coach network-entitlement gate). nil off macOS.
+    /// macOS: whether the App Sandbox is in effect (it needs the network entitlement for the update check). nil off macOS.
     var macSandboxed: Bool? = nil
 
     // MARK: Derived
@@ -104,7 +104,7 @@ struct IOSDiagnostics {
     /// from `Bundle.main.bundleIdentifier`. That is correct as built, and it is exactly what a re-signer
     /// breaks: rewriting `CFBundleIdentifier` without rewriting the permitted list leaves the two
     /// disagreeing, `BGTaskScheduler.register` refuses every one of them, and the scheduled re-score, the
-    /// Health write-back, the Coach brief and the scheduled export all become inert with no visible error.
+    /// Health write-back and the scheduled export all become inert with no visible error.
     ///
     /// Reported rather than worked around: the app cannot register an identifier iOS has not permitted, so
     /// the only fix is on the signing side. Naming it is what turns "background sync stopped" into
@@ -129,7 +129,7 @@ struct IOSDiagnostics {
         // mistake, where "the strap refused" was printed for a local SecurityException.
         return "Background tasks: WILL NOT REGISTER - this build runs as \(runtimeID), Info.plist permits "
             + "identifiers under \(baked ?? "a different prefix") - the derived identifiers are not in the "
-            + "permitted list, so scheduled re-score, Health write-back, Coach brief and scheduled export "
+            + "permitted list, so scheduled re-score, Health write-back and scheduled export "
             + "cannot start"
     }
 
@@ -164,7 +164,7 @@ struct IOSDiagnostics {
             lines.append("Signed / notarized: \(signed ? "yes" : "no (unsigned build, Gatekeeper bypass expected)")")
         }
         if let sb = macSandboxed {
-            lines.append("App Sandbox: \(sb ? "on (network entitlement gates the AI Coach)" : "off")")
+            lines.append("App Sandbox: \(sb ? "on" : "off")")
         }
         return lines
         #else

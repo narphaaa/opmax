@@ -976,7 +976,7 @@ abstract class WhoopDatabase : RoomDatabase() {
             }
         }
 
-        /** PRD-K2: persisted Coach conversation history (schema v37). Swift twin: WhoopStore
+        /** The removed AI Coach's chat (schema v37), kept so old backups still fit. Swift twin: WhoopStore
          *  Database.swift `v43-coach-messages` migration. Column order matches [CoachMessageRow]
          *  field declaration order so Room's generated `CREATE TABLE` shape agrees. */
         internal val MIGRATION_36_37 = object : Migration(36, 37) {
@@ -1199,6 +1199,10 @@ abstract class WhoopDatabase : RoomDatabase() {
                                 "'${WhoopLiveCapabilities.encoded("WHOOP")}', 'active', $now, $now)",
                         )
                     }
+
+                    // The AI Coach went in 1.0.3, so there is no screen left to clear its chat from. On every
+                    // open, because a restored backup can bring an old chat back.
+                    override fun onOpen(db: SupportSQLiteDatabase) = db.execSQL("DELETE FROM `coachMessage`")
                 })
                 .build()
     }

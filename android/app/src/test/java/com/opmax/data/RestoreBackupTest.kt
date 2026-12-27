@@ -101,6 +101,15 @@ class RestoreBackupTest {
         assertEquals("1000:50", ask("SELECT ts, bpm FROM hrSample"))
     }
 
+    @Test fun an_old_coach_chat_does_not_come_back() {
+        record(heart(1000, 50))
+        val backup = backUp { it.execSQL("INSERT INTO coachMessage VALUES ('a', 'user', 'How did I sleep?', 'x', 1, 0)") }
+
+        assertEquals(DataBackup.ImportResult.NeedsRestart, DataBackup.importFrom(app, backup))
+        assertEquals("1000:50", ask("SELECT ts, bpm FROM hrSample"))
+        assertEquals("0", ask("SELECT COUNT(*) FROM coachMessage"))
+    }
+
     @Test fun a_backup_from_a_newer_app_changes_nothing() {
         record(heart(1000, 50))
         val backup = backUp { it.version = WhoopDatabase.SCHEMA_VERSION + 1 }

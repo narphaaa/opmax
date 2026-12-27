@@ -13,7 +13,7 @@ import java.time.ZoneOffset
  * Imports a nutrition CSV (daily calories / macros / body weight) into the local Room store.
  *
  * Kotlin mirror of the macOS Swift nutrition lane: SAME source id and SAME long-format
- * metricSeries keys, so charts and the AI coach read one vocabulary on both platforms:
+ * metricSeries keys, so charts read one vocabulary on both platforms:
  *
  *   source (deviceId) : "nutrition-csv"
  *   keys              : calories_in (kcal), protein_g, carbs_g, fat_g, weight (kg)

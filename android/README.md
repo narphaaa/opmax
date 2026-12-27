@@ -3,9 +3,9 @@
 An **offline WHOOP companion** for Android. Opmax connects directly to a WHOOP 4.0
 (and WHOOP 5.0) strap over Bluetooth Low Energy, reads heart rate, R-R intervals,
 battery, and sensor data, and stores everything **locally** on the device. There is
-no Opmax account, hosted server, or telemetry. Network access exists only for explicit,
-default-off features such as the AI Coach and Experimental one-way push to an endpoint
-the user owns.
+no Opmax account, hosted server, or telemetry. The only network access is a daily
+update check, which can be switched off, and an experimental one-way push to an endpoint
+the user owns, which is off by default.
 
 This is an independent Kotlin / Jetpack Compose reimplementation of the macOS/iOS
 reference app (`Strand/`, Swift). The protocol, framing, and BLE handshake are
@@ -183,11 +183,11 @@ android/
             ├── analytics/       # HRV, recovery, strain, sleep staging, auto-workout, baselines, …
             ├── ingest/          # CSV / Apple Health / Health Connect import + export
             ├── oura/ · polar/   # experimental non-WHOOP source decoders
-            ├── alarm/ · notif/ · location/ · update/ · widget/ · testcentre/ · ai/
+            ├── alarm/ · notif/ · location/ · update/ · widget/ · testcentre/
             └── ui/              # OpmaxTheme, MainActivity, AppViewModel, Compose screens, NavHost
 ```
 
-Root package: `com.opmax` · application id: `com.noop.whoop`. Debug builds append `.debug`;
+Root package: `com.opmax` · application id: `app.opmax`. Debug builds append `.debug`;
 the `demo` flavor appends `.demo`; the fork staging release appends `.staging` — so all
 install side-by-side.
 
@@ -195,12 +195,11 @@ install side-by-side.
 
 ## Permissions & why
 
-Opmax requests the platform permissions its local features need. `INTERNET` supports only
-explicit, default-off network features (the AI Coach and Experimental self-hosted push):
+Opmax requests the platform permissions its local features need. There is no
+microphone, camera or contacts permission.
 
-- **`INTERNET`** — lets those opt-in clients reach the endpoint the user selected. It is an
-  install-time capability, not evidence of background telemetry; neither feature runs until
-  configured.
+- **`INTERNET`** — for the daily update check (Settings → About switches it off) and the
+  experimental push, which does nothing until it is configured. There is no telemetry.
 
 - **`BLUETOOTH_SCAN`** (`neverForLocation`) + **`BLUETOOTH_CONNECT`** — Android 12+ (API 31+)
   runtime permissions. `neverForLocation` lets us skip the location grant on modern Android
@@ -250,7 +249,7 @@ phone **and** a WHOOP strap.
 - [ ] `./gradlew assembleFullDebug` compiles with no errors.
 - [ ] App installs and launches to the main screen without crashing.
 - [ ] Dark Opmax theme renders (surfaceBase `#060A08`, accent `#18C98B`); no white flash on launch.
-- [ ] Navigation between the main tabs works (Today / Sleep / Trends / Coach / Settings, etc.).
+- [ ] Navigation between the main tabs works (Today / Trends / Sleep / More).
 - [ ] Runtime BLE permission prompt appears on first launch (Android 12+) and is handled.
 
 **On real hardware (phone + WHOOP strap):**
@@ -268,7 +267,7 @@ phone **and** a WHOOP strap.
 
 **Privacy sanity check:**
 
-- [ ] With AI Coach and self-hosted push unconfigured, confirm no HTTP request is made during
+- [ ] With the update check off and self-hosted push unconfigured, confirm no HTTP request is made during
       launch, BLE collection, offload, analytics, or normal navigation.
 
 ---

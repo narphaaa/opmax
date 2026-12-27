@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android's XML policy cannot express RFC1918/link-local CIDR ranges. Keep platform cleartext
-  enabled so user-configured LAN LLM servers by private IP keep working (#187); the Custom
-  provider's Kotlin guard is the actual public-HTTP boundary.
-
-  Built-in cloud AI providers are hardcoded HTTPS endpoints, and arbitrary Custom URLs are rejected
-  before OkHttp attempts a request unless they are loopback, RFC1918, link-local, or .local hosts.
+  Android's XML policy cannot express RFC1918/link-local ranges. Cleartext stays on so the opt-in push can reach
+  a server at home by its private IP. PushEndpointPolicy is the actual boundary: it refuses http:// to anything
+  that isn't a loopback, RFC1918 or link-local address. The update check only uses https.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true" />

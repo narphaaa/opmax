@@ -6,7 +6,7 @@ test reality."
 
 **Goal:** A Windows desktop Opmax with the same functionality and the same design language as the macOS
 app: pair a WHOOP strap over Bluetooth, store everything on-device, compute recovery/strain/HRV/sleep
-locally, import WHOOP CSV + Apple Health, the AI Coach — all offline, no account, no cloud.
+locally, import WHOOP CSV + Apple Health — all offline, no account, no cloud.
 
 **Hard constraints:** (1) **Anonymous** — no paid code-signing certificate, no Microsoft Store account
 (both attach identity); (2) **maintainable by one Mac-based person**; (3) **BLE to a WHOOP strap is
@@ -72,10 +72,6 @@ windows/  (new Gradle module, or a desktopMain source set in a Kotlin Multiplatf
   via JNI**, or a thin native WinRT bridge. Everything *above* the raw GATT transport (the handshake, the
   v25 decode, the Backfiller, the retro-decode) is already written and reuses.
 
-### AI Coach
-Reuses directly — `com.opmax.ai.AiCoach` is plain Kotlin + OkHttp (BYOK to Anthropic/OpenAI/local LLM).
-No change.
-
 ---
 
 ## The Bluetooth spike (do this FIRST — it's the go/no-go)
@@ -137,7 +133,7 @@ ongoing cost, and it's unavoidable for *any* Windows port that does Bluetooth.
 4. **`WindowsBleClient`** — implement the transport from the spike; reuse the platform-agnostic handshake /
    Backfiller / decode / retro-decode above it.
 5. **Compose Desktop shell + UI adaptation** — desktop window, sidebar nav, reuse the screens; iterate on the Mac.
-6. **Importers + AI Coach** — wire CSV/Apple-Health import + the Coach (both reuse).
+6. **Importers** — wire CSV/Apple-Health import (reuses).
 7. **Package + anonymize + SmartScreen docs** — `anonymize-windows-app` + unsigned zip; needs a Windows box.
 8. **Hardware validation on Windows** — the real test; recruit a Windows + 4.0 tester (we already have
    community volunteers asking for more platforms).

@@ -17,7 +17,7 @@ struct OuraTokens: Equatable, Codable {
 
 /// Keychain Services wrapper for the Oura tokens. One generic-password item (JSON-encoded `OuraTokens`)
 /// under a fixed service, so tokens never land in UserDefaults, a plist, or on disk in the clear.
-/// Mirrors AIKeyStore exactly (delete-then-add, ThisDeviceOnly Keychain accessibility).
+/// Delete-then-add, ThisDeviceOnly Keychain accessibility.
 enum OuraTokenStore {
     private static let service = "com.opmax.oura"
     private static let account = "oauth-tokens"

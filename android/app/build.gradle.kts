@@ -26,8 +26,8 @@ android {
         applicationId = "app.opmax" // never change: phones would see a different app
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.2" // with AppChangelog.CURRENT_VERSION
+        versionCode = 4
+        versionName = "1.0.3" // with AppChangelog.CURRENT_VERSION
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -287,7 +287,7 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
 
-    // --- AI Coach (opt-in, bring-your-own-key). HTTP client + Keystore-backed key storage. ---
+    // --- HTTP client for the opt-in push, and Keystore-backed storage for its token and ring keys. ---
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 

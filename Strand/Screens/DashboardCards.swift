@@ -38,13 +38,6 @@ enum DashboardCard: String, CaseIterable, Identifiable {
     /// adds it via CUSTOMISE, matching the manual-first / default-OFF posture.
     case coupled
 
-    /// Optional, default-OFF (#1862): a tap-through that opens the Coach launcher SHEET rather than pushing
-    /// a screen — the one card that does. Coach is otherwise buried in More, and entering it means leaving
-    /// Today. Like `coupled` it carries no metric value of its own and is absent from `defaultSelection`, so
-    /// a fresh install never shows it: someone who does not use a provider should not gain a fixed dashboard
-    /// row for one. Opening the sheet makes NO provider request — see `CoachLauncherSheet`.
-    case coach
-
     var id: String { rawValue }
 
     /// The card's display label (the UPPERCASE WHOOP metric-row label is derived from this). Localized via
@@ -67,7 +60,6 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .calories:    return String(localized: "Calories")
         case .hydration:   return String(localized: "Hydration")
         case .coupled:     return String(localized: "Coupled view")
-        case .coach:       return String(localized: "Coach")
         }
     }
 
@@ -90,9 +82,6 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .calories:    return String(localized: "Active energy")
         case .hydration:   return String(localized: "Today's fluid")
         case .coupled:     return String(localized: "Recovery, strain and sleep in one glance")
-        // Reuses the Coach screen's own subtitle, so the card and the screen describe the feature
-        // identically and no new copy needs translating into ten locales.
-        case .coach:       return String(localized: "Ask about your charge, effort, rest and workouts, grounded in your own numbers.")
         }
     }
 
@@ -113,7 +102,6 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .calories:    return "flame.fill"
         case .hydration:   return "waterbottle.fill"
         case .coupled:     return "circle.hexagongrid.fill"
-        case .coach:       return "bubble.left.and.text.bubble.right.fill"
         }
     }
 
@@ -134,7 +122,6 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .calories:    return "kcal"
         case .hydration:   return ""    // value bakes in "<total> / <goal> L" itself
         case .coupled:     return ""    // a tap-through row, no value, so no unit
-        case .coach:       return ""    // likewise: a launcher row, no metric of its own
         }
     }
 

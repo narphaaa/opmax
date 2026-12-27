@@ -48,8 +48,7 @@ into something diagnosable.
 ## Does my data ever leave my device?
 
 No, unless you export it yourself or explicitly enable an optional network path. Opmax operates no
-servers, accounts, telemetry, or cloud sync. The AI Coach sends a compact summary only when you ask
-it a question. Android's Experimental self-hosted push can send fresh database rows after offload,
+servers, accounts, telemetry, or cloud sync. Android's Experimental self-hosted push can send fresh database rows after offload,
 at app-launch catch-up, or when the user explicitly selects **Export now**,
 but is off until you configure your own endpoint and bearer token; it is one-way and never reads
 records back. A receiver may only advertise which fixed protocol streams it accepts. A source-built
@@ -68,7 +67,7 @@ Opmax also checks once a day whether a newer release exists, because it is sidel
 and has no store to update it. That is a read of a public version number and sends nothing about you —
 no identifier, no account, no health data — and it never installs anything. It is on by default and
 switchable off in Settings → About, and the full detail is in
-[docs/PRIVACY_SECURITY.md §1.1c](PRIVACY_SECURITY.md).
+[docs/PRIVACY_SECURITY.md §1.1b](PRIVACY_SECURITY.md).
 
 ## Which numbers are measured, and which are Opmax's own estimates?
 

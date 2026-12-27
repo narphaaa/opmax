@@ -2770,7 +2770,7 @@ final class Repository: ObservableObject {
     ///
     /// Legacy detected bouts remain surfaced with an honest "Detected" badge and stay editable,
     /// dismissible and exportable; new scoring passes neither create nor reconcile them (#2187).
-    /// Dismissed spans are still filtered HERE so every consumer (Workouts, Today, Coach) preserves the
+    /// Dismissed spans are still filtered HERE so every consumer (Workouts, Today) preserves the
     /// user's prior "not a workout" decisions and the confirmation card cannot resurrect those windows.
     func workoutRows(days: Int = 4000) async -> [WorkoutRow] {
         guard let store = await ensureStore() else { return [] }

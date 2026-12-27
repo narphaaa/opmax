@@ -246,7 +246,7 @@ final class RawPhysiologyUnionTests: XCTestCase {
     }
 
     @MainActor
-    func testAICoachStressIndexReadsRRFromNonCurrentRegisteredStrap() async throws {
+    func testRRReadsCoverANonCurrentRegisteredStrap() async throws {
         let store = try await WhoopStore.inMemory()
         let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
         try registry.add(PairedDevice(id: "whoop-old", brand: "WHOOP", model: "4.0",
@@ -258,7 +258,7 @@ final class RawPhysiologyUnionTests: XCTestCase {
         _ = try await store.insert(Streams(rr: beats), deviceId: "whoop-old")
         let repo = Repository(deviceId: "whoop-new")
         repo.setStoreForTesting(store)
-        let line = await AICoachEngine(repo: repo).stressIndexLine()
-        XCTAssertNotNil(line, "coach stress context must use the same all-WHOOP R-R timeline as Stress")
+        let read = await repo.rrIntervals(from: base, to: base + 60)
+        XCTAssertEqual(read.count, beats.count, "R-R must come from every registered WHOOP strap, not just the active one")
     }
 }

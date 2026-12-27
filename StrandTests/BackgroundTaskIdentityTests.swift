@@ -6,8 +6,8 @@ import XCTest
 /// `BGTaskSchedulerPermittedIdentifiers` is baked in at BUILD time as `$(PRODUCT_BUNDLE_IDENTIFIER).<suffix>`,
 /// while every scheduler derives its own identifier at RUNTIME from `Bundle.main.bundleIdentifier`. That is
 /// correct as built. A re-signer that rewrites `CFBundleIdentifier` and not the permitted list leaves the two
-/// disagreeing, and `BGTaskScheduler.register` then refuses all four: scheduled re-score, Health write-back,
-/// the Coach brief and the scheduled export go inert with no visible error anywhere.
+/// disagreeing, and `BGTaskScheduler.register` then refuses them all: scheduled re-score, Health write-back
+/// and the scheduled export go inert with no visible error anywhere.
 ///
 /// From #2514, where a Feather-signed install appeared in Apple Health with no icon and under Inactive. The
 /// app cannot register an identifier iOS has not permitted, so this reports rather than repairs. (#2553)
@@ -15,7 +15,6 @@ final class BackgroundTaskIdentityTests: XCTestCase {
 
     private let permitted = [
         "app.opmax.debugexport",
-        "app.opmax.coachbrief",
         "app.opmax.healthwriteback",
         "app.opmax.rescore",
     ]
@@ -47,7 +46,7 @@ final class BackgroundTaskIdentityTests: XCTestCase {
     func testAForkPrefixIsFineWhenItsPlistAgrees() {
         XCTAssertNil(IOSDiagnostics.backgroundTaskIdentityFault(
             runtimeID: "com.mine.opmax",
-            permitted: ["com.mine.opmax.rescore", "com.mine.opmax.coachbrief"]))
+            permitted: ["com.mine.opmax.rescore", "com.mine.opmax.debugexport"]))
     }
 
     /// A PREFIX collision must not read as a match: `app.opmax2` is a different app, and
@@ -61,6 +60,6 @@ final class BackgroundTaskIdentityTests: XCTestCase {
     func testAListWithAtLeastOneMatchingIdentifierIsNotAFault() {
         XCTAssertNil(IOSDiagnostics.backgroundTaskIdentityFault(
             runtimeID: "app.opmax",
-            permitted: ["com.other.app.rescore", "app.opmax.coachbrief"]))
+            permitted: ["com.other.app.rescore", "app.opmax.debugexport"]))
     }
 }

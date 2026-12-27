@@ -631,16 +631,8 @@ data class AppleStepHour(
 )
 
 /**
- * PRD-K2: one persisted turn in the AI Coach conversation (Room v37 / MIGRATION_36_37). Swift
- * `coachMessage` (WhoopStore Database.swift `v43-coach-messages` migration). Lets the Coach chat
- * survive relaunch. `orderIndex` (not `createdAt`, which two streamed turns can share to the second)
- * is a monotonically-increasing counter so replay order is exact. `provider` isn't filtered on for
- * v1 (a conversation is a conversation across a provider switch) but is carried so a future
- * per-provider view/filter doesn't need another migration. NEVER added to the `.opmaxbak` backup
- * whitelist — a separate, deliberate decision (AGENTS.md's backup contract).
- *
- * Fields are declared in the SAME order as the Swift GRDB schema (id, role, text, provider,
- * createdAt, orderIndex) so the migration's CREATE TABLE column order matches Room's generated shape.
+ * The chat of the AI Coach, which was removed in 1.0.3. Always empty: opening the database clears it. The table
+ * stays so the database keeps the same shape as the backups people already have, and as the app Opmax is built on.
  */
 @Entity(tableName = "coachMessage")
 data class CoachMessageRow(

@@ -83,6 +83,7 @@ post-v9 addition currently documented here):
 | **Bookkeeping** | `cursors` | Highwater / read cursors |
 | **Metric caches** | `sleepSession`, `dailyMetric`, `journal`, `workout`, `appleDaily`, `metricSeries`, `scoreInputProvenance` | Derived metrics + their input-provider provenance + CSV / Apple-Health imports |
 | **Oura raw archive** (durable, v25) | `ouraRaw` | Verbatim Oura API payloads behind the opt-in cloud import — see below |
+| **Unused** | `coachMessage` | The chat of the AI Coach, removed in 1.0.3. Kept, always empty, so the schema still matches older backups |
 
 All timestamp columns named `ts`, `startTs`, `endTs`, `capturedAt`, etc. are **unix seconds**
 (integers). Day-keyed cache tables use a `day` text column in `YYYY-MM-DD` form and compare it
@@ -511,7 +512,7 @@ legacy scores without a row have unknown provenance and the UI omits their provi
 
 This section documents the one table added after this document's v9 baseline (see the
 schema-version note above): the lossless backstop behind the opt-in Oura history import
-(off by default; user-initiated OAuth backfill — `docs/PRIVACY_SECURITY.md` §1.1b). It is
+(off by default; user-initiated OAuth backfill — `docs/PRIVACY_SECURITY.md` §1.1a). It is
 **not** a metric cache like the tables above — it stores verbatim API responses, not decoded
 values, so any field Oura returns can be re-derived later without re-fetching.
 

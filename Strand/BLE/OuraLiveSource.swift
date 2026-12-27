@@ -3450,8 +3450,8 @@ extension OuraLiveSource: @preconcurrency CBPeripheralDelegate {
 
 // MARK: - Oura install-key Keychain accessor
 
-/// Keychain Services wrapper for the per-ring 16-byte Oura application install key. Mirrors the
-/// `AIKeyStore` generic-password pattern (`Strand/AI/AICoach.swift`) so the key never lands in
+/// Keychain Services wrapper for the per-ring 16-byte Oura application install key. A generic
+/// password item, so the key never lands in
 /// UserDefaults, a plist, or on disk in the clear. The key is scoped per `deviceId` (the `account`), so
 /// each registered ring has its own item. The install key is written here from exactly two places: the
 /// adopt key-install handshake (on an OK `0x25` ack, `OuraLiveSource.handleKeyInstallAck`) and the wizard's

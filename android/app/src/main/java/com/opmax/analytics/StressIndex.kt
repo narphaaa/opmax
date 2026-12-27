@@ -36,16 +36,10 @@ object StressIndex {
     )
 
     /**
-     * Baevsky Stress Index from R-R intervals (cleaned with the shared range + Malik ectopic pipeline).
+     * Full SI components from R-R intervals (cleaned with the shared range + Malik ectopic pipeline).
      * null when too few clean beats survive or the variation range is degenerate (all-equal beats → MxDMn 0
      * → an honest null, not Infinity).
      */
-    fun stressIndex(rr: List<RrInterval>): Double? = components(rr)?.si
-
-    /** As [stressIndex] but from a raw R-R series in milliseconds. */
-    fun stressIndexRaw(rawRR: List<Double>): Double? = componentsRaw(rawRR)?.si
-
-    /** Full SI components from R-R intervals. */
     fun components(rr: List<RrInterval>): Components? = componentsRaw(rr.map { it.rrMs.toDouble() })
 
     /** Full SI components from a raw R-R series (ms). Pure, deterministic, no clock / IO. */

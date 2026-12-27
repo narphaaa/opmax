@@ -9,7 +9,7 @@ import GRDB
 //
 // The book is `labMarker` (one row per dated reading the user entered themselves);
 // the daily `metricSeries` projection under source id `lab-book` is HOW the book talks
-// to the rest of the app (Compare / Explore / correlation / Coach see it unchanged).
+// to the rest of the app (Compare / Explore / correlation see it unchanged).
 // On every write this store ALSO upserts that daily projection, exactly as the spec
 // requires, so the two never drift.
 //
@@ -92,7 +92,7 @@ public struct LabMarkerRow: Equatable, Codable, Sendable {
 extension WhoopStore {
 
     /// The constant device-id the daily marker projection is written under, so Compare/
-    /// Explore/Coach see markers as a single-source series (spec §"Cross-platform plan").
+    /// Explore see markers as a single-source series (spec §"Cross-platform plan").
     public static let labBookSourceId = "lab-book"
 
     // MARK: - Upsert (idempotent by natural key) + project to metricSeries

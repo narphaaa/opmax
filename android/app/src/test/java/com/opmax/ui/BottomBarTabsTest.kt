@@ -7,8 +7,8 @@ import org.junit.Test
 /**
  * The bottom bar's tab set, and the one rule about it that nothing enforced (#2218).
  *
- * Promoting Coach to a tab was a four-part change, and the part that nearly shipped wrong was leaving
- * it in the More sheet as well, so one destination would have appeared in two places at once. That is
+ * Promoting a screen to a tab is easy to get half right: leave it in the More sheet as well and one
+ * destination appears in two places at once. That is
  * not a thing a reader spots: the two lists sit four hundred lines apart and neither mentions the
  * other. It is exactly a thing a test spots.
  *
@@ -27,11 +27,11 @@ class BottomBarTabsTest {
         assertTrue("a bar tab must not also appear in the More sheet, found $both", both.isEmpty())
     }
 
-    /** Matching iOS: Today, Trends, Sleep, Coach, then More, which the bar appends itself. */
+    /** Matching iOS: Today, Trends, Sleep, then More, which the bar appends itself. */
     @Test
-    fun theBarCarriesTheSameFourNamedTabsAsIOS() {
+    fun theBarCarriesTheSameNamedTabsAsIOS() {
         assertEquals(
-            listOf(Destination.Today, Destination.Trends, Destination.Sleep, Destination.Coach),
+            listOf(Destination.Today, Destination.Trends, Destination.Sleep),
             barTabs.map { it.dest },
         )
     }

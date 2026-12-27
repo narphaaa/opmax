@@ -84,13 +84,7 @@ final class DeviceRawSourceParityTests: XCTestCase {
         }
     }
 
-    func testCoachTimelineAndRhythmUseDeviceAwareRawFacades() throws {
-        let coach = try production("Strand/AI/AICoach.swift")
-        XCTAssertTrue(coach.contains("repo.rrIntervals(from:"),
-                      "AI Coach stress context must use Repository's all-source R-R facade")
-        XCTAssertFalse(coach.contains("store.rrIntervals(\n            deviceId: repo.deviceId"),
-                       "AI Coach must not pin R-R to the currently active device")
-
+    func testTimelineAndRhythmUseDeviceAwareRawFacades() throws {
         let repository = try production("Strand/Data/Repository.swift")
         guard let timelineStart = repository.range(of: "func timelineSeries(")?.lowerBound else {
             return XCTFail("Repository.timelineSeries is missing")

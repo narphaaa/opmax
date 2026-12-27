@@ -906,12 +906,8 @@ extension WhoopStore {
                 t.add(column: "sleepHrOnly", .boolean)
             }
         }
-        // PRD-K2: persist the Coach conversation on-device so it survives relaunch. One row per chat
-        // turn; `orderIndex` is a monotonically-increasing counter (not `createdAt`, which two
-        // streamed turns can share to the second) so replay order is exact. `provider` isn't filtered
-        // on for v1 (a conversation is a conversation across a provider switch) but is carried so a
-        // future per-provider view/filter doesn't need another migration. Never added to the
-        // `.opmaxbak` backup whitelist (a separate, deliberate decision — AGENTS.md's backup contract).
+        // The chat of the AI Coach, which was removed in 1.0.3. Nothing uses the table now. The migration stays
+        // because a migration that has shipped can't be taken back, and so both platforms keep one shape.
         migrator.registerMigration("v43-coach-messages") { db in
             try db.create(table: "coachMessage", options: [.ifNotExists]) { t in
                 t.column("id", .text).primaryKey()
@@ -921,8 +917,6 @@ extension WhoopStore {
                 t.column("createdAt", .integer).notNull()
                 t.column("orderIndex", .integer).notNull()
             }
-            // No index: the table is capped at maxStoredMessages (40 rows), so a full scan + sort on
-            // read is negligible and an index buys nothing worth the extra Room<->GRDB parity surface.
         }
         // #2019: carry the v26 optical window's ABSOLUTE base code beside its deltas.
         //

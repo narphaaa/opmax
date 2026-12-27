@@ -5,7 +5,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
     case today = "Today"
     case intelligence = "Intelligence"
     case insightsHub = "What Moves You"
-    case coach = "Coach"
     case live = "Live"
     case breathe = "Breathe"
     case intervals = "Intervals"
@@ -42,7 +41,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .today: return "Today"
         case .intelligence: return "Intelligence"
         case .insightsHub: return "What Moves You"
-        case .coach: return "Coach"
         case .live: return "Live"
         case .breathe: return "Breathe"
         case .intervals: return "Intervals"
@@ -86,7 +84,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .today: return String(localized: "Today")
         case .intelligence: return String(localized: "Intelligence")
         case .insightsHub: return String(localized: "What Moves You")
-        case .coach: return String(localized: "Coach")
         case .live: return String(localized: "Live")
         case .breathe: return String(localized: "Breathe")
         case .intervals: return String(localized: "Intervals")
@@ -122,7 +119,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .today: return "circle.hexagongrid.fill"
         case .intelligence: return "brain.head.profile"
         case .insightsHub: return "wand.and.sparkles"
-        case .coach: return "sparkles"
         case .live: return "waveform.path.ecg"
         case .breathe: return "lungs.fill"
         case .intervals: return "timer"
@@ -177,7 +173,7 @@ struct NavGroup: Identifiable {
         // S6: the overlapping insight surfaces (Intelligence / What Moves You / Insights / Insights Hub)
         // all collapse under this single Insights group rather than scattering across the flat list.
         NavGroup(title: "Insights", id: "insights", items: [
-            .intelligence, .insightsHub, .coach, .explore, .compare, .insights,
+            .intelligence, .insightsHub, .explore, .compare, .insights,
             .labBook, .rhythm, .trends,
         ]),
         NavGroup(title: "Data & App", id: "data_app", items: [
@@ -202,8 +198,6 @@ struct RootView: View {
     @EnvironmentObject var router: NavRouter
     /// The liquid Today (default) vs the classic Today, same flag the iOS shell + Settings toggle read.
     @AppStorage("noop.liquidTodayEnabled") private var liquidTodayEnabled = true
-    /// The Coach master switch (`noop.coachEnabled`, shared by name with Android and iOS). Default ON.
-    @AppStorage("noop.coachEnabled") private var coachEnabled = true
 
     @State private var selection: NavItem? = .today
     /// Which sidebar groups are expanded (S1, #805). Default = the group owning the launch selection
@@ -331,9 +325,6 @@ struct RootView: View {
             case .liveSession: selection = .today
             // The #627 Today journal widget routes to the Insights sidebar row (which hosts the journal card).
             case .journal: selection = .insights
-            // #1862: the Today Coach card's launcher hands off here, so the send/stream/consent surface
-            // stays in exactly one place.
-            case .coach: selection = .coach
             case .alarms: selection = .smartAlarm
             case nil: break
             }
@@ -385,15 +376,9 @@ struct RootView: View {
     /// user-search semantics (case-insensitive, diacritic-insensitive, locale-aware) in one call.
     /// ALL groups filter, including single-item Today/Sleep; a group with no hits disappears entirely.
     private func visibleItems(in group: NavGroup) -> [NavItem] {
-        // Coach is dropped here, at the RENDER site, rather than out of `NavGroup.all`. That catalogue is
-        // asserted complete -- every NavItem appears in it exactly once (the M5 routability test) -- so
-        // filtering the source would trade a hidden row for a failing invariant. Hiding it here keeps the
-        // catalogue honest and still leaves the destination routable, which matters because a saved
-        // `selection` or a deep link can still name `.coach` after the switch goes off.
-        let items = coachEnabled ? group.items : group.items.filter { $0 != .coach }
         let query = trimmedQuery
-        guard !query.isEmpty else { return items }
-        return items.filter { $0.localizedTitle.localizedStandardContains(query) }
+        guard !query.isEmpty else { return group.items }
+        return group.items.filter { $0.localizedTitle.localizedStandardContains(query) }
     }
 
     /// One selectable destination row (same Label styling the flat list used), tagged for selection.
@@ -435,7 +420,6 @@ struct RootView: View {
         case .today: todayDetail
         case .intelligence: IntelligenceView()
         case .insightsHub: InsightsHubView()
-        case .coach: CoachView()
         case .live: liveDetail
         case .breathe: BreathingView()
         case .intervals: IntervalTimerView()

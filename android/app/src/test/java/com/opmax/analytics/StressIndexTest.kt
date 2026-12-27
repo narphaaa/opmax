@@ -25,15 +25,15 @@ class StressIndexTest {
         assertEquals(0.825, comp.moSec, 1e-9)
         assertEquals(59.09090909090909, comp.aMoPercent, 1e-9)
         assertEquals(223.82920110192836, comp.si, 1e-9)
-        assertEquals(223.82920110192836, StressIndex.stressIndexRaw(rr)!!, 1e-9)
+        assertEquals(223.82920110192836, StressIndex.componentsRaw(rr)!!.si, 1e-9)
     }
 
     @Test
     fun tighterHistogramRaisesSI() {
         val broad = (0 until 30).map { 700.0 + (it % 11) * 18.0 }
         val rigid = (0 until 30).map { if (it % 6 == 0) 810.0 else 800.0 }
-        val siBroad = StressIndex.stressIndexRaw(broad)
-        val siRigid = StressIndex.stressIndexRaw(rigid)
+        val siBroad = StressIndex.componentsRaw(broad)?.si
+        val siRigid = StressIndex.componentsRaw(rigid)?.si
         assertNotNull(siBroad)
         assertNotNull(siRigid)
         assertTrue("a rigid, tightly-clustered rhythm has a higher Stress Index", siRigid!! > siBroad!!)
@@ -42,13 +42,13 @@ class StressIndexTest {
     @Test
     fun tooFewBeatsReturnsNull() {
         val rr = List(StressIndex.MIN_BEATS - 1) { 800.0 }
-        assertNull(StressIndex.stressIndexRaw(rr))
+        assertNull(StressIndex.componentsRaw(rr)?.si)
     }
 
     @Test
     fun degenerateRangeReturnsNull() {
         val rr = List(30) { 800.0 }
-        assertNull(StressIndex.stressIndexRaw(rr))
+        assertNull(StressIndex.componentsRaw(rr)?.si)
     }
 
     @Test
@@ -56,7 +56,7 @@ class StressIndexTest {
         val raw = listOf(700.0, 720.0, 740.0, 760.0, 780.0, 800.0, 820.0, 840.0, 860.0, 800.0, 800.0,
             800.0, 800.0, 820.0, 780.0, 800.0, 810.0, 790.0, 800.0, 800.0, 805.0, 795.0)
         val rr = raw.mapIndexed { i, v -> RrInterval(deviceId = "d", ts = 1000L + i, rrMs = v.toInt()) }
-        assertEquals(StressIndex.stressIndexRaw(raw)!!, StressIndex.stressIndex(rr)!!, 1e-9)
+        assertEquals(StressIndex.componentsRaw(raw)!!.si, StressIndex.components(rr)!!.si, 1e-9)
     }
 
     @Test

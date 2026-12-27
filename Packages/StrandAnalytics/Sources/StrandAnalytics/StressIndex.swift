@@ -47,19 +47,9 @@ public enum StressIndex {
         }
     }
 
-    /// Baevsky Stress Index from R-R intervals (cleaned with the shared range + Malik ectopic pipeline).
+    /// Full SI components from R-R intervals (cleaned with the shared range + Malik ectopic pipeline).
     /// Returns nil when too few clean beats survive or the variation range is degenerate (all-equal beats,
     /// MxDMn == 0, would divide by zero, an honest nil, not Infinity).
-    public static func stressIndex(rr: [RRInterval]) -> Double? {
-        components(rr: rr)?.si
-    }
-
-    /// As `stressIndex(rr:)` but from a raw R-R series in milliseconds.
-    public static func stressIndex(rawRR: [Double]) -> Double? {
-        components(rawRR: rawRR)?.si
-    }
-
-    /// Full SI components from R-R intervals.
     public static func components(rr: [RRInterval]) -> Components? {
         components(rawRR: rr.map { Double($0.rrMs) })
     }

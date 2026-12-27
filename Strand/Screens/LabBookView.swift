@@ -19,7 +19,7 @@ import WhoopStore
 // the on-device WhoopStore, where the LabMarkerStore extension lives (v17 `labMarker`
 // table). Raw readings are stored under the strap device id (`repo.deviceId`); every
 // write also projects a daily series under the `lab-book` source so Compare/Explore/
-// Coach see markers unchanged. The "Compare with a signal" surface reuses the same
+// see markers unchanged. The "Compare with a signal" surface reuses the same
 // Pearson idiom + restrained copy as CompareView's pairCard.
 //
 // NON-CLINICAL (load-bearing, spec §"Non-clinical / legal framing"): no word here
@@ -219,7 +219,7 @@ struct LabBookView: View {
 
     /// Parse a markers CSV (LabMarkerCsvImport) and upsert the readings into the Lab Book
     /// under this device id with the `lab-csv` provenance tag; the daily `lab-book`
-    /// projection rides the store's upsert, then a refresh lets Compare/Explore/Coach see
+    /// projection rides the store's upsert, then a refresh lets Compare/Explore see
     /// the new markers.
     private func importMarkersCsv(url: URL) {
         csvImporting = true
@@ -277,7 +277,7 @@ struct LabBookView: View {
                     )
                 }
                 try await store.upsertLabMarkers(rows)
-                await repo.refresh()   // re-resolves the lab-book projection into Compare/Explore/Coach
+                await repo.refresh()   // re-resolves the lab-book projection into Compare/Explore
                 await load()
                 var msg = String(localized: "Imported \(result.importedReadings) readings (\(result.distinctMarkers) markers)")
                 if let a = result.earliestDay, let b = result.latestDay, a != b { msg += " · \(a)-\(b)" }
@@ -470,7 +470,7 @@ struct LabBookView: View {
     private func save(_ drafts: [LabMarkerRow]) async {
         guard !drafts.isEmpty, let store = await repo.storeHandle() else { return }
         try? await store.upsertLabMarkers(drafts)
-        await repo.refresh()   // re-resolves the lab-book projection into Compare/Explore/Coach
+        await repo.refresh()   // re-resolves the lab-book projection into Compare/Explore
         await load()
     }
 

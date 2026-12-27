@@ -19,9 +19,9 @@ import java.net.URL
  *
  * This header previously said the read happened ONLY on a tap. That stopped being true the moment the
  * automatic caller was added, and a false claim here is worse than none: it is the file someone opens to
- * answer "does this app poll?". Documented for real in docs/PRIVACY_SECURITY.md §1.1c.
+ * answer "does this app poll?". Documented for real in docs/PRIVACY_SECURITY.md §1.1b.
  *
- * (Android already holds INTERNET for the opt-in AI Coach, so this adds no new capability.)
+ * The only other network use is the opt-in push to the user's own server.
  */
 object UpdateCheck {
 

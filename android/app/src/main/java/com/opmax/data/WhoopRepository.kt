@@ -1231,7 +1231,7 @@ class WhoopRepository(
         dao.recentLiveSessions(deviceId, limit)
 
     // MARK: - Lab Book markers (Swift labMarker, v17). Writing also projects the daily series into
-    // metricSeries under WhoopDao.LAB_BOOK_SOURCE_ID, so Compare/Explore/Coach see markers unchanged.
+    // metricSeries under WhoopDao.LAB_BOOK_SOURCE_ID, so Compare/Explore see markers unchanged.
     suspend fun upsertLabMarkers(rows: List<LabMarkerRow>) = dao.upsertLabMarkers(rows)
     suspend fun deleteLabMarker(id: String): Boolean = dao.deleteLabMarker(id)
     suspend fun labMarkersByKey(deviceId: String, markerKey: String) = dao.labMarkersByKey(deviceId, markerKey)

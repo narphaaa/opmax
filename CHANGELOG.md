@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 · No more AI Coach
+
+- The AI Coach is gone, along with its tab, widget and morning message.
+- Updating deletes its chat, and any API key you saved for it, from your phone.
+- Opmax no longer asks for the microphone.
+
 ## 1.0.2 · Opmax, all the way through
 
 - The new name is now everywhere, down to the code and the files the app saves.

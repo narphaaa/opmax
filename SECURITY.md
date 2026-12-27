@@ -9,8 +9,6 @@ What remains is local or explicitly user-configured:
 - **Bluetooth Low Energy** — the link to your WHOOP strap.
 - **Local SQLite database** — every reading is stored on your own device.
 - **File imports** — WHOOP CSV exports and Apple Health ZIP files you choose to open.
-- **AI Coach (optional, off by default)** — sends a compact summary only when asked,
-  with credentials you supply, to the provider you choose.
 - **Self-hosted push (Experimental, Android, off by default)** — sends versioned batches
   one way to a user-owned endpoint after offload; it never reads records back and never
   participates in strap sync. A receiver can only narrow the fixed stream registry it accepts.
@@ -59,5 +57,5 @@ own copy, rebuild from the latest tag to pick up security fixes.
 - Issues in third-party dependencies — please report those upstream (see
   [`NOTICE`](NOTICE) for the bundled libraries and their licences)
 - The WHOOP strap firmware itself, which Opmax does not ship or modify
-- The user's own API key being misused after they have entered it (the key is
+- The user's own push token being misused after they have entered it (it is
   stored in the platform keystore; protecting the device account is the user's job)

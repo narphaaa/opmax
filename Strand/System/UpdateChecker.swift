@@ -12,9 +12,9 @@ import WhoopProtocol
 ///
 /// This header previously said the read happened ONLY on a tap. That stopped being true the moment the
 /// automatic caller was added, and a false claim here is worse than none: it is the file someone opens to
-/// answer "does this app poll?". Documented for real in docs/PRIVACY_SECURITY.md §1.1c.
+/// answer "does this app poll?". Documented for real in docs/PRIVACY_SECURITY.md §1.1b.
 ///
-/// (Uses the network-client entitlement, which is otherwise only for the opt-in, off-by-default AI Coach.)
+/// (Uses the network-client entitlement.)
 @MainActor
 final class UpdateChecker: ObservableObject {
 
